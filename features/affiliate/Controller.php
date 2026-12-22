@@ -58,7 +58,7 @@ final class Controller extends \yii\web\Controller
 
     private function countClick(string $affiliate, string $type, int $id, string $placement): void
     {
-        if (YII_ENV_DEV || $this->isBot()) {
+        if ($this->shouldSkipCounting()) {
             return;
         }
 
@@ -75,10 +75,24 @@ final class Controller extends \yii\web\Controller
         }
     }
 
-    private function isBot(): bool
+    private function shouldSkipCounting(): bool
     {
-        $userAgent = (string)Yii::$app->request->userAgent;
+        if (YII_ENV_DEV) {
+            return true;
+        }
 
-        return (bool)preg_match('/bot|crawl|spider|slurp|preview|headless|curl|wget|python|go-http|java\//i', $userAgent);
+        $request = Yii::$app->request;
+        $userAgent = (string)$request->userAgent;
+
+        if (preg_match('/bot|crawl|spider|slurp|preview|headless|curl|wget|python|go-http|java\/|facebookexternalhit|feedly|embedly|iframely|pinterest|whatsapp|telegram/i', $userAgent)) {
+            return true;
+        }
+
+        // a real click comes from one of our pages (referrer) and usually carries a session cookie;
+        // a crawler that just follows links has neither
+        $hasSession = isset($_COOKIE[session_name()]);
+        $referrerHost = parse_url((string)$request->referrer, PHP_URL_HOST);
+
+        return !$hasSession && $referrerHost !== $request->hostName;
     }
 }
