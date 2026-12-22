@@ -23,13 +23,25 @@ if (!empty($this->params['metaDescription'])) {
 <!DOCTYPE html>
 <html lang="<?= Yii::$app->language ?>" style="scroll-behavior: auto !important;">
 <head>
-    <?php if (!YII_ENV_DEV): ?>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-2624727-1"></script>
+    <?php if (!YII_ENV_DEV && !empty($_ENV['GA4_ID'])): ?>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=<?= Html::encode($_ENV['GA4_ID']) ?>"></script>
         <script>
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
-          gtag('config', 'UA-2624727-1');
+          gtag('config', '<?= Html::encode($_ENV['GA4_ID']) ?>');
+        </script>
+        <script>
+          document.addEventListener('click', function (event) {
+            var link = event.target.closest('a[data-ga-placement]');
+            if (!link) { return; }
+            gtag('event', 'affiliate_click', {
+              placement: link.getAttribute('data-ga-placement'),
+              affiliate: 'amazon',
+              destination: link.href,
+              page_path: window.location.pathname
+            });
+          });
         </script>
     <?php endif; ?>
     <meta charset="<?= Yii::$app->charset ?>">
