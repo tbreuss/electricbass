@@ -38,4 +38,9 @@ final class Controller extends \yii\web\Controller
             'latestBuecher' => $latests['buch'] ?? [],
         ]);
     }
+
+    public function actionDatenschutz(): string
+    {
+        return $this->render('@app/features/homepage/views/datenschutz');
+    }
 }

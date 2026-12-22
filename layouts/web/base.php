@@ -23,27 +23,6 @@ if (!empty($this->params['metaDescription'])) {
 <!DOCTYPE html>
 <html lang="<?= Yii::$app->language ?>" style="scroll-behavior: auto !important;">
 <head>
-    <?php if (!YII_ENV_DEV && !empty($_ENV['GA4_ID'])): ?>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<?= Html::encode($_ENV['GA4_ID']) ?>"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '<?= Html::encode($_ENV['GA4_ID']) ?>');
-        </script>
-        <script>
-          document.addEventListener('click', function (event) {
-            var link = event.target.closest('a[data-ga-placement]');
-            if (!link) { return; }
-            gtag('event', 'affiliate_click', {
-              placement: link.getAttribute('data-ga-placement'),
-              affiliate: 'amazon',
-              destination: link.href,
-              page_path: window.location.pathname
-            });
-          });
-        </script>
-    <?php endif; ?>
     <meta charset="<?= Yii::$app->charset ?>">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -177,6 +156,7 @@ if (!empty($this->params['metaDescription'])) {
                     'options' => ['class' => 'footer__list'],
                     'items' => [
                         ['label' => 'Impressum', 'url' => ['/lesson/index', 'path' => 'impressum']],
+                        ['label' => 'Datenschutz', 'url' => ['/homepage/datenschutz']],
                         ['label' => 'Kontakt', 'url' => ['/contact/index']],
                         ['label' => 'Sitemap', 'url' => ['/lesson/index', 'path' => 'sitemap']],
                         ['label' => 'Facebook', 'url' => 'https://www.facebook.com/ElectricBassCH', 'template' => '<a href="{url}" target="_blank" rel="nofollow">{label}</a>'],
@@ -292,6 +272,34 @@ if (!empty($this->params['metaDescription'])) {
             }
         });
     });
+
+    // load embedded media players only after a click; the consent is remembered per player type
+    (function () {
+        const prefix = 'embed-consent-';
+        function load(item) {
+            const template = item.querySelector('template');
+            if (!template) { return; }
+            item.replaceWith(template.content.cloneNode(true));
+        }
+        function loadConsented() {
+            document.querySelectorAll('.embed-placeholder').forEach(item => {
+                if (localStorage.getItem(prefix + item.dataset.embedType) === 'granted') {
+                    load(item);
+                }
+            });
+        }
+        document.addEventListener('click', function (event) {
+            const placeholder = event.target.closest('.embed-placeholder');
+            if (!placeholder) { return; }
+            localStorage.setItem(prefix + placeholder.dataset.embedType, 'granted');
+            document.querySelectorAll('.embed-placeholder').forEach(item => {
+                if (item.dataset.embedType === placeholder.dataset.embedType) {
+                    load(item);
+                }
+            });
+        });
+        loadConsented();
+    })();
 </script>
 </body>
 </html>

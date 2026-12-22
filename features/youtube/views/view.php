@@ -16,7 +16,7 @@
 <h1><?= $playlistItem['title'] ?></h1>
 
 <div class="ratio ratio--16x9">
-    <iframe src="https://www.youtube.com/embed/<?= $playlistItem['video_id'] ?>?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <iframe src="https://www.youtube-nocookie.com/embed/<?= $playlistItem['video_id'] ?>?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 </div>
 
 <?php $this->beginBlock('sidebar') ?>

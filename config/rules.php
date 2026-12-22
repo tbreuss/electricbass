@@ -33,6 +33,7 @@ return [
     'kleinanzeigen/<id>' => 'advertisement/view',
     'kommentar/<name>-<id>' => 'comment/index',
     'kommentar/regeln' => 'comment/rules',
+    'datenschutz' => 'homepage/datenschutz',
     'kontakt' => 'contact/index',
     'kontakt/captcha' => 'contact/captcha',
     'suche' => 'search/index',

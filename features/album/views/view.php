@@ -46,7 +46,7 @@ $this->params['breadcrumbs'][] = $model->title;
     <?php endif; ?>
 
     <?php if (!empty($model->asin)): ?>
-        <p class="text-center"><a class="button button--big button--warning" href="<?= Url::toAmazonProduct($model->asin) ?>" target="_blank" data-ga-placement="album-detail">Jetzt kaufen</a></p>
+        <p class="text-center"><a class="button button--big button--warning" href="<?= Url::toAmazonProduct($model->asin) ?>" target="_blank">Jetzt kaufen</a></p>
     <?php endif; ?>
 
     <?php if (!empty($tracklist = $model->getTracklistArray())): ?>
@@ -91,8 +91,11 @@ $this->params['breadcrumbs'][] = $model->title;
 
     <?php if (!empty($model->bandcamp)): ?>
         <h2>Anspielen und downloaden</h2>
-        <div class="bandcamp-widget">
-            <iframe width="300" height="100" style="background-color:#F3F4F3;position: relative; display: block; width: 300px; height: 100px;" src="https://bandcamp.com/EmbeddedPlayer/v=2/album=<?php echo $model->bandcamp ?>/size=grande/bgcol=F3F4F3/linkcol=4073A9/" allowtransparency="true" frameborder="0"></iframe>
+        <div class="bandcamp-widget embed-placeholder" data-embed-type="bandcamp">
+            <button type="button" class="button button--secondary button-small">Bandcamp-Player laden</button>
+            <template>
+                <iframe width="300" height="100" style="background-color:#F3F4F3;position: relative; display: block; width: 300px; height: 100px;" src="https://bandcamp.com/EmbeddedPlayer/v=2/album=<?php echo $model->bandcamp ?>/size=grande/bgcol=F3F4F3/linkcol=4073A9/" allowtransparency="true" frameborder="0"></iframe>
+            </template>
         </div>
 
     <?php endif; ?>

@@ -27,11 +27,11 @@ $moreVideos = array_slice($similarVideos, 3);
 <h1><?= $video->title ?></h1>
 <?php if ($video->platform === 'youtube'): ?>
     <div class="ratio ratio--16x9">
-        <iframe src="https://www.youtube.com/embed/<?php echo $video->key ?>?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <iframe src="https://www.youtube-nocookie.com/embed/<?php echo $video->key ?>?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
 <?php elseif ($video->platform === 'vimeo'): ?>
     <div class="ratio ratio--16x9">
-        <iframe src="https://player.vimeo.com/video/<?php echo $key ?>?color=ffffff" width="<?php echo $width ?>" height="<?php echo $height ?>" frameborder="0" webkitAllowFullScreen allowFullScreen></iframe>
+        <iframe src="https://player.vimeo.com/video/<?php echo $key ?>?color=ffffff&dnt=1" width="<?php echo $width ?>" height="<?php echo $height ?>" frameborder="0" webkitAllowFullScreen allowFullScreen></iframe>
     </div>
 <?php endif; ?>
 

@@ -21,7 +21,7 @@ use yii\widgets\Spaceless;
 
     <?php /* https://getbootstrap.com/docs/5.0/helpers/ratio/ */ ?>
     <div class="ratio ratio--16x9">
-        <iframe src="https://www.youtube.com/embed/<?php echo $key ?>?rel=0" frameborder="0" allowfullscreen></iframe>
+        <iframe src="https://www.youtube-nocookie.com/embed/<?php echo $key ?>?rel=0" frameborder="0" allowfullscreen></iframe>
     </div>
 
     <?php if (empty($text)): ?>

@@ -13,15 +13,6 @@ app\layouts\Asset::register($this);
 <!DOCTYPE html>
 <html lang="<?= Yii::$app->language ?>" style="scroll-behavior: auto !important;">
 <head>
-    <?php if (!YII_ENV_DEV): ?>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-2624727-1"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'UA-2624727-1');
-        </script>
-    <?php endif; ?>
     <meta charset="<?= Yii::$app->charset ?>">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">

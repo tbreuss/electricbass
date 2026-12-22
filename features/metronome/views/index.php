@@ -28,4 +28,4 @@ $this->params['breadcrumbs'][] = 'Metronom';
 <li>Kreatives Üben: Experimentiere mit dem Metronom, indem du verschiedene rhythmische Variationen ausprobierst. Verändere das Tempo, spiele mit Synkopen oder probiere komplexe rhythmische Muster aus. Das Metronom kann dir helfen, dein rhythmisches Verständnis zu erweitern und neue rhythmische Ideen zu entwickeln.</li>
 </ol>
 
-<p>Denke daran, dass das Metronom ein Hilfsmittel ist, um dich beim Üben zu unterstützen. Es ist wichtig, es als Werkzeug zu nutzen, um deine Fähigkeiten zu verbessern, aber auch flexibel damit umzugehen und dein eigenes musikalisches Gefühl zu entwickeln. Mit regelmäßigem Üben und Verwendung des Metronoms kannst du dein Timing und deine rhythmische Genauigkeit schrittweise verbessern.</p>
+<p>Denke daran, dass das Metronom ein Hilfsmittel ist, um dich beim Üben zu unterstützen. Es ist wichtig, es als Werkzeug zu nutzen, um deine Fähigkeiten zu verbessern, aber auch flexibel damit umzugehen und dein eigenes musikalisches Gefühl zu entwickeln. Mit regelmässigem Üben und Verwendung des Metronoms kannst du dein Timing und deine rhythmische Genauigkeit schrittweise verbessern.</p>

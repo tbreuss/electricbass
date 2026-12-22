@@ -7,6 +7,6 @@
  * @var string $url
  */
 ?>
-<a href="<?= $url ?>" target="_blank" data-ga-placement="banner">
+<a href="<?= $url ?>" target="_blank">
     <img class="img-fluid" src="data:image/<?= $imgType ?>;base64,<?= base64_encode($imgContent) ?>" width="300" height="250" alt="<?= $imgAlt ?>">
 </a>
