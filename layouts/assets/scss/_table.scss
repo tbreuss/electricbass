@@ -26,3 +26,26 @@
 .table--small > :not(caption) > * > * {
   padding: 0.25rem 0.25rem;
 }
+
+.markdown table,
+.widget-parser table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+.markdown table th,
+.markdown table td,
+.widget-parser table th,
+.widget-parser table td {
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid #e3e0d8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown table th,
+.widget-parser table th {
+  background-color: #f8f8f8;
+  font-weight: bold;
+}
