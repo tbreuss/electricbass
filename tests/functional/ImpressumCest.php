@@ -4,7 +4,7 @@ class ImpressumCest
 {
     public function _before(\FunctionalTester $I)
     {
-        $I->amOnRoute('site/impressum');
+        $I->amOnPage('/impressum');
     }
 
     public function openImpressumPage(\FunctionalTester $I)

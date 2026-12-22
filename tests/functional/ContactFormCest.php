@@ -4,7 +4,7 @@ class ContactFormCest
 {
     public function _before(\FunctionalTester $I)
     {
-        $I->amOnPage(['/contact/index']);
+        $I->amOnPage('/kontakt');
     }
 
     public function openContactPage(\FunctionalTester $I)

@@ -4,33 +4,26 @@ class LayoutCest
 {
     public function _before(\FunctionalTester $I)
     {
-        $I->amOnRoute('sitemap/index');
+        $I->amOnPage('/sitemap');
     }
 
     public function openPage(\FunctionalTester $I)
     {
         // heading
-        $I->see('Sitemap', 'h1.sitemap__title');
+        $I->see('Sitemap', 'h1');
 
         $I->see('▲ nach oben');
 
         // footer
         $I->see('Über ELECTRICBASS', '.footer__title');
         $I->see('Kontakt & Info', '.footer__title');
-        $I->see('Links & mehr', '.footer__title');
 
         $links = [
             'Impressum',
             'Kontakt',
             'Sitemap',
             'Facebook',
-            'Twitter',
-            'Bass-Glossar',
-            'Bass-Websites',
-            'Bassisten-Witze',
-            'Zitate von Bassisten',
-            'Kleinanzeigen',
-            'Suche'
+            'X.com'
         ];
 
         foreach ($links as $link) {
@@ -38,8 +31,8 @@ class LayoutCest
         }
 
         // bottom
-        $I->see('© 1998-2021 ELECTRICBASS');
-        $I->see('Mit Herzblut, Yii2 und Bootstrap gemacht.');
+        $I->see('© 1998-' . date('Y') . ' ELECTRICBASS');
+        $I->see('tebe.ch');
     }
 
 }

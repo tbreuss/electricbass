@@ -4,7 +4,7 @@ class SearchCest
 {
     public function _before(\FunctionalTester $I)
     {
-        $I->amOnRoute('search/index');
+        $I->amOnPage('/suche');
     }
 
     public function openSearchPage(\FunctionalTester $I)
