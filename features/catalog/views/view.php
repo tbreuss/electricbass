@@ -10,6 +10,7 @@
 use app\features\rating\RatingShare;
 use app\features\widgets\Hits;
 use app\helpers\Html;
+use app\helpers\JsonLd;
 use app\helpers\Url;
 use yii\helpers\Markdown;
 
@@ -17,6 +18,27 @@ $this->title = $model->title . ' | ' . $title . ' | Katalog';
 $this->params['breadcrumbs'][] = ['label' => 'Katalog', 'url' => Url::to(['catalog/overview'])];
 $this->params['breadcrumbs'][] = ['label' => $title, 'url' => Url::previous('catalog' . $model->category)];
 $this->params['breadcrumbs'][] = $model->title;
+
+$bookJsonLd = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Book',
+    'name' => $model->title,
+    'url' => Yii::$app->request->absoluteUrl,
+];
+if (!empty($model->autor)) {
+    $bookJsonLd['author'] = ['@type' => 'Person', 'name' => $model->autor];
+}
+if ($model->hasDefaultImage()) {
+    $bookJsonLd['image'] = Yii::$app->urlManager->createAbsoluteUrl($model->getDefaultImage('@web'));
+}
+foreach ($model->productInfos as $info) {
+    if ($info['label'] === 'ISBN-13') {
+        $bookJsonLd['isbn'] = $info['value'];
+    }
+    if ($info['label'] === 'ASIN') {
+        $bookJsonLd['sku'] = $info['value'];
+    }
+}
 
 // PageTitel
 $pageTitle = $model->title;
@@ -60,6 +82,8 @@ if ($amazonProductDetail !== null) {
 }
 
 ?>
+
+<?= JsonLd::script($bookJsonLd) ?>
 
 <div class="content">
 

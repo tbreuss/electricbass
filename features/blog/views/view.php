@@ -18,7 +18,22 @@ $this->params['pageTitle'] = $blog->pageTitle;
 $this->params['metaDescription'] = $blog->metaDescription;
 $this->params['breadcrumbs'][] = ['label' => 'Bass Blog', 'url' => Url::previous('blog')];
 $this->params['breadcrumbs'][] = $blog->title;
+
+$articleJsonLd = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Article',
+    'headline' => $blog->title,
+    'url' => Yii::$app->request->absoluteUrl,
+    'dateModified' => date('c', strtotime($blog->modified)),
+];
+if (!empty($blog->metaDescription)) {
+    $articleJsonLd['description'] = $blog->metaDescription;
+}
+if (!$blog->hideFoto && !empty($blog->fotoUrl)) {
+    $articleJsonLd['image'] = Yii::$app->urlManager->createAbsoluteUrl($blog->fotoUrl);
+}
 ?>
+<?= \app\helpers\JsonLd::script($articleJsonLd) ?>
 
 <div class="content">
 

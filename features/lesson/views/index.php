@@ -11,6 +11,20 @@
 ?>
 <?php $this->params['breadcrumbs'] = $breadcrumbs ?>
 <?php $this->title = $title ?>
+<?php
+$articleJsonLd = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Article',
+    'headline' => $model->title,
+    'url' => Yii::$app->request->absoluteUrl,
+    'datePublished' => date('c', strtotime($model->created)),
+    'dateModified' => date('c', strtotime($model->modified)),
+];
+if (!empty($model->abstract)) {
+    $articleJsonLd['description'] = $model->abstract;
+}
+?>
+<?= \app\helpers\JsonLd::script($articleJsonLd) ?>
 <?php \app\features\widgets\CanonicalLink::widget(['keepParams' => ['path']]) ?>
 <?php $content = \app\features\widgets\Parser::widget(["model" => $model, "attribute" => "text", "tableOfContents" => $model->tableOfContents > 0, "headingPermalink" => $model->headingPermalink > 0]) ?>
 <?php $withToc = str_contains($content, '<ul class="table-of-contents">') ?>
