@@ -37,6 +37,10 @@ final class Controller extends \yii\web\Controller
             throw new GoneHttpException();
         }
 
+        if (in_array(trim($playlistItem['title']), ['', 'Private video', 'Deleted video'], true)) {
+            throw new GoneHttpException();
+        }
+
         $this->layout = 'empty';
 
         [$prevId, $nextId] = YoutubePlaylist::findPrevNext($playlist['id'], $playlistItem['row']);

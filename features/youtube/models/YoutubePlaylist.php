@@ -27,6 +27,7 @@ final class YoutubePlaylist
             FROM youtube_playlist_item 
             WHERE youtube_playlist_id=:id 
             AND deleted IS NULL 
+            AND title NOT IN ('', 'Private video', 'Deleted video')
             ORDER BY title ASC
         SQL;
 
