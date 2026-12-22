@@ -37,7 +37,7 @@ jobs:
 
       - name: Cleanup directory
         run: |
-          rm -rf .git .github .phpstan migrations tests
+          rm -rf .git .github .phpstan tests
           rm .bowerrc .env.dist .gitignore codeception.yml docker-compose.yml Dockerfile package.json package-lock.json phpcs.xml phpstan.neon webpack.config.js web/.htaccess web/index-test.php
 
       - name: Deploy to server via scp
