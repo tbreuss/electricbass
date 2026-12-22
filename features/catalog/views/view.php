@@ -52,6 +52,13 @@ if (!empty($model->productNumbers)) {
 }
 $this->params['metaDescription'] = join($metaDescription);
 
+$buyUrl = null;
+if ($amazonProductDetail !== null) {
+    $buyUrl = $amazonProductDetail->getDetailPageUrl();
+} elseif (!empty($model->asin)) {
+    $buyUrl = Url::toAmazonProduct($model->asin);
+}
+
 ?>
 
 <div class="content">
@@ -68,6 +75,10 @@ $this->params['metaDescription'] = join($metaDescription);
         <p><?= Html::img($model->getDefaultImage('@web'), ["width" => 350, "class" => "img-fluid", "alt" => $model->title . ' ' . join(' · ', $model->getProductNumbers())]) ?></p>
     <?php endif; ?>
 
+    <?php if ($buyUrl !== null): ?>
+        <p class="catalogbuy"><a class="button button--warning" href="<?= $buyUrl ?>" target="_blank" rel="nofollow sponsored noopener">Bei Amazon kaufen<svg class="cataloglist__buyIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></a></p>
+    <?php endif; ?>
+
     <div class="markdown"><?= Markdown::process($model->text) ?></div>
 
     <?php if (!empty($model->contents)): ?>
@@ -78,13 +89,6 @@ $this->params['metaDescription'] = join($metaDescription);
     <?php if (!empty($model->blurb)): ?>
         <h3>Klappentext</h3>
         <div class="markdown"><?= Markdown::process($model->blurb) ?></div>
-    <?php endif; ?>
-
-    <?php if ($amazonProductDetail !== null): ?>
-        <?php $detailPageUrl = $amazonProductDetail->getDetailPageUrl(); ?>
-        <p class="text-center"><a class="button button--big button--warning" href="<?= $detailPageUrl ?>" target="_blank">Jetzt kaufen</a></p>
-    <?php elseif (!empty($model->asin)): ?>
-        <p class="text-center"><a class="button button--big button--warning" href="<?= Url::toAmazonProduct($model->asin) ?>" target="_blank">Jetzt kaufen</a></p>
     <?php endif; ?>
 
     <?php if (!empty($model->productInfos)): ?>

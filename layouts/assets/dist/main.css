@@ -6176,12 +6176,14 @@ li[typeof=ListItem] a:hover {
 
 .cataloglist__cell {
   margin-bottom: 1.5rem;
-}
-
-.cataloglist__cell a {
   display: flex;
   flex-direction: column;
-  height: 100%;
+}
+
+.cataloglist__cell a.cataloglist__link {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
   align-items: flex-start;
   justify-content: flex-end;
 }
@@ -6196,6 +6198,30 @@ li[typeof=ListItem] a:hover {
 
 .cataloglist__link:hover {
   color: #222;
+}
+
+.cataloglist__buy {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: #575354;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.cataloglist__buy:hover {
+  color: #f04e36;
+  text-decoration: none;
+}
+
+.catalogbuy {
+  margin: 2rem 0;
+}
+
+.cataloglist__buyIcon {
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.25em;
+  vertical-align: -0.05em;
 }
 
 .cataloglist__title {

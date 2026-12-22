@@ -78,7 +78,7 @@ final class Catalog extends ActiveRecord
         $where = array_merge(['deleted' => 0, 'category' => $category], $filter);
 
         $query = self::find()
-            ->select('id, title, abstract, url, category')
+            ->select('id, title, abstract, url, category, asin')
             ->where($where)
             ->orderBy($sort->orders);
 
