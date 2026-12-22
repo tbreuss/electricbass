@@ -75,10 +75,10 @@ if (!empty($model->productNumbers)) {
 $this->params['metaDescription'] = join($metaDescription);
 
 $buyUrl = null;
-if ($amazonProductDetail !== null) {
+if (!empty($model->asin)) {
+    $buyUrl = Url::to(['/affiliate/index', 'type' => 'catalog', 'id' => $model->id, 'placement' => 'detail']);
+} elseif ($amazonProductDetail !== null) {
     $buyUrl = $amazonProductDetail->getDetailPageUrl();
-} elseif (!empty($model->asin)) {
-    $buyUrl = Url::toAmazonProduct($model->asin);
 }
 
 ?>

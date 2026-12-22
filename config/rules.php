@@ -34,6 +34,7 @@ return [
     'kommentar/<name>-<id>' => 'comment/index',
     'kommentar/regeln' => 'comment/rules',
     'datenschutz' => 'homepage/datenschutz',
+    'affiliate/<type:\w+>/<id:\d+>' => 'affiliate/index',
     'kontakt' => 'contact/index',
     'kontakt/captcha' => 'contact/captcha',
     'suche' => 'search/index',

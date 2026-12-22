@@ -14,6 +14,7 @@ $config = [
     'layoutPath' => '@app/layouts/web',
     'controllerMap' => [
         'advertisement' => app\features\advertisement\Controller::class,
+        'affiliate' => app\features\affiliate\Controller::class,
         'album' => app\features\album\Controller::class,
         'alpha-tab' => app\features\alphaTab\Controller::class,
         'api' => app\features\api\Controller::class,
