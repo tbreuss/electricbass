@@ -46,7 +46,7 @@ $this->params['breadcrumbs'][] = $model->title;
     <?php endif; ?>
 
     <?php if (!empty($model->asin)): ?>
-        <p class="text-center"><a class="button button--big button--warning" href="<?= Url::to(['/affiliate/index', 'type' => 'album', 'id' => $model->id, 'placement' => 'album-detail']) ?>" target="_blank" rel="nofollow sponsored noopener">Jetzt kaufen</a></p>
+        <p class="text-center"><a class="button button--big button--warning" href="<?= Url::to(['/affiliate/index', 'type' => 'album', 'id' => $model->id, 'placement' => 'detail']) ?>" target="_blank" rel="nofollow sponsored noopener">Jetzt kaufen</a></p>
     <?php endif; ?>
 
     <?php if (!empty($tracklist = $model->getTracklistArray())): ?>
