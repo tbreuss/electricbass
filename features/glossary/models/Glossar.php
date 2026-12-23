@@ -10,6 +10,7 @@ use Yii;
  * @property int $autosort
  * @property string $title
  * @property string $category
+ * @property string $abstract
  * @property string $content
  * @property string $url
  */
@@ -27,7 +28,6 @@ final class Glossar extends ActiveRecord
             'url' => 'URL',
             'abstract' => 'Kurztext',
             'content' => 'Langtext',
-            'frequency' => 'Häufigkeit',
         ];
     }
 

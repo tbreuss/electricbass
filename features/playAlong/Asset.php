@@ -7,7 +7,7 @@ use yii\web\AssetBundle;
 final class Asset extends AssetBundle
 {
     /** @var string */
-    public $sourcePath = '@app/assets/abcjs';
+    public $sourcePath = '@app/features/playAlong/assets';
 
     /** @var string */
     public $baseUrl = '@web';
