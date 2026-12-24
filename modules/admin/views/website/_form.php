@@ -35,13 +35,9 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'tags')->textInput(['maxlength' => true]) ?>
 
-    <?php // $form->field($model, 'comments')->textInput() ?>
 
-    <?php // $form->field($model, 'ratings')->textInput() ?>
 
-    <?php // $form->field($model, 'ratingAvg')->textInput(['maxlength' => true]) ?>
 
-    <?php // $form->field($model, 'hits')->textInput() ?>
 
     <?php // $form->field($model, 'status')->textInput() ?>
 

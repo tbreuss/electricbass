@@ -3,6 +3,7 @@
 namespace app\features\lesson\models;
 
 use app\components\ActiveRecord;
+use app\components\traits\WithContentStat;
 use app\components\traits\SimilarModelsByTags;
 use app\components\traits\WithChanges;
 use Yii;
@@ -20,12 +21,16 @@ use Yii;
 final class Lesson extends ActiveRecord
 {
     use SimilarModelsByTags;
+    use WithContentStat;
     use WithChanges;
 
     public static function findByUrl(string $url): ?self
     {
         return self::find()
-            ->where(['url' => $url])
+            ->alias('t')
+            ->select(['t.*', 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)', 'ratings' => 'COALESCE(cs.rating_count, 0)', 'comments' => 'COALESCE(cs.comment_count, 0)', 'hits' => 'COALESCE(cs.hits, 0)'])
+            ->leftJoin('content_stat cs', "cs.content_type = 'lesson' AND cs.content_id = t.id")
+            ->where(['t.url' => $url])
             ->one();
     }
 
@@ -94,7 +99,12 @@ final class Lesson extends ActiveRecord
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_LESSON_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'lesson', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_LESSON_IDS', $ids);
         }

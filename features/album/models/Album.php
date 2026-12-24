@@ -3,6 +3,7 @@
 namespace app\features\album\models;
 
 use app\components\ActiveRecord;
+use app\components\traits\WithContentStat;
 use app\components\traits\SimilarModelsByTags;
 use app\helpers\Media;
 use Yii;
@@ -21,6 +22,7 @@ use yii\data\Sort;
 final class Album extends ActiveRecord
 {
     use SimilarModelsByTags;
+    use WithContentStat;
 
     public function getFullTitle(): string
     {
@@ -74,10 +76,17 @@ final class Album extends ActiveRecord
             'defaultOrder' => str_starts_with($sort, '-') ? [substr($sort, 1) => SORT_DESC] : [$sort => SORT_ASC],
         ]);
 
-        $where = array_merge(['deleted' => 0], $additionalWhere);
+        $where = array_merge(['t.deleted' => 0], $additionalWhere);
 
         $query = self::find()
-            ->select('id, title, artist, abstract, url')
+            ->alias('t')
+            ->select([
+                't.id', 't.title', 't.artist', 't.abstract', 't.url',
+                'ratingAvg' => 'COALESCE(cs.rating_avg, 0)',
+                'ratings' => 'COALESCE(cs.rating_count, 0)',
+                'comments' => 'COALESCE(cs.comment_count, 0)',
+            ])
+            ->leftJoin('content_stat cs', "cs.content_type = 'album' AND cs.content_id = t.id")
             ->where($where)
             ->orderBy($sortObj->orders);
 
@@ -126,10 +135,13 @@ final class Album extends ActiveRecord
     public static function findPopular(int $limit, int $id = 0): array
     {
         return self::find()
-            ->where(['deleted' => 0])
-            ->andWhere(['>', 'ratingAvg', 0])
-            ->andWhere(['<>', 'id', $id])
-            ->orderBy('ratingAvg DESC, ratings DESC, modified DESC')
+            ->alias('t')
+            ->select(['t.*', 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)', 'ratings' => 'COALESCE(cs.rating_count, 0)', 'comments' => 'COALESCE(cs.comment_count, 0)'])
+            ->leftJoin('content_stat cs', "cs.content_type = 'album' AND cs.content_id = t.id")
+            ->where(['t.deleted' => 0])
+            ->andWhere(['>', 'COALESCE(cs.rating_avg, 0)', 0])
+            ->andWhere(['<>', 't.id', $id])
+            ->orderBy(new \yii\db\Expression('COALESCE(cs.rating_avg,0) DESC, COALESCE(cs.rating_count,0) DESC, t.modified DESC'))
             ->limit($limit)
             ->all();
     }
@@ -283,7 +295,12 @@ final class Album extends ActiveRecord
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_ALBUM_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'album', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_ALBUM_IDS', $ids);
         }

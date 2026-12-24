@@ -8,6 +8,7 @@ use Imagine\Gd\Imagine;
 use Imagine\Image\Box;
 use Imagine\Image\ImageInterface;
 use Yii;
+use app\components\traits\WithContentStat;
 use yii\db\ActiveRecord;
 use yii\db\Expression;
 use yii\helpers\Url;
@@ -41,6 +42,7 @@ use yii\web\UploadedFile;
  */
 final class Advertisement extends ActiveRecord
 {
+    use WithContentStat;
     /** @var string[] */
     public static array $categories = [
         1 => 'Effektgeräte',
@@ -514,7 +516,12 @@ final class Advertisement extends ActiveRecord
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_ADVERTISEMENT_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'advertisement', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_ADVERTISEMENT_IDS', $ids);
         }

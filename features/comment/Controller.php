@@ -99,9 +99,11 @@ final class Controller extends \yii\web\Controller
      */
     protected function updateCounterOnParentTable(string $table, int $id): int
     {
-        $sql = sprintf('UPDATE {{%s}} SET comments = comments + 1 WHERE id=:id', $table);
+        $sql = 'INSERT INTO content_stat (content_type, content_id, comment_count, updated_at)
+                VALUES (:t, :id, 1, NOW())
+                ON DUPLICATE KEY UPDATE comment_count = comment_count + 1, updated_at = NOW()';
         return Yii::$app->db->createCommand($sql)
-            ->bindValue(':id', $id)
+            ->bindValues([':t' => $table, ':id' => $id])
             ->execute();
     }
 

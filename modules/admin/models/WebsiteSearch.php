@@ -17,9 +17,8 @@ final class WebsiteSearch extends Website
     public function rules(): array
     {
         return [
-            [['id', 'comments', 'ratings', 'hits', 'status'], 'integer'],
+            [['id', 'status'], 'integer'],
             [['countryCode', 'language', 'title', 'url', 'subtitle', 'abstract', 'content', 'website', 'tags', 'latitude', 'longitude', 'geocodingAddress', 'deleted', 'created', 'modified'], 'safe'],
-            [['ratingAvg'], 'number'],
         ];
     }
 
@@ -57,10 +56,6 @@ final class WebsiteSearch extends Website
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'comments' => $this->comments,
-            'ratings' => $this->ratings,
-            'ratingAvg' => $this->ratingAvg,
-            'hits' => $this->hits,
             'status' => $this->status,
             'deleted' => $this->deleted,
             'created' => $this->created,

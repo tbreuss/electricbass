@@ -3,6 +3,7 @@
 namespace app\features\blog\models;
 
 use app\components\ActiveRecord;
+use app\components\traits\WithContentStat;
 use app\components\traits\SimilarModelsByTags;
 use app\components\traits\WithChanges;
 use app\helpers\Media;
@@ -32,6 +33,7 @@ use yii\data\Sort;
 final class Blog extends ActiveRecord
 {
     use SimilarModelsByTags;
+    use WithContentStat;
     use WithChanges;
 
     public static function getActiveDataProvider(int $page, string $sort): ActiveDataProvider
@@ -79,8 +81,15 @@ final class Blog extends ActiveRecord
         ]);
 
         $query = Blog::find()
-            ->select('id, title, abstract, url, created, modified')
-            ->where(['deleted' => null, 'movedTo' => null])
+            ->alias('t')
+            ->select([
+                't.id', 't.title', 't.abstract', 't.url', 't.created', 't.modified',
+                'ratingAvg' => 'COALESCE(cs.rating_avg, 0)',
+                'ratings' => 'COALESCE(cs.rating_count, 0)',
+                'comments' => 'COALESCE(cs.comment_count, 0)',
+            ])
+            ->leftJoin('content_stat cs', "cs.content_type = 'blog' AND cs.content_id = t.id")
+            ->where(['t.deleted' => null, 't.movedTo' => null])
             ->orderBy($sort->orders);
 
         return new ActiveDataProvider([
@@ -98,11 +107,17 @@ final class Blog extends ActiveRecord
      */
     public static function findOneOrNull($id): ?Blog
     {
-        $blog = Blog::find()->where(['deleted' => null, 'url' => $id])->one();
+        $query = static function () {
+            return Blog::find()
+                ->alias('t')
+                ->select(['t.*', 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)', 'ratings' => 'COALESCE(cs.rating_count, 0)', 'comments' => 'COALESCE(cs.comment_count, 0)', 'hits' => 'COALESCE(cs.hits, 0)'])
+                ->leftJoin('content_stat cs', "cs.content_type = 'blog' AND cs.content_id = t.id");
+        };
+        $blog = $query()->where(['t.deleted' => null, 't.url' => $id])->one();
         if ($blog) {
             return $blog;
         }
-        $blog = Blog::find()->where(['deleted' => null, 'id' => $id])->one();
+        $blog = $query()->where(['t.deleted' => null, 't.id' => $id])->one();
         if ($blog) {
             return $blog;
         }
@@ -131,13 +146,16 @@ final class Blog extends ActiveRecord
     public static function findPopular(int $limit, int $id = 0): array
     {
         return self::find()
+            ->alias('t')
+            ->select(['t.*', 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)', 'ratings' => 'COALESCE(cs.rating_count, 0)', 'comments' => 'COALESCE(cs.comment_count, 0)'])
+            ->leftJoin('content_stat cs', "cs.content_type = 'blog' AND cs.content_id = t.id")
             ->where([
-                'deleted' => null,
-                'movedTo' => null
+                't.deleted' => null,
+                't.movedTo' => null
             ])
-            ->andWhere(['>', 'ratingAvg', 0])
-            ->andWhere(['<>', 'id', $id])
-            ->orderBy('ratingAvg DESC, ratings DESC, modified DESC')
+            ->andWhere(['>', 'COALESCE(cs.rating_avg, 0)', 0])
+            ->andWhere(['<>', 't.id', $id])
+            ->orderBy(new \yii\db\Expression('COALESCE(cs.rating_avg,0) DESC, COALESCE(cs.rating_count,0) DESC, t.modified DESC'))
             ->limit($limit)
             ->all();
     }
@@ -168,7 +186,12 @@ final class Blog extends ActiveRecord
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_BLOG_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'blog', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_BLOG_IDS', $ids);
         }

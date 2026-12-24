@@ -9,6 +9,7 @@ $config = [
     'controllerMap' => [
         'advertisement' => 'app\features\advertisement\Command',
         'comment' => 'app\features\comment\Command',
+        'content' => 'app\features\content\Command',
         'link' => 'app\features\links\Command',
         'rating' => 'app\features\rating\Command',
         'youtube' => 'app\features\youtube\Command',

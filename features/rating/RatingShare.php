@@ -94,15 +94,19 @@ final class RatingShare extends Widget
         $data = $this->loadData();
 
         $sql = <<<SQL
-            UPDATE {{{$this->tableName}}} 
-            SET ratings = :ratings, ratingAvg = :ratingAvg
-            WHERE id = :id
+            INSERT INTO content_stat (content_type, content_id, rating_count, rating_avg, updated_at)
+            VALUES (:contentType, :contentId, :ratings, :ratingAvg, NOW())
+            ON DUPLICATE KEY UPDATE
+                rating_count = VALUES(rating_count),
+                rating_avg = VALUES(rating_avg),
+                updated_at = NOW()
         SQL;
 
         Yii::$app->db->createCommand($sql, [
+            'contentType' => $this->tableName,
+            'contentId' => $this->tableId,
             'ratings' => $data['ratingCount'],
             'ratingAvg' => $data['ratingAverage'],
-            'id' => $this->tableId
         ])->execute();
 
         return $data;

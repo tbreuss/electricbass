@@ -18,6 +18,23 @@ services:
     environment:
       - PHP_ENABLE_XDEBUG=1
 
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: electricbass
+      MARIADB_USER: electricbass
+      MARIADB_PASSWORD: electricbass
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "33060:3306"
+    networks:
+      - local-dev
+
 networks:
   local-dev:
     external: true
+
+volumes:
+  db-data:

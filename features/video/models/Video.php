@@ -3,6 +3,7 @@
 namespace app\features\video\models;
 
 use app\components\ActiveRecord;
+use app\components\traits\WithContentStat;
 use app\components\traits\SimilarModelsByTags;
 use app\helpers\Media;
 use Yii;
@@ -19,6 +20,7 @@ use yii\data\Sort;
 final class Video extends ActiveRecord
 {
     use SimilarModelsByTags;
+    use WithContentStat;
 
     public static function getActiveDataProvider(int $page, string $sort): ActiveDataProvider
     {
@@ -59,8 +61,15 @@ final class Video extends ActiveRecord
         ]);
 
         $query = self::find()
-            ->select('id, title, platform, key, abstract, url, created, modified')
-            ->where(['deleted' => null])
+            ->alias('t')
+            ->select([
+                't.id', 't.title', 't.platform', 't.key', 't.abstract', 't.url', 't.created', 't.modified',
+                'ratingAvg' => 'COALESCE(cs.rating_avg, 0)',
+                'ratings' => 'COALESCE(cs.rating_count, 0)',
+                'comments' => 'COALESCE(cs.comment_count, 0)',
+            ])
+            ->leftJoin('content_stat cs', "cs.content_type = 'video' AND cs.content_id = t.id")
+            ->where(['t.deleted' => null])
             ->orderBy($sort->orders);
 
         return new ActiveDataProvider([
@@ -125,14 +134,19 @@ final class Video extends ActiveRecord
         return !empty($relpath);
     }
 
-    public function increaseHits(): void
+        public function increaseHits(): void
     {
         // IDs in Session speichern
-        $ids = Yii::$app->session->get('HITS_BLOG_IDS', []);
+        $ids = Yii::$app->session->get('HITS_VIDEO_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'video', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
-            Yii::$app->session->set('HITS_BLOG_IDS', $ids);
+            Yii::$app->session->set('HITS_VIDEO_IDS', $ids);
         }
     }
 }

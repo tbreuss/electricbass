@@ -66,12 +66,12 @@ final class Hits extends Widget
             return false;
         }
 
-        $sql = sprintf(
-            "UPDATE {{%s}} SET hits = hits + 1 WHERE id = :tableId",
-            $this->tableName
-        );
+        $sql = 'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                VALUES (:contentType, :contentId, 1, NOW())
+                ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()';
         $updated = Yii::$app->db->createCommand($sql, [
-            'tableId' => $this->tableId
+            'contentType' => $this->tableName,
+            'contentId' => $this->tableId,
         ])->execute();
 
         $this->addSessionEntry();

@@ -154,18 +154,16 @@ final class Comment extends ActiveRecord
 
     public static function synchronizeComments(): int
     {
-        // reset entries
         foreach (self::$ALLOWED as $table) {
-            Yii::$app->db->createCommand()->update($table, [
-                'comments' => 0
-            ])->execute();
+            Yii::$app->db->createCommand()->update('content_stat', [
+                'comment_count' => 0,
+            ], ['content_type' => $table])->execute();
         }
 
-        // load data
         $sql = <<<SQL
-            SELECT 
-                tableName, 
-                tableId, 
+            SELECT
+                tableName,
+                tableId,
                 COUNT(*) AS comments
             FROM comment
             WHERE deleted = 0
@@ -175,9 +173,8 @@ final class Comment extends ActiveRecord
         SQL;
         $comments = Yii::$app->db->createCommand($sql)->queryAll();
 
-        $count =  0;
+        $count = 0;
 
-        // update data
         foreach ($comments as $comment) {
             if (!in_array($comment['tableName'], self::$ALLOWED)) {
                 continue;
@@ -185,14 +182,11 @@ final class Comment extends ActiveRecord
             if ($comment['tableId'] == 0) {
                 continue;
             }
-            $count += Yii::$app->db->createCommand()->update(
-                $comment['tableName'],
-                [
-                    'comments' => $comment['comments'],
-                ],
-                [
-                    'id' => $comment['tableId']
-                ]
+            $count += Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, comment_count, updated_at)
+                 VALUES (:t, :id, :c, NOW())
+                 ON DUPLICATE KEY UPDATE comment_count = VALUES(comment_count), updated_at = NOW()',
+                [':t' => $comment['tableName'], ':id' => $comment['tableId'], ':c' => $comment['comments']]
             )->execute();
         }
 

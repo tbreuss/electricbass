@@ -3,6 +3,7 @@
 namespace app\features\catalog\models;
 
 use app\components\ActiveRecord;
+use app\components\traits\WithContentStat;
 use app\components\traits\SimilarModelsByTags;
 use app\helpers\Html;
 use app\helpers\Media;
@@ -23,6 +24,7 @@ use yii\data\Sort;
 final class Catalog extends ActiveRecord
 {
     use SimilarModelsByTags;
+    use WithContentStat;
 
     const TYPE_TEXTBOOK = 1;
     const TYPE_READINGBOOK = 2;
@@ -75,10 +77,17 @@ final class Catalog extends ActiveRecord
             'defaultOrder' => str_starts_with($sort, '-') ? [substr($sort, 1) => SORT_DESC] : [$sort => SORT_ASC],
         ]);
 
-        $where = array_merge(['deleted' => 0, 'category' => $category], $filter);
+        $where = array_merge(['t.deleted' => 0, 't.category' => $category], $filter);
 
         $query = self::find()
-            ->select('id, title, abstract, url, category, asin')
+            ->alias('t')
+            ->select([
+                't.id', 't.title', 't.abstract', 't.url', 't.category', 't.asin',
+                'ratingAvg' => 'COALESCE(cs.rating_avg, 0)',
+                'ratings' => 'COALESCE(cs.rating_count, 0)',
+                'comments' => 'COALESCE(cs.comment_count, 0)',
+            ])
+            ->leftJoin('content_stat cs', "cs.content_type = 'catalog' AND cs.content_id = t.id")
             ->where($where)
             ->orderBy($sort->orders);
 
@@ -127,10 +136,13 @@ final class Catalog extends ActiveRecord
     public static function findPopular(string $category, int $limit, int $id = 0): array
     {
         return self::find()
-            ->where(['deleted' => 0, 'category' => $category])
-            ->andWhere(['>', 'ratingAvg', '0.0'])
-            ->andWhere(['<>', 'id', $id])
-            ->orderBy('ratingAvg DESC, ratings DESC, modified DESC')
+            ->alias('t')
+            ->select(['t.*', 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)', 'ratings' => 'COALESCE(cs.rating_count, 0)', 'comments' => 'COALESCE(cs.comment_count, 0)'])
+            ->leftJoin('content_stat cs', "cs.content_type = 'catalog' AND cs.content_id = t.id")
+            ->where(['t.deleted' => 0, 't.category' => $category])
+            ->andWhere(['>', 'COALESCE(cs.rating_avg, 0)', 0])
+            ->andWhere(['<>', 't.id', $id])
+            ->orderBy(new \yii\db\Expression('COALESCE(cs.rating_avg,0) DESC, COALESCE(cs.rating_count,0) DESC, t.modified DESC'))
             ->limit($limit)
             ->all();
     }
@@ -276,7 +288,12 @@ final class Catalog extends ActiveRecord
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_CATALOG_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'catalog', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_CATALOG_IDS', $ids);
         }

@@ -3,6 +3,7 @@
 namespace app\features\fingering\models;
 
 use app\components\traits\SimilarModelsByTags;
+use app\components\traits\WithContentStat;
 use Yii;
 use yii\db\ActiveRecord;
 
@@ -24,6 +25,7 @@ use yii\db\ActiveRecord;
 final class Fingering extends ActiveRecord
 {
     use SimilarModelsByTags;
+    use WithContentStat;
 
     /**
      * @return Fingering[]|array
@@ -64,7 +66,12 @@ final class Fingering extends ActiveRecord
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_FINGERING_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'fingering', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_FINGERING_IDS', $ids);
         }

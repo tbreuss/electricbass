@@ -21,10 +21,6 @@ use Yii;
  * @property string $abstract
  * @property string $text
  * @property string $tags
- * @property int $comments
- * @property int $ratings
- * @property float $ratingAvg
- * @property int $hits
  * @property string|null $deleted
  * @property string $created
  * @property string $modified
@@ -45,10 +41,9 @@ class Video extends \yii\db\ActiveRecord
     public function rules(): array
     {
         return [
-            [['oid', 'width', 'height', 'comments', 'ratings', 'hits'], 'integer'],
+            [['oid', 'width', 'height'], 'integer'],
             [['platform', 'text'], 'string'],
             [['platform', 'created', 'modified'], 'required'],
-            [['ratingAvg'], 'number'],
             [['deleted', 'created', 'modified'], 'safe'],
             [['eid'], 'string', 'max' => 8],
             [['countryCode', 'language'], 'string', 'max' => 2],
@@ -82,10 +77,6 @@ class Video extends \yii\db\ActiveRecord
             'abstract' => 'Kurztext',
             'text' => 'Langtext',
             'tags' => 'Tags',
-            'comments' => 'Kommentare',
-            'ratings' => 'Bewertungen Anzahl',
-            'ratingAvg' => 'Bewertungen Durchschnitt',
-            'hits' => 'Seitenaufrufe',
             'deleted' => 'Gelöscht am',
             'created' => 'Erstellt am',
             'modified' => 'Geändert am',
