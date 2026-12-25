@@ -60,8 +60,23 @@ if (!empty($this->params['metaDescription'])) {
                     <a class="navbar__menu-link" href="<?= Url::to(['/blog/index']) ?>">Blog</a>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
+                    <a class="navbar__menu-link navbar-dropdown__button" href="#">Ratgeber</a>
+                    <ul class="navbar-dropdown__content">
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber']) ?>">Übersicht</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/bass']) ?>">Bass</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/verstaerker']) ?>">Verstärker</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/zubehoer']) ?>">Zubehör</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/saiten']) ?>">Saiten</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/neu-gebraucht-miete']) ?>">Kauf und Miete</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/fuer-eltern']) ?>">Für Eltern</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/besondere-bassarten']) ?>">Besondere Bässe</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/faq']) ?>">FAQ</a></li>
+                    </ul>
+                </li>
+                <li class="navbar__menu-item navbar-dropdown">
                     <a class="navbar__menu-link navbar-dropdown__button" href="#">Lernen</a>
                     <ul class="navbar-dropdown__content">
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/fitness']) ?>">Fingerübungen</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/tonleiter']) ?>">Tonleitern</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/bassriff']) ?>">Bass-Riffs</a></li>
@@ -75,6 +90,7 @@ if (!empty($this->params['metaDescription'])) {
                 <li class="navbar__menu-item navbar-dropdown">
                     <a class="navbar__menu-link navbar-dropdown__button" href="#">Werkzeuge</a>
                     <ul class="navbar-dropdown__content">
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'tools']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/fingering/index']) ?>">Fingersätze</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/metronome/index']) ?>">Metronom</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/music-paper/index']) ?>">Notenpapier</a></li>
@@ -83,6 +99,7 @@ if (!empty($this->params['metaDescription'])) {
                 <li class="navbar__menu-item navbar-dropdown">
                     <a class="navbar__menu-link navbar-dropdown__button" href="#">Katalog</a>
                     <ul class="navbar-dropdown__content">
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/overview']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'lehrbuecher']) ?>">Lehrbücher</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'dvds']) ?>">Lehrbücher mit DVDs</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'buecher']) ?>">Bücher zum Thema Bass</a></li>
@@ -203,6 +220,7 @@ if (!empty($this->params['metaDescription'])) {
                 <h5 class="footer__title">Weitere Infos</h5>
                 <ul class="footer__list">
                     <li><?= Html::a('Blog für E-Bass und Bassisten', ['/blog']) ?></li>
+                    <li><?= Html::a('Ratgeber für Einsteiger und Eltern', ['/lesson/index', 'path' => 'ratgeber']) ?></li>
                     <li><?= Html::a('Fingersätze für Tonleitern, Intervalle und Akkorde', ['/fingering/index']) ?></li>
                     <li><?= Html::a('Einfaches Online Metronom', ['/metronome/index']) ?></li>
                     <li><?= Html::a('Notenpapier zum Herunterladen und Ausdrucken', ['/music-paper/index']) ?></li>
