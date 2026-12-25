@@ -22,10 +22,6 @@ use Yii;
  * @property string $renderer
  * @property string $fotoCopyright
  * @property int $hideFoto
- * @property int $comments
- * @property int $ratings
- * @property float $ratingAvg
- * @property int $hits
  * @property int $featured
  * @property string|null $publication
  * @property string|null $deleted
@@ -50,9 +46,8 @@ class Blog extends \yii\db\ActiveRecord
         return [
             [['movedTo', 'pageTitle', 'metaDescription', 'changes', 'deleted'], 'default', 'value' => null],
             [['categoryId', 'created', 'modified'], 'required'],
-            [['categoryId', 'hideFoto', 'comments', 'ratings', 'hits', 'featured'], 'integer'],
+            [['categoryId', 'hideFoto', 'featured'], 'integer'],
             [['abstract', 'text'], 'string'],
-            [['ratingAvg'], 'number'],
             [['publication', 'deleted', 'created', 'modified'], 'safe'],
             [['countryCode', 'language'], 'string', 'max' => 2],
             [['title', 'movedTo', 'subtitle'], 'string', 'max' => 100],
@@ -86,10 +81,6 @@ class Blog extends \yii\db\ActiveRecord
             'renderer' => 'Renderer',
             'fotoCopyright' => 'Foto Copyright',
             'hideFoto' => 'Foto verstecken',
-            'comments' => 'Kommentare',
-            'ratings' => 'Bewertungen Anzahl',
-            'ratingAvg' => 'Bewertungen Durchschnitt',
-            'hits' => 'Seitenaufrufe',
             'featured' => 'Featured',
             'publication' => 'VÖ-Datum',
             'deleted' => 'Gelöscht am',

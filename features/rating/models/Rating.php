@@ -54,20 +54,18 @@ final class Rating extends ActiveRecord
 
     public static function synchronizeRatings(): int
     {
-        // reset entries
         foreach (self::$ALLOWED as $table) {
-            Yii::$app->db->createCommand()->update($table, [
-                'ratings' => 0,
-                'ratingAvg' => 0.0
-            ])->execute();
+            Yii::$app->db->createCommand()->update('content_stat', [
+                'rating_count' => 0,
+                'rating_avg' => 0.0,
+            ], ['content_type' => $table])->execute();
         }
 
-        // load data
         $sql = <<<SQL
-                SELECT 
-                tableName, 
-                tableId, 
-                COUNT(*) AS ratings, 
+                SELECT
+                tableName,
+                tableId,
+                COUNT(*) AS ratings,
                 ROUND(AVG(value),2) AS ratingAvg
             FROM rating
             GROUP BY tableName, tableId
@@ -77,20 +75,15 @@ final class Rating extends ActiveRecord
 
         $count = 0;
 
-        // update data
         foreach ($ratings as $rating) {
             if (!in_array($rating['tableName'], self::$ALLOWED)) {
                 continue;
             }
-            $count += Yii::$app->db->createCommand()->update(
-                $rating['tableName'],
-                [
-                    'ratings' => $rating['ratings'],
-                    'ratingAvg' => $rating['ratingAvg']
-                ],
-                [
-                    'id' => $rating['tableId']
-                ]
+            $count += Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, rating_count, rating_avg, updated_at)
+                 VALUES (:t, :id, :ratings, :avg, NOW())
+                 ON DUPLICATE KEY UPDATE rating_count = VALUES(rating_count), rating_avg = VALUES(rating_avg), updated_at = NOW()',
+                [':t' => $rating['tableName'], ':id' => $rating['tableId'], ':ratings' => $rating['ratings'], ':avg' => $rating['ratingAvg']]
             )->execute();
         }
 

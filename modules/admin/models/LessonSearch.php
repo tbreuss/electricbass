@@ -17,9 +17,8 @@ final class LessonSearch extends Lesson
     public function rules(): array
     {
         return [
-            [['id', 'autosort', /*'hideFoto',*/ 'comments', 'ratings', 'hits', /*'featured',*/ 'deleted'], 'integer'],
+            [['id', 'autosort', /*'hideFoto',*/ /*'featured',*/ 'deleted'], 'integer'],
             [[/*'path',*/ 'navtitle', 'title', 'url', 'abstract', 'text', 'tags', 'renderer', /*'fotos',*/ 'created', 'modified'], 'safe'],
-            [['ratingAvg'], 'number'],
         ];
     }
 
@@ -58,10 +57,6 @@ final class LessonSearch extends Lesson
             'id' => $this->id,
             'autosort' => $this->autosort,
             //'hideFoto' => $this->hideFoto,
-            'comments' => $this->comments,
-            'ratings' => $this->ratings,
-            'ratingAvg' => $this->ratingAvg,
-            'hits' => $this->hits,
             //'featured' => $this->featured,
             'deleted' => $this->deleted,
             'created' => $this->created,

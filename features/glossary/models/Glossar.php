@@ -3,6 +3,7 @@
 namespace app\features\glossary\models;
 
 use app\components\ActiveRecord;
+use app\components\traits\WithContentStat;
 use Yii;
 
 /**
@@ -15,6 +16,8 @@ use Yii;
  */
 final class Glossar extends ActiveRecord
 {
+    use WithContentStat;
+
     /**
      * @return array<string, string>
      */
@@ -121,7 +124,12 @@ final class Glossar extends ActiveRecord
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_GLOSSAR_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'glossar', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_GLOSSAR_IDS', $ids);
         }

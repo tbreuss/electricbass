@@ -13,7 +13,7 @@ final class Controller extends \yii\web\Controller
      */
     public function actionIndex(string $path, ?string $preview = null): string
     {
-        $model = Lesson::find()->where('url = :url', [':url' => '/' . $path])->one();
+        $model = Lesson::findByUrl('/' . $path);
 
         if (is_null($model) || ($model->deleted === 1 && is_null($preview))) {
             throw new GoneHttpException();

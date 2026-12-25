@@ -46,3 +46,6 @@ phpunit.phar
 /web/media
 /web/cache
 /.env
+
+# local content exports
+/content

@@ -17,9 +17,8 @@ final class BlogSearch extends Blog
     public function rules(): array
     {
         return [
-            [['id', 'categoryId', 'hideFoto', 'comments', 'ratings', 'hits', 'featured'], 'integer'],
+            [['id', 'categoryId', 'hideFoto', 'featured'], 'integer'],
             [['countryCode', 'language', 'title', 'mainTag', 'url', 'movedTo', 'subtitle', 'abstract', 'text', 'tags', 'renderer', 'fotoCopyright', 'publication', 'deleted', 'created', 'modified'], 'safe'],
-            [['ratingAvg'], 'number'],
         ];
     }
 
@@ -58,10 +57,6 @@ final class BlogSearch extends Blog
             'id' => $this->id,
             'categoryId' => $this->categoryId,
             'hideFoto' => $this->hideFoto,
-            'comments' => $this->comments,
-            'ratings' => $this->ratings,
-            'ratingAvg' => $this->ratingAvg,
-            'hits' => $this->hits,
             'featured' => $this->featured,
             'publication' => $this->publication,
             'deleted' => $this->deleted,
