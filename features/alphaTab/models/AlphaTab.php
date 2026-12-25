@@ -14,6 +14,7 @@ use yii\db\ActiveRecord;
  * @property string $instrument
  * @property string $options_group
  * @property ?array $options
+ * @property ?int $alpha_drums_id
  * @property ?AlphaDrums $drums
  * @property string $time_signature
  * @property int $bar_count

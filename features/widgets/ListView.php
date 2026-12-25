@@ -2,14 +2,15 @@
 
 namespace app\features\widgets;
 
-use app\widgets\app;
+use app\features\blog\models\Blog;
+use app\features\lesson\models\Lesson;
 use yii\base\Widget;
 
 final class ListView extends Widget
 {
     public string $ratingStyle = '';
     public string $ratingContext = '';
-    /** @var app\models\Blog[]|app\features\lesson\models\Lesson[] */
+    /** @var Blog[]|Lesson[] */
     public array $models = [];
 
     public function run()

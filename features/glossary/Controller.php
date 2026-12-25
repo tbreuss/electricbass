@@ -47,7 +47,9 @@ final class Controller extends \yii\web\Controller
 
     public function actionReorder(): Response
     {
-        $glossars = Glossar::findAll(['order' => 'category, title']);
+        $glossars = Glossar::find()
+            ->orderBy(['category' => SORT_ASC, 'title' => SORT_ASC])
+            ->all();
         $i = 0;
         foreach ($glossars as $glossar) {
             $glossar->autosort = $i;

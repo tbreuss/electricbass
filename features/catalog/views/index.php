@@ -8,7 +8,7 @@
  * @var string $metaDescription
  * @var yii\data\Pagination $pagination
  * @var string $category
- * @var string $sort
+ * @var yii\data\Sort $sort
  * @var array<string, string> $filter
  * @var app\features\catalog\models\Catalog[] $models
  * @var app\features\catalog\models\Catalog[] $latest

@@ -4,7 +4,7 @@
  * @var yii\data\Pagination $pagination
  * @var yii\web\View $this
  * @var array<string, string> $filter
- * @var string $sort
+ * @var yii\data\Sort $sort
  * @var app\features\album\models\Album[] $models
  * @var app\features\album\models\Album[] $latest
  * @var app\features\album\models\Album[] $popular

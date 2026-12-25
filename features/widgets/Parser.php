@@ -4,7 +4,6 @@ namespace app\features\widgets;
 
 use app\features\lesson\models\Lesson;
 use app\features\links\models\Links;
-use app\widgets\app;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
@@ -14,12 +13,13 @@ use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
 use League\CommonMark\MarkdownConverter;
 use Yii;
 use yii\base\Widget;
+use yii\db\ActiveRecord;
 
 final class Parser extends Widget
 {
-    /** @var app\models\Blog|app\features\lesson\models\Lesson|app\features\search\models\Search */
+    /** @var ActiveRecord */
     public static $MODEL;
-    /** @var app\models\Blog|app\features\lesson\models\Lesson|app\features\search\models\Search */
+    /** @var ActiveRecord */
     public $model;
     /** @var string */
     public $attribute;
