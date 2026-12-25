@@ -2,13 +2,15 @@
 
 use yii\db\Migration;
 
-final class m261224_120300_drop_legacy_counter_columns extends Migration
+// Drops the legacy counter columns. The counters were already copied
+// to content_stat by 120000, so no intermediate rename step is needed.
+final class m261224_120200_drop_legacy_counter_columns extends Migration
 {
     /** @var string[] */
     private array $tables = ['advertisement', 'album', 'blog', 'catalog', 'fingering', 'glossar', 'joke', 'lesson', 'quote', 'video', 'website'];
 
     /** @var string[] */
-    private array $columns = ['z_hits', 'z_comments', 'z_ratings', 'z_ratingAvg'];
+    private array $columns = ['hits', 'comments', 'ratings', 'ratingAvg'];
 
     public function up(): void
     {
@@ -27,12 +29,11 @@ final class m261224_120300_drop_legacy_counter_columns extends Migration
 
     public function down(): void
     {
-        // Recreates empty legacy columns (data is not restored).
         $defs = [
-            'z_hits' => $this->integer()->unsigned()->notNull()->defaultValue(0),
-            'z_comments' => $this->integer()->unsigned()->notNull()->defaultValue(0),
-            'z_ratings' => $this->integer()->unsigned()->notNull()->defaultValue(0),
-            'z_ratingAvg' => $this->decimal(4, 2)->unsigned()->notNull()->defaultValue(0),
+            'hits' => $this->integer()->unsigned()->notNull()->defaultValue(0),
+            'comments' => $this->integer()->unsigned()->notNull()->defaultValue(0),
+            'ratings' => $this->integer()->unsigned()->notNull()->defaultValue(0),
+            'ratingAvg' => $this->decimal(4, 2)->unsigned()->notNull()->defaultValue(0),
         ];
 
         foreach ($this->tables as $table) {
@@ -44,8 +45,8 @@ final class m261224_120300_drop_legacy_counter_columns extends Migration
                 if ($schema->getColumn($column) !== null) {
                     continue;
                 }
-                // joke had no z_hits in the original schema; quote also had no z_hits.
-                if ($column === 'z_hits' && in_array($table, ['joke', 'quote'], true)) {
+                // joke had no hits column in the original schema; quote also had no hits.
+                if ($column === 'hits' && in_array($table, ['joke', 'quote'], true)) {
                     continue;
                 }
                 $this->addColumn($table, $column, $type);

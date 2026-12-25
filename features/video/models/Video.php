@@ -134,7 +134,7 @@ final class Video extends ActiveRecord
         return !empty($relpath);
     }
 
-        public function increaseHits(): void
+    public function increaseHits(): void
     {
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_VIDEO_IDS', []);

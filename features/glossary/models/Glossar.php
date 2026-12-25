@@ -17,6 +17,7 @@ use Yii;
 final class Glossar extends ActiveRecord
 {
     use WithContentStat;
+
     /**
      * @return array<string, string>
      */

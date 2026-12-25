@@ -43,6 +43,7 @@ use yii\web\UploadedFile;
 final class Advertisement extends ActiveRecord
 {
     use WithContentStat;
+
     /** @var string[] */
     public static array $categories = [
         1 => 'Effektgeräte',
