@@ -14,6 +14,6 @@ return [
         'username' => ($_ENV['MAILER_USERNAME'] ?? ''),
         'password' => ($_ENV['MAILER_PASSWORD'] ?? ''),
         'port' => ($_ENV['MAILER_PORT'] ?? ''),
-        'encryption' => ($_ENV['MAILER_ENCRYPTION'] ?? '')
+        'encryption' => ($_ENV['MAILER_ENCRYPTION'] ?? '') ?: null,
     ]
 ];

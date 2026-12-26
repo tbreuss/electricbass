@@ -2,6 +2,7 @@
 
 namespace app\features\comment;
 
+use app\components\AltchaChallengeAction;
 use app\features\comment\models\Comment;
 use app\helpers\Url;
 use Yii;
@@ -10,6 +11,18 @@ use yii\web\GoneHttpException;
 
 final class Controller extends \yii\web\Controller
 {
+    /**
+     * @phpstan-return array<string, array<string, mixed>>
+     */
+    public function actions(): array
+    {
+        return [
+            'altcha-challenge' => [
+                'class' => AltchaChallengeAction::class,
+            ],
+        ];
+    }
+
     public function actionIndex(string $name, int $id): string
     {
         $request = Yii::$app->request;

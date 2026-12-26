@@ -21,21 +21,24 @@ main {
 /* Footer */
 
 .footer {
-  background-color: #2D3138;
-  color: rgba(255, 255, 255, 0.6);
+  background-color: #2b2f36;
+  color: rgba(255, 255, 255, 0.72);
   padding-top: 4rem;
   padding-bottom: 2rem;
 }
 
 .footer__title {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #fff;
+  letter-spacing: 0.01em;
+  margin-bottom: 0.85rem;
 }
 
 .footer__text {
   font-size: 0.85rem;
   margin-bottom: 2rem;
+  line-height: 1.7;
 }
 
 .footer__list {
@@ -43,28 +46,29 @@ main {
   margin-bottom: 2rem;
   padding-left: 0;
   list-style-type: none;
-  line-height: 1.75rem;
+  line-height: 1.8;
 }
 
 .footer__hr {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
   margin: 2rem 0 2rem 0;
 }
 
 .footer a {
   color: #fff;
-  transition: color 0.2s;
+  transition: color 0.2s ease;
   text-decoration: none;
 }
 
 .footer a:hover {
-  color: #f06e56;
+  color: #f08a78;
   text-decoration: none;
 }
 
 
 .header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
 .header__title {
@@ -72,30 +76,33 @@ main {
 }
 
 .header__details {
-  color: #c2c2c2;
-  font-size: 0.9rem;
+  color: #7f7d78;
+  font-size: 0.82rem;
+  line-height: 1.6;
 }
 
 .header__linkToComments {
-  color: #c2c2c2;
+  color: #7f7d78;
 }
 
 .header__linkToComments:hover {
-  color: #626262;
+  color: #e04a33;
 }
 
 .meta {
-  color: #c2c2c2;
+  color: #8a8883;
   font-size: 0.8rem;
-  margin-top: 2.5rem;
+  margin-top: 2.25rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid #eceae7;
 }
 
 .meta__link {
-  color: #c2c2c2;
+  color: #7f7d78;
 }
 
 .meta__link:hover {
-  color: #5f5c52;
+  color: #e04a33;
 }
 
 

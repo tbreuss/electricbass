@@ -1,20 +1,41 @@
 .navbar__logo {
-  font-weight: normal;
+  font-weight: 700;
   display: flex;
   flex-direction: row;
-  align-items: baseline;
+  align-items: center;
   justify-content: left;
+  text-decoration: none;
 }
 
 .navbar__logo img {
-  height: 0.9rem;
-  width: 0.9rem;
-  margin-right: 0.3rem;
+  height: 2rem;
+  width: 2rem;
+  margin-right: 0.55rem;
+  transform: rotate(-7deg);
+  transition: transform 0.2s ease;
+}
+
+.navbar__logo:hover img {
+  transform: rotate(0deg) scale(1.04);
 }
 
 .navbar__logo span {
-  color: #000000;
-  font-size: 1.125rem;
+  color: #1f1e1b;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+}
+
+.navbar__searchLabel {
+  display: none;
+}
+
+.navbar__searchIcon {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.navbar__menu-link--active {
+  color: #e04a33;
 }
 
 @media (min-width: 768px) {
@@ -44,20 +65,24 @@
   }
 
   .navbar__menu-link {
-    padding: 0.25rem 0.5rem;
-    color: #423f37;
+    padding: 0.25rem 0.6rem;
+    color: #3f3d38;
+    font-size: 0.92rem;
+    transition: color 0.2s ease;
   }
   .navbar__menu .dropdown-menu {
     position: static;
   }
-  .navbar__menu-link:hover {
-    color: #f04e36;
+  .navbar__menu-link:hover,
+  .navbar__menu-link--active {
+    color: #e04a33;
   }
   .navbar-dropdown-item a {
-    color: #423f37;
+    color: #3f3d38;
+    transition: color 0.2s ease, background-color 0.2s ease;
   }
   .navbar-dropdown-item a:hover {
-    color: #f04e36;
+    color: #e04a33;
   }
 
   .navbar-dropdown {
@@ -76,21 +101,24 @@
     display: none;
     position: absolute;
     background-color: #ffffff;
-    min-width: 300px;
+    min-width: 280px;
     overflow: auto;
-    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: 1px solid #eceae7;
+    border-radius: 8px;
     z-index: 2000;
-    padding: 1rem 1rem;
+    padding: 0.75rem 0.75rem;
     left: auto;
     right: 0;
     list-style-type: none;
   }
 
   .navbar-dropdown__content a {
-    color: black;
-    padding: 0.25rem 0.5rem;
+    color: #3f3d38;
+    padding: 0.35rem 0.6rem;
     text-decoration: none;
     display: block;
+    border-radius: 4px;
   }
 
   .navbar-dropdown a:hover {
@@ -117,72 +145,80 @@
 
 
 .navbar-dropdown-item a:hover {
-  background-color: #f5f5f5;
+  background-color: #f8f7f5;
 }
 
 @media (max-width: 767px) {
 
-  /*
-  .navbar__logo {
-      color: #423f37;
-  }
-  .navbar__logo:hover {
-      color: #423f37;
-  }
-  */
-
   .navbar .container-fluid {
-    padding-bottom: 1rem;
+    padding-bottom: 0.75rem;
   }
   .navbar__menu {
     list-style-type: none;
     margin: 1rem 0 0 0;
-    padding: 0;
+    padding: 0.5rem 0 0;
     display: block;
     position: relative;
     width: 100%;
+    border-top: 1px solid #eceae7;
   }
   .navbar__menu-item {
-    display: inline-block;
+    display: block;
+    border-bottom: 1px solid #f0eeeb;
+  }
+  .navbar__menu-item:last-child {
+    border-bottom: 0;
   }
   .navbar__menu-item a {
-    color: #423f37;
+    color: #3f3d38;
     display: block;
-    padding: 0 0.3rem;
+    padding: 0.55rem 0;
   }
   .navbar__menu-item a:hover {
-    background-color: #f5f5f5;
+    background-color: transparent;
+    color: #e04a33;
   }
   .navbar__menu-link {
-    line-height: 1.8;
+    line-height: 1.4;
+    font-size: 0.98rem;
+  }
+  .navbar__searchIcon {
+    display: none;
+  }
+  .navbar__searchLabel {
+    display: inline;
+  }
+  .navbar-dropdown > .navbar__menu-link.navbar-dropdown__button::after {
+    content: " +";
+    color: #8a8883;
+    font-weight: 400;
   }
   .navbar-dropdown__content {
     display: none;
-    position: absolute;
-    left: 0;
-    padding: 0;
-    z-index: 2000;
+    position: static;
+    left: auto;
+    padding: 0.25rem 0 0.75rem 0.75rem;
+    margin: 0;
+    width: 100%;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
   }
   .navbar-dropdown__content.navbar-dropdown__content--show {
-    background-color: #f5f5f5;
     display: block;
-    width: 100%;
-    /*height: 2.4rem;*/
-    white-space: nowrap;
-    padding-top: 1px;
-    z-index: 9999;
-    filter: drop-shadow(1px 1px #ccc);
   }
   .navbar-dropdown-item {
     display: block;
     padding: 0;
-    border-top: 1px solid #fff;
+    border-top: 0;
   }
   .navbar-dropdown-item a {
-    color: #423f37;
-    line-height: 1.8rem;
+    color: #5a5855;
+    line-height: 1.5;
+    padding: 0.35rem 0;
   }
   .navbar-dropdown-item a:hover {
-    background-color: #e6e6e6;
+    background-color: transparent;
+    color: #e04a33;
   }
 }

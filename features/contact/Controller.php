@@ -2,6 +2,7 @@
 
 namespace app\features\contact;
 
+use app\components\AltchaChallengeAction;
 use app\features\contact\models\ContactForm;
 use Yii;
 use yii\web\Response;
@@ -15,10 +16,8 @@ final class Controller extends \yii\web\Controller
     public function actions(): array
     {
         return [
-            'captcha' => [
-                'class' => 'yii\captcha\CaptchaAction',
-                'offset' => 0,
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
+            'altcha-challenge' => [
+                'class' => AltchaChallengeAction::class,
             ],
         ];
     }

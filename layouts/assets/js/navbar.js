@@ -1,19 +1,31 @@
+function closeNavbarDropdowns(exceptContent) {
+  const openedDropdowns = document.querySelectorAll('.navbar-dropdown__content--show')
+  openedDropdowns.forEach((dropdown) => {
+    if (exceptContent && dropdown === exceptContent) {
+      return
+    }
+    dropdown.classList.remove('navbar-dropdown__content--show')
+    const parent = dropdown.closest('.navbar-dropdown')
+    const button = parent ? parent.querySelector('.navbar-dropdown__button') : null
+    if (button) {
+      button.setAttribute('aria-expanded', 'false')
+    }
+  })
+}
+
 window.addEventListener('click', (event) => {
 
-  if (event.target.matches('.navbar-dropdown__search')) {
+  if (event.target.closest('.navbar-dropdown__search')) {
     // do nothing
     return
   }
 
-  const openedDropdowns = document.getElementsByClassName("navbar-dropdown__content--show");
-  for (let i = 0; i < openedDropdowns.length; i++) {
-    const openedDropdown = openedDropdowns[i]
-    openedDropdown.classList.remove('navbar-dropdown__content--show')
-  }
+  const button = event.target.closest('.navbar-dropdown__button')
+  closeNavbarDropdowns()
 
-  if (event.target.matches('.navbar-dropdown__button')) {
+  if (button) {
     event.preventDefault()
-    const dropdown = event.target.closest('.navbar-dropdown')
+    const dropdown = button.closest('.navbar-dropdown')
     if (!dropdown) {
       return
     }
@@ -22,6 +34,27 @@ window.addEventListener('click', (event) => {
       return
     }
     content.classList.add('navbar-dropdown__content--show')
+    button.setAttribute('aria-expanded', 'true')
+    const searchInput = content.querySelector('.navbar-dropdown__search')
+    if (searchInput) {
+      searchInput.focus()
+    }
   }
 
+})
+
+window.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') {
+    return
+  }
+  const openedDropdowns = document.querySelectorAll('.navbar-dropdown__content--show')
+  openedDropdowns.forEach((dropdown) => {
+    const parent = dropdown.closest('.navbar-dropdown')
+    dropdown.classList.remove('navbar-dropdown__content--show')
+    const button = parent ? parent.querySelector('.navbar-dropdown__button') : null
+    if (button) {
+      button.setAttribute('aria-expanded', 'false')
+      button.focus()
+    }
+  })
 })
