@@ -25,6 +25,7 @@ $config = [
         'error' => app\features\error\Controller::class,
         'feed' => app\features\feed\Controller::class,
         'fingering' => app\features\fingering\Controller::class,
+        'fretboard' => app\features\fretboard\Controller::class,
         'glossary' => app\features\glossary\Controller::class,
         'homepage' => app\features\homepage\Controller::class,
         'joke' => app\features\joke\Controller::class,
