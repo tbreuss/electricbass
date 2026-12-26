@@ -11,6 +11,7 @@ return [
     'tools/fingersaetze' => 'fingering/index',
     'tools/metronom' => 'metronome/index',
     'tools/notenpapier' => 'music-paper/index',
+    'tools/stimmgeraet' => 'tuner/index',
     'glossar/reorder' => 'glossary/reorder',
     'glossar/<category>/<id>' => 'glossary/view',
     'glossar/<category>' => 'glossary/index',

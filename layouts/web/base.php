@@ -93,6 +93,7 @@ if (!empty($this->params['metaDescription'])) {
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'tools']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/fingering/index']) ?>">Fingersätze</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/metronome/index']) ?>">Metronom</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/tuner/index']) ?>">Stimmgerät</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/music-paper/index']) ?>">Notenpapier</a></li>
                     </ul>
                 </li>
@@ -223,6 +224,7 @@ if (!empty($this->params['metaDescription'])) {
                     <li><?= Html::a('Ratgeber für Einsteiger und Eltern', ['/lesson/index', 'path' => 'ratgeber']) ?></li>
                     <li><?= Html::a('Fingersätze für Tonleitern, Intervalle und Akkorde', ['/fingering/index']) ?></li>
                     <li><?= Html::a('Einfaches Online Metronom', ['/metronome/index']) ?></li>
+                    <li><?= Html::a('Online Stimmgerät für E-Bass', ['/tuner/index']) ?></li>
                     <li><?= Html::a('Notenpapier zum Herunterladen und Ausdrucken', ['/music-paper/index']) ?></li>
                     <li><?= Html::a('Kleinanzeigen für Bassisten', ['/advertisement/index']) ?></li>
                     <li><?= Html::a('Glossar für Bassisten', ['/glossary/index']) ?></li>
