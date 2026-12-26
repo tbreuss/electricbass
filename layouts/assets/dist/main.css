@@ -4963,6 +4963,17 @@ up-modal-content .top {
   padding: 1rem;
 }
 
+.widget-parser blockquote {
+  border-left: 4px solid #e0ddd7;
+  padding: 0.25rem 0 0.25rem 1rem;
+  margin: 1.25rem 0;
+  color: #555555;
+}
+
+.widget-parser blockquote p:last-child {
+  margin-bottom: 0;
+}
+
 /* quotes */
 .blockquote {
   margin-bottom: 1rem;
