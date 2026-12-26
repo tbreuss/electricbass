@@ -61,7 +61,7 @@ $this->title = 'Kommentar zum Artikel';
             <?= Html::error($model, 'check', ['class' => 'invalid-feedback']); ?>
         </div>
 
-        <div class="col-sm-10 form__row">
+        <div class="col-12 form__row">
             <?php $errorClass = $model->hasErrors('altcha') ? 'is-invalid' : ''; ?>
             <?= Html::label($model->getAttributeLabel('altcha'), null, ['class' => 'form__label is-required']); ?>
             <?= SpamProtection::widget(['modelName' => 'Comment', 'challengeAction' => ['/comment/altcha-challenge'], 'honeypotAttribute' => 'website_hp']) ?>

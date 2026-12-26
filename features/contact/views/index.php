@@ -61,7 +61,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= Html::error($model, 'email', ['class' => 'invalid-feedback']); ?>
         </div>
 
-        <div class="col-12 col-sm-8 col-lg-6 form__row">
+        <div class="col-12 form__row">
             <?php $errorClass = $model->hasErrors('altcha') ? 'is-invalid' : ''; ?>
             <?= Html::label($model->getAttributeLabel('altcha'), null, ['class' => 'form__label is-required']); ?>
             <?= SpamProtection::widget(['modelName' => 'ContactForm', 'challengeAction' => ['/contact/altcha-challenge']]) ?>
