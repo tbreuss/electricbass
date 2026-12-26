@@ -7,7 +7,7 @@
   };
   const NOTE_DISPLAY_FLAT = {
     'C': 'C', 'C#': 'Db', 'D': 'D', 'D#': 'Eb', 'E': 'E', 'F': 'F',
-    'F#': 'Gb', 'G': 'G', 'G#': 'Ab', 'A': 'A', 'A#': 'Bb', 'B': 'H'
+    'F#': 'Gb', 'G': 'G', 'G#': 'Ab', 'A': 'A', 'A#': 'B', 'B': 'H'
   };
 
   const svg = document.getElementById('fbSvg');
@@ -79,7 +79,10 @@
   function clearSelection() {
     selectedNote = null;
     selectedPos = null;
-    noteButtons.forEach(b => b.classList.remove('fretboard__noteBtn--active'));
+    noteButtons.forEach(b => {
+      b.classList.remove('fretboard__noteBtn--active');
+      b.setAttribute('aria-pressed', 'false');
+    });
     render();
     setInfo('Wähle eine Note oder klicke auf das Griffbrett.');
   }
@@ -207,15 +210,26 @@
         const x = isOpen ? 18 : nutX + (fret - 0.5) * fretWidth;
 
         // hit area
+        const fretLabel = fret === 0 ? 'Leersaite' : fret + '. Bund';
         const hit = el('rect', {
           x: isOpen ? 0 : nutX + (fret - 1) * fretWidth,
           y: y - stringGap / 2,
           width: isOpen ? nutX : fretWidth,
           height: stringGap,
           fill: 'transparent',
-          cursor: 'pointer'
+          cursor: 'pointer',
+          tabindex: '0',
+          focusable: 'true',
+          role: 'button',
+          'aria-label': displayName(s.name) + '-Saite, ' + fretLabel + ', ' + displayName(n.name)
         });
         hit.addEventListener('click', () => onPosClick(row, fret, s, n));
+        hit.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onPosClick(row, fret, s, n);
+          }
+        });
         svg.appendChild(hit);
 
         // show marker if note is selected or this pos is selected
@@ -256,8 +270,7 @@
     if (!audioCtx) audioCtx = new AudioCtx();
     if (audioCtx.state === 'suspended') await audioCtx.resume();
 
-    // +1 Oktave für bessere Hörbarkeit auf kleinen Lautsprechern
-    const freq = midiToFreq(midi + 12);
+    const freq = midiToFreq(midi);
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -284,7 +297,11 @@
 
     // also select this note for highlighting
     selectedNote = noteInfo.name;
-    noteButtons.forEach(b => b.classList.toggle('fretboard__noteBtn--active', b.dataset.note === selectedNote));
+    noteButtons.forEach(b => {
+      const active = b.dataset.note === selectedNote;
+      b.classList.toggle('fretboard__noteBtn--active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     render();
 
     if (soundToggle && soundToggle.checked) {
@@ -301,6 +318,7 @@
   }
 
   noteButtons.forEach(btn => {
+    btn.setAttribute('aria-pressed', 'false');
     btn.addEventListener('click', () => {
       const note = btn.dataset.note;
       if (selectedNote === note) {
@@ -309,7 +327,11 @@
       }
       selectedNote = note;
       selectedPos = null;
-      noteButtons.forEach(b => b.classList.toggle('fretboard__noteBtn--active', b.dataset.note === selectedNote));
+      noteButtons.forEach(b => {
+        const active = b.dataset.note === selectedNote;
+        b.classList.toggle('fretboard__noteBtn--active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
       setInfo(`${displayName(note)} – alle Positionen auf dem Griffbrett sind markiert.`);
       render();
     });

@@ -5,7 +5,7 @@
     <div class="fretboard__controls">
         <div class="fretboard__controlGroup">
             <span class="fretboard__label">Note</span>
-            <div class="fretboard__notes" id="fbNotes" aria-label="Note wählen">
+            <div class="fretboard__notes" id="fbNotes" role="group" aria-label="Note wählen">
                 <button class="fretboard__noteBtn" data-note="C">C</button>
                 <button class="fretboard__noteBtn" data-note="C#">C#</button>
                 <button class="fretboard__noteBtn" data-note="D">D</button>
@@ -52,10 +52,10 @@
         </div>
     </div>
 
-    <div class="fretboard__info" id="fbInfo">Wähle eine Note oder klicke auf das Griffbrett.</div>
+    <div class="fretboard__info" id="fbInfo" aria-live="polite">Wähle eine Note oder klicke auf das Griffbrett.</div>
 
     <div class="fretboard__scroll">
-        <svg class="fretboard__svg" id="fbSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bass-Griffbrett"></svg>
+        <svg class="fretboard__svg" id="fbSvg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Bass-Griffbrett"></svg>
     </div>
 
     <p class="fretboard__hint">Tipp: Klicke auf einen Bund, um die Note zu sehen. Markierte Punkte zeigen alle Lagen der gewählten Note.</p>
