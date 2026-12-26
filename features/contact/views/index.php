@@ -47,14 +47,14 @@ $this->params['breadcrumbs'][] = $this->title;
             <?= Html::error($model, 'body', ['class' => 'invalid-feedback']); ?>
         </div>
 
-        <div class="col-12 col-sm-8 col-lg-6 form__row">
+        <div class="col-12 col-md-6 form__row">
             <?php $errorClass = $model->hasErrors('name') ? 'is-invalid' : ''; ?>
             <?= Html::label($model->getAttributeLabel('name'), 'name', ['class' => 'form__label is-required']); ?>
             <?= Html::textInput('ContactForm[name]', $model->name, ['class' => 'form__textInput ' . $errorClass]); ?>
             <?= Html::error($model, 'name', ['class' => 'invalid-feedback']); ?>
         </div>
 
-        <div class="col-12 col-sm-8 col-lg-6 form__row">
+        <div class="col-12 col-md-6 form__row">
             <?php $errorClass = $model->hasErrors('email') ? 'is-invalid' : ''; ?>
             <?= Html::label($model->getAttributeLabel('email'), 'email', ['class' => 'form__label is-required']); ?>
             <?= Html::textInput('ContactForm[email]', $model->email, ['type' => 'email', 'class' => 'form__textInput ' . $errorClass]); ?>
