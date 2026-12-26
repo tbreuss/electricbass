@@ -2,17 +2,41 @@
 /**
  * @var yii\web\View $this
  * @var app\features\lesson\models\Lesson $model
- * @var app\features\lesson\models\Lesson[] $similars
- * @var app\features\lesson\models\Lesson[] $latest
  * @var array $breadcrumbs
- * @var string $title
  * @var string $content
+ * @var app\features\lesson\models\Lesson[] $children
+ * @var bool $showTitle
  * @phpstan-var array<int, array{"label": string, "url": string}> $breadcrumbs
  */
 ?>
 <div class="content">
-    <?php if (!empty($model->text)): ?>
-        <div class="widget widget-parser"><?= $content ?></div>
+    <?php if (!empty($showTitle)): ?>
+        <h1><?= $model->title ?></h1>
+    <?php endif; ?>
+    <?php if (!empty($children)): ?>
+        <?= app\features\widgets\ListView::widget(["ratingStyle" => "none", "ratingContext" => "lesson", "models" => $children]) ?>
+
+        <?= $this->render('@app/features/_partials/meta', [
+            'categories' => $breadcrumbs,
+            'tags' => $model->tags,
+        ]); ?>
+    <?php elseif (!empty($model->text)): ?>
+        <?php
+        $isListPage = in_array($model->url, ['/tools'], true);
+        $rendered = $content;
+        if ($isListPage) {
+            $rendered = str_replace('<h3>', '<h3 class="title">', $rendered);
+            $parts = preg_split('/<hr\s*\/?>/i', $rendered);
+            $rows = [];
+            foreach ($parts as $part) {
+                $part = trim($part);
+                if ($part === '') continue;
+                $rows[] = '<div class="row"><div class="col-sm-12">' . $part . '</div></div>';
+            }
+            $rendered = implode('<hr>', $rows);
+        }
+        ?>
+        <div class="widget <?= $isListPage ? 'widget-listview' : 'widget-parser' ?>"><?= $rendered ?></div>
         <?php if ($model->hasChanges()): ?>
             <div class="changes">
                 <h3 class="changes__title">Änderungen</h3>

@@ -26,16 +26,32 @@ if (count($models) > 0) {
 <?php $this->endBlock() ?>
 
 <?php if (count($models) === 0): ?>
-    <h1>Fingersätze</h1>
-    <p>Hier findest du Fingersätze und Griffbilder für die linke Hand für Intervalle, Arpeggios und Tonleitern für vier-, fünf- und sechssaitige E-Bässe.</p>
-    <h3 class="title"><?= app\helpers\Html::a('Arpeggios', ['/fingering/index', 'category' => 'arpeggio']) ?></h3>
-    <p>Fingersätze für Arpeggios für vier-, fünf- und sechssaitige E-Bässe.</p>
-    <hr>
-    <h3 class="title"><?= app\helpers\Html::a('Intervalle', ['/fingering/index', 'category' => 'intervall']) ?></h3>
-    <p>Fingersätze für Intervalle für vier-, fünf- und sechssaitige E-Bässe.</p>
-    <hr>
-    <h3 class="title"><?= app\helpers\Html::a('Tonleitern', ['/fingering/index', 'category' => 'tonleiter']) ?></h3>
-    <p>Fingersätze für Tonleitern für vier-, fünf- und sechssaitige E-Bässe.</p>
+    <div class="content">
+        <h1>Fingersätze</h1>
+        <p>Hier findest du Fingersätze und Griffbilder für die linke Hand für Intervalle, Arpeggios und Tonleitern für vier-, fünf- und sechssaitige E-Bässe.</p>
+        <div class="widget widget-listview">
+            <div class="row">
+                <div class="col-sm-12">
+                    <h3 class="title"><?= app\helpers\Html::a('Arpeggios', ['/fingering/index', 'category' => 'arpeggio']) ?></h3>
+                    <p>Fingersätze für Arpeggios für vier-, fünf- und sechssaitige E-Bässe.</p>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-sm-12">
+                    <h3 class="title"><?= app\helpers\Html::a('Intervalle', ['/fingering/index', 'category' => 'intervall']) ?></h3>
+                    <p>Fingersätze für Intervalle für vier-, fünf- und sechssaitige E-Bässe.</p>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-sm-12">
+                    <h3 class="title"><?= app\helpers\Html::a('Tonleitern', ['/fingering/index', 'category' => 'tonleiter']) ?></h3>
+                    <p>Fingersätze für Tonleitern für vier-, fünf- und sechssaitige E-Bässe.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 <?php else: ?>
     <h1>Fingersätze <?= $categoryPlural ?></h1>
     <select class="form-select mb-3" onchange="window.location.href = this.value">

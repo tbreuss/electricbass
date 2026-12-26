@@ -1,9 +1,9 @@
 .cataloglist {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 .cataloglist__cell {
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
   display: flex;
   flex-direction: column;
 }
@@ -17,27 +17,32 @@
 }
 
 .cataloglist__link {
-  color: #222;
+  color: #2f2d2a;
+}
+
+.cataloglist__cover {
+  border-radius: 4px;
+  display: block;
 }
 
 .cataloglist__link--empty {
-  background-color: #e7e5e5;
+  background-color: #eceae7;
 }
 
 .cataloglist__link:hover {
-  color: #222;
+  color: #e04a33;
 }
 
 .cataloglist__buy {
   align-self: flex-start;
-  margin-top: 0.25rem;
+  margin-top: 0.35rem;
   font-size: 0.8rem;
-  color: #575354;
+  color: #7f7d78;
   text-decoration: none;
   transition: color 0.2s;
 
   &:hover {
-    color: #f04e36;
+    color: #e04a33;
     text-decoration: none;
   }
 }
@@ -54,9 +59,10 @@
 }
 
 .cataloglist__title {
-  padding-top: 0.5rem;
-  font-size: 0.8rem;
-  line-height: 1.4;
+  padding-top: 0.6rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  font-weight: 600;
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
