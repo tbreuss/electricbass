@@ -49,7 +49,7 @@ $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex']);
         <?= Html::error($model, 'phone', ['class' => 'invalid-feedback']); ?>
     </div>
 
-    <div class="col-sm-12 form__row">
+    <div class="col-sm-10 form__row">
         <?php $errorClass = $model->hasErrors('message') ? 'is-invalid' : ''; ?>
         <?= Html::label($model->getAttributeLabel('message'), 'message', ['class' => 'form__label is-required']); ?>
         <?= Html::textarea('AdvertisementContactForm[message]', $model->message, ['rows' => 6, 'class' => 'form__textarea ' . $errorClass]); ?>
@@ -63,7 +63,7 @@ $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex']);
         <?= Html::error($model, 'nspm', ['class' => 'invalid-feedback']); ?>
     </div>
 
-    <div class="col-12 form__row">
+    <div class="col-sm-10 form__row">
         <?php $errorClass = $model->hasErrors('altcha') ? 'is-invalid' : ''; ?>
         <?= Html::label($model->getAttributeLabel('altcha'), null, ['class' => 'form__label is-required']); ?>
         <?= SpamProtection::widget(['modelName' => 'AdvertisementContactForm', 'challengeAction' => ['/advertisement/altcha-challenge']]) ?>
