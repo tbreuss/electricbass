@@ -2,6 +2,7 @@
 
 namespace app\features\advertisement\models;
 
+use app\components\SpamProtectionValidator;
 use app\helpers\Div;
 use app\helpers\Html;
 use Imagine\Gd\Imagine;
@@ -61,6 +62,12 @@ final class Advertisement extends ActiveRecord
 
     /** @var string */
     public $nspm;
+    /** @var string */
+    public $website = '';
+    /** @var string */
+    public $formTime = '';
+    /** @var string */
+    public $altcha = '';
 
     /** @var boolean */
     public $expired;
@@ -98,7 +105,8 @@ final class Advertisement extends ActiveRecord
             'email' => 'E-Mail',
             'homepage' => 'Website',
             'nspm' => 'NSPM',
-            'geocodingAddress' => 'Standort'
+            'geocodingAddress' => 'Standort',
+            'altcha' => 'Spam-Schutz'
         ];
     }
 
@@ -157,6 +165,9 @@ final class Advertisement extends ActiveRecord
             ['geocodingAddress', 'filter', 'filter' => 'strip_tags'],
             // nspm
             ['nspm', 'safe'],
+            // spam protection (only on add)
+            [['website', 'formTime', 'altcha'], 'safe'],
+            ['altcha', SpamProtectionValidator::class, 'honeypotAttribute' => 'website', 'timeAttribute' => 'formTime', 'when' => function ($model) { return $model->isNewRecord; }],
             // upload
             [['upload'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, gif, jpeg', 'maxSize' => 1024 * 1024 * 1],
         ];

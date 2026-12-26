@@ -4,6 +4,7 @@
  * @var app\features\advertisement\models\Advertisement $model
  */
 
+use app\features\widgets\SpamProtection;
 use app\helpers\Html;
 
 ?>
@@ -135,6 +136,15 @@ use app\helpers\Html;
     <?= Html::error($model, 'geocodingAddress', ['class' => 'invalid-feedback']); ?>
     <div class="form__hint">Gib hier eine Adresse passend zum Inserate ein, falls der Standort auf einer Karte erscheinen soll. Bsp: Marktgasse 10, Bern, CH</div>
 </div>
+
+<?php if ($model->isNewRecord): ?>
+<div class="col-12 col-sm-10 form__row">
+    <?php $errorClass = $model->hasErrors('altcha') ? 'is-invalid' : ''; ?>
+    <?= Html::label($model->getAttributeLabel('altcha'), null, ['class' => 'form__label is-required']); ?>
+    <?= SpamProtection::widget(['modelName' => 'Advertisement', 'challengeAction' => ['/advertisement/altcha-challenge']]) ?>
+    <?= Html::error($model, 'altcha', ['class' => 'invalid-feedback']); ?>
+</div>
+<?php endif; ?>
 
 <div class="col-6 form__row form__row--buttons">
     <?php $label = $model->isNewRecord ? 'Eintrag hinzufügen' : 'Eintrag aktualisieren' ?>
