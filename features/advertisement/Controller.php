@@ -26,10 +26,8 @@ final class Controller extends \yii\web\Controller
     public function actions(): array
     {
         return [
-            'captcha' => [
-                'class' => 'yii\captcha\CaptchaAction',
-                'offset' => 0,
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
+            'altcha-challenge' => [
+                'class' => \app\components\AltchaChallengeAction::class,
             ],
         ];
     }
@@ -274,10 +272,11 @@ final class Controller extends \yii\web\Controller
             'model' => $model
         ]);
 
-        $message->setFrom([$model->email => $model->name]);
+        $message->setFrom(Yii::$app->params['senderEmail']);
+        $message->setReplyTo([$model->email => $model->name]);
         $message->setTo($advertisement->email);
         // todo: set return path
-        //$message->setReturnPath(Yii::app()->params['senderEmail']);
+        //$message->setReturnPath(Yii::$app->params['senderEmail']);
         $message->setSubject($advertisement->title . ' | electricbass.ch');
         return $message->send();
     }

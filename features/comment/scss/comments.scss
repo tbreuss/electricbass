@@ -3,19 +3,21 @@
 }
 
 .comments__listTitle {
-  color: #423f37;
+  color: #1f1e1b;
+  margin-bottom: 1rem;
 }
 
 .comments__formTitle {
-  color: #423f37;
+  color: #1f1e1b;
+  margin-bottom: 1rem;
 }
 
 .comments__item {
-  border-right: 1px solid #f0f0f0;
-  border-bottom: 2px solid #f0f0f0;
-  background-color: #f8f8f8;
-  margin-bottom: 1rem;
-  padding: 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background-color: #f8f7f5;
+  margin-bottom: 0.75rem;
+  padding: 1rem 1rem;
 }
 
 .comments__item:last-of-type {
@@ -23,22 +25,30 @@
 }
 
 .comments__itemDetails {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  color: #7f7d78;
+  margin-bottom: 0.45rem;
 }
 
 .comments__itemDetails a {
-  color: #5F5C52;
+  color: #5a5855;
   text-decoration: underline;
 }
 
 .comments__itemText {
   margin-bottom: 0;
+  line-height: 1.75;
 }
 
 .comments__rules {
-  font-size: 0.8rem;
-  padding: 1rem;
-  background-color: #f5f5f5;
+  font-size: 0.82rem;
+  padding: 0.9rem 0 0;
+  margin-top: 1rem;
+  background-color: transparent;
+  border: 0;
+  border-top: 1px solid #e7e5e2;
+  border-radius: 0;
+  color: #7f7d78;
 }
 
 .comments__rules p:last-child {
@@ -48,10 +58,10 @@
 .comments__form .form__text,
 .comments__form .form__name,
 .comments__form .form__check {
-  background-color: #f8f8f8;
+  background-color: #fcfcfb;
 }
 
 .comments__form .form__labelCheckbox a {
-  color: #5F5C52;
+  color: #5a5855;
   text-decoration: underline;
 }

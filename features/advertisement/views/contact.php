@@ -6,8 +6,8 @@
  * @var yii\web\View $this
  */
 
+use app\features\widgets\SpamProtection;
 use app\helpers\Html;
-use yii\captcha\Captcha;
 
 $this->title = 'Anbieter kontaktieren';
 $this->params['breadcrumbs'][] = ['label' => 'Bassmarkt', 'url' => ['advertisement/index']];
@@ -49,7 +49,7 @@ $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex']);
         <?= Html::error($model, 'phone', ['class' => 'invalid-feedback']); ?>
     </div>
 
-    <div class="col-sm-12 form__row">
+    <div class="col-sm-10 form__row">
         <?php $errorClass = $model->hasErrors('message') ? 'is-invalid' : ''; ?>
         <?= Html::label($model->getAttributeLabel('message'), 'message', ['class' => 'form__label is-required']); ?>
         <?= Html::textarea('AdvertisementContactForm[message]', $model->message, ['rows' => 6, 'class' => 'form__textarea ' . $errorClass]); ?>
@@ -64,10 +64,10 @@ $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex']);
     </div>
 
     <div class="col-sm-10 form__row">
-        <?php $errorClass = $model->hasErrors('verifyCode') ? 'is-invalid' : ''; ?>
-        <?= Html::label($model->getAttributeLabel('verifyCode'), 'verifyCode', ['class' => 'form__label is-required']); ?>
-        <?= Captcha::widget(['captchaAction' => ['/advertisement/captcha'], 'name' => 'AdvertisementContactForm[verifyCode]', 'options' => ['class' => 'form__textInput ' . $errorClass]]) ?>
-        <?= Html::error($model, 'verifyCode', ['class' => 'invalid-feedback']); ?>
+        <?php $errorClass = $model->hasErrors('altcha') ? 'is-invalid' : ''; ?>
+        <?= Html::label($model->getAttributeLabel('altcha'), null, ['class' => 'form__label is-required']); ?>
+        <?= SpamProtection::widget(['modelName' => 'AdvertisementContactForm', 'challengeAction' => ['/advertisement/altcha-challenge']]) ?>
+        <?= Html::error($model, 'altcha', ['class' => 'invalid-feedback']); ?>
     </div>
 
     <div class="col-5 form__row form__row--buttons">

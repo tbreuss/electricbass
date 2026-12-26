@@ -11,6 +11,7 @@
 use app\features\rating\RatingReadOnly;
 use app\features\widgets\CanonicalLink;
 use app\helpers\Html;
+use app\helpers\Url;
 use yii\helpers\Markdown;
 
 $this->title = 'ELECTRICBASS - Alles über das bässte Instrument der Welt';
@@ -21,95 +22,94 @@ CanonicalLink::widget();
 
 <div class="content">
 
-    <h1>Die neuesten Einträge</h1>
-
-    <?php if (!empty($latestVideos)): ?>
-        <div class="row videoList">
-            <div class="col-12"><h2><?= $latestVideos[0]->getContextTextPlural() ?></h2></div>
-            <?php foreach ($latestVideos as $latest): ?>
-            <div class="col-6 col-xl-4 videoList__cell">
-                <a href="<?= $latest->url ?>" class="videoList__link">
-                    <?= Html::img($latest->getDefaultImage(), ["class" => "img-fluid videoList__cover", "alt" => $latest->title]) ?>
-                    <div class="videoList__title"><?= $latest->title ?></div>
-                </a>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+    <h1>Neues rund um den E-Bass</h1>
 
     <?php if (!empty($latestBlogs)): ?>
-        <div class="row">
-            <div class="col-12"><h2><?= $latestBlogs[0]->getContextTextPlural() ?></h2></div>
-            <?php foreach ($latestBlogs as $latest): ?>
-                <div class="col-12">
-                    <h3><a href="<?= $latest->url ?>"><?= $latest->title ?></a></h3>
+        <section class="homeSection">
+            <div class="homeSection__header">
+                <h2 class="homeSection__title"><?= $latestBlogs[0]->getContextTextPlural() ?></h2>
+                <a class="homeSection__more" href="<?= Url::to(['/blog/index']) ?>">Alle Blogposts</a>
+            </div>
+            <?php foreach ($latestBlogs as $i => $latest): ?>
+                <article class="homeTeaser<?= $i === 0 ? ' homeTeaser--lead' : '' ?>">
+                    <h3 class="homeTeaser__title"><a href="<?= $latest->url ?>"><?= $latest->title ?></a></h3>
                     <?= RatingReadOnly::widget(["style" => "none", "tableName" => $latest->tableName, "tableId" => $latest->tableId, "ratingCount" => $latest->ratings, "ratingAverage" => $latest->ratingAvg]) ?>
-                    <p><?= strip_tags(Markdown::process($latest->abstract)) ?></p>
-                </div>
+                    <p class="homeTeaser__text"><?= strip_tags(Markdown::process($latest->abstract)) ?></p>
+                </article>
             <?php endforeach; ?>
-        </div>
+        </section>
     <?php endif; ?>
 
-    <?php if (!empty($latestAlbums)): ?>
-        <div class="row albumlist">
-            <div class="col-12"><h2><?= $latestAlbums[0]->getContextTextPlural() ?></h2></div>
-            <?php foreach ($latestAlbums as $latest): ?>
-                <div class="col-6 col-xl-4 albumlist__cell">
-                    <a href="<?= $latest->url ?>" class="albumlist__link">
-                        <?php if ($latest->getDefaultImage()): ?>
-                            <?= Html::img($latest->getDefaultImage('@web'), ["class" => "img-fluid albumlist__cover", "alt" => $latest->title]) ?>
-                        <?php else: ?>
-                            <?= Html::img('/img/bg.png', ["width" => 290, "height" => 290, "class" => "img-fluid albumlist__cover", "alt" => ""]) ?>
-                        <?php endif; ?>
-                        <div class="albumlist__title"><?= $latest->title ?></div>
+    <?php if (!empty($latestVideos)): ?>
+        <section class="homeSection">
+            <div class="homeSection__header">
+                <h2 class="homeSection__title"><?= $latestVideos[0]->getContextTextPlural() ?></h2>
+                <a class="homeSection__more" href="<?= Url::to(['/video/index']) ?>">Alle Videos</a>
+            </div>
+            <div class="row videoList">
+                <?php foreach ($latestVideos as $latest): ?>
+                <div class="col-6 col-xl-4 videoList__cell">
+                    <a href="<?= $latest->url ?>" class="videoList__link">
+                        <?= Html::img($latest->getDefaultImage(), ["class" => "img-fluid videoList__cover", "alt" => $latest->title]) ?>
+                        <div class="videoList__title"><?= $latest->title ?></div>
                     </a>
                 </div>
-            <?php endforeach; ?>
-        </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
     <?php endif; ?>
 
     <?php if (!empty($latestLessons)): ?>
-        <div class="row">
-            <div class="col-12"><h2><?= $latestLessons[0]->getContextTextPlural() ?></h2></div>
-            <?php foreach ($latestLessons as $latest): ?>
-                <div class="col-12">
-                    <h3><a href="<?= $latest->url ?>"><?= $latest->title ?></a></h3>
+        <section class="homeSection">
+            <div class="homeSection__header">
+                <h2 class="homeSection__title"><?= $latestLessons[0]->getContextTextPlural() ?></h2>
+                <a class="homeSection__more" href="<?= Url::to(['/lesson/index', 'path' => 'lektionen']) ?>">Alle Lektionen</a>
+            </div>
+            <?php foreach ($latestLessons as $i => $latest): ?>
+                <article class="homeTeaser<?= $i === 0 ? ' homeTeaser--lead' : '' ?>">
+                    <h3 class="homeTeaser__title"><a href="<?= $latest->url ?>"><?= $latest->title ?></a></h3>
                     <?= RatingReadOnly::widget(["style" => "none", "tableName" => $latest->tableName, "tableId" => $latest->tableId, "ratingCount" => $latest->ratings, "ratingAverage" => $latest->ratingAvg]) ?>
-                    <p><?= strip_tags(Markdown::process($latest->abstract)) ?></p>
-                </div>
+                    <p class="homeTeaser__text"><?= strip_tags(Markdown::process($latest->abstract)) ?></p>
+                </article>
             <?php endforeach; ?>
-        </div>
+        </section>
+    <?php endif; ?>
+
+    <?php if (!empty($latestAlbums)): ?>
+        <section class="homeSection">
+            <div class="homeSection__header">
+                <h2 class="homeSection__title"><?= $latestAlbums[0]->getContextTextPlural() ?></h2>
+                <a class="homeSection__more" href="<?= Url::to(['/catalog/index', 'category' => 'alben']) ?>">Alle Alben</a>
+            </div>
+            <div class="row albumlist">
+                <?php foreach ($latestAlbums as $latest): ?>
+                    <div class="col-6 col-xl-4 albumlist__cell">
+                        <a href="<?= $latest->url ?>" class="albumlist__link">
+                            <?php if ($latest->getDefaultImage()): ?>
+                                <?= Html::img($latest->getDefaultImage('@web'), ["class" => "img-fluid albumlist__cover", "alt" => $latest->title]) ?>
+                            <?php else: ?>
+                                <?= Html::img('/img/bg.png', ["width" => 290, "height" => 290, "class" => "img-fluid albumlist__cover", "alt" => ""]) ?>
+                            <?php endif; ?>
+                            <div class="albumlist__title"><?= $latest->title ?></div>
+                        </a>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
     <?php endif; ?>
 
     <?php $even = date('z') % 2 === 0; ?>
 
     <?php if (!$even && !empty($latestLehrbuecher)): ?>
-        <div class="row cataloglist">
-            <div class="col-12"><h2><?= $latestLehrbuecher[0]->getContextTextPlural() ?></h2></div>
-            <?php foreach ($latestLehrbuecher as $model): ?>
-                <?php $relImage = $model->getDefaultImage() ?>
-                <?php $emptyClass = !empty($relImage) ? '' : 'cataloglist__link--empty' ?>
-            <div class="col-6 col-sm-3 col-md-6 col-lg-3 cataloglist__cell">
-                <a href="<?= $model->url ?>" class="cataloglist__link <?= $emptyClass ?>">
-                    <?php if (!empty($relImage)): ?>
-                        <?= Html::resizeImage($relImage, 290, 580, ["class" => "img-fluid cataloglist__cover", "alt" => $model->title, "loading" => "lazy"]) ?>
-                    <?php else: ?>
-                        <span class="img-fluid cataloglist__cover"></span>
-                    <?php endif; ?>
-                    <div class="cataloglist__title"><?= $model->title ?></div>
-                </a>
+        <section class="homeSection">
+            <div class="homeSection__header">
+                <h2 class="homeSection__title"><?= $latestLehrbuecher[0]->getContextTextPlural() ?></h2>
+                <a class="homeSection__more" href="<?= Url::to(['/catalog/index', 'category' => 'lehrbuecher']) ?>">Alle Lehrbücher</a>
             </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-
-
-    <?php if ($even && !empty($latestBuecher)): ?>
-        <div class="row cataloglist">
-            <div class="col-12"><h2><?= $latestBuecher[0]->getContextTextPlural() ?></h2></div>
-            <?php foreach ($latestBuecher as $model): ?>
-                <?php $relImage = $model->getDefaultImage() ?>
-                <?php $emptyClass = !empty($relImage) ? '' : 'cataloglist__link--empty' ?>
+            <div class="row cataloglist">
+                <?php foreach ($latestLehrbuecher as $model): ?>
+                    <?php $relImage = $model->getDefaultImage() ?>
+                    <?php $emptyClass = !empty($relImage) ? '' : 'cataloglist__link--empty' ?>
                 <div class="col-6 col-sm-3 col-md-6 col-lg-3 cataloglist__cell">
                     <a href="<?= $model->url ?>" class="cataloglist__link <?= $emptyClass ?>">
                         <?php if (!empty($relImage)): ?>
@@ -120,97 +120,132 @@ CanonicalLink::widget();
                         <div class="cataloglist__title"><?= $model->title ?></div>
                     </a>
                 </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-
-    <div class="row">
-        <div class="col-sm-12">
-
-            <div class="last">
-                <h2 class="last__title">Zuletzt kommentiert</h2>
-                <?php foreach ($latestComments as $latestComment): ?>
-                    <?php $search = $latestComment->search ?>
-                    <p class="last__item">
-                        <a class="last__link" href="<?= $search->url ?>#comments"><b><?= $search->title ?></b></a>
-                        <span class="last__text">Von <?= $latestComment->name ?> am <?= Yii::$app->formatter->asDate($latestComment->created, 'long') ?></span>
-                    </p>
                 <?php endforeach; ?>
             </div>
-            <hr>
-            <div class="last">
-            <h2 class="last__title">Zuletzt bewertet</h2>
-            <?php foreach ($latestRatings as $latestRating): ?>
-                <?php $search = $latestRating->search ?>
-                <?php if ($search): ?>
-                <p class="last__item">
-                    <a class="last__link" href="<?= $search->url ?>"><b><?= $search->title ?></b></a>
-                    <span class="last__text">Wert <?= number_format($latestRating->value, 1) ?> am <?= Yii::$app->formatter->asDate($latestRating->modified, 'long') ?></span>
-                </p>
-                <?php endif; ?>
-            <?php endforeach; ?>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($even && !empty($latestBuecher)): ?>
+        <section class="homeSection">
+            <div class="homeSection__header">
+                <h2 class="homeSection__title"><?= $latestBuecher[0]->getContextTextPlural() ?></h2>
+                <a class="homeSection__more" href="<?= Url::to(['/catalog/index', 'category' => 'buecher']) ?>">Alle Bücher</a>
+            </div>
+            <div class="row cataloglist">
+                <?php foreach ($latestBuecher as $model): ?>
+                    <?php $relImage = $model->getDefaultImage() ?>
+                    <?php $emptyClass = !empty($relImage) ? '' : 'cataloglist__link--empty' ?>
+                    <div class="col-6 col-sm-3 col-md-6 col-lg-3 cataloglist__cell">
+                        <a href="<?= $model->url ?>" class="cataloglist__link <?= $emptyClass ?>">
+                            <?php if (!empty($relImage)): ?>
+                                <?= Html::resizeImage($relImage, 290, 580, ["class" => "img-fluid cataloglist__cover", "alt" => $model->title, "loading" => "lazy"]) ?>
+                            <?php else: ?>
+                                <span class="img-fluid cataloglist__cover"></span>
+                            <?php endif; ?>
+                            <div class="cataloglist__title"><?= $model->title ?></div>
+                        </a>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
+
+    <section class="homeSection homeSection--split">
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="last">
+                    <h2 class="homeSection__title">Zuletzt kommentiert</h2>
+                    <?php foreach ($latestComments as $latestComment): ?>
+                        <?php $search = $latestComment->search ?>
+                        <?php if ($search): ?>
+                        <p class="last__item">
+                            <a class="last__link" href="<?= $search->url ?>#comments"><b><?= $search->title ?></b></a>
+                            <span class="last__text">Von <?= $latestComment->name ?> am <?= Yii::$app->formatter->asDate($latestComment->created, 'long') ?></span>
+                        </p>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="last">
+                    <h2 class="homeSection__title">Zuletzt bewertet</h2>
+                    <?php foreach ($latestRatings as $latestRating): ?>
+                        <?php $search = $latestRating->search ?>
+                        <?php if ($search): ?>
+                        <p class="last__item">
+                            <a class="last__link" href="<?= $search->url ?>"><b><?= $search->title ?></b></a>
+                            <span class="last__text">Wert <?= number_format($latestRating->value, 1) ?> am <?= Yii::$app->formatter->asDate($latestRating->modified, 'long') ?></span>
+                        </p>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
 </div>
 
 
 <?php $this->beginBlock('jumbotron') ?>
 <div class="jumbotron">
     <div class="jumbotron__wrapper container-fluid">
-        <div class="jumbotron__heading">Hallo Bassist*in</div>
-        <div class="jumbotron__text">Auf diesem Blog findest du mehr als <strong><?= $count ?> Artikel</strong> über das bässte Instrument der Welt. Viel Spass beim Surfen 🤘</div>
+        <p class="jumbotron__eyebrow">ELECTRICBASS Magazin</p>
+        <div class="jumbotron__heading">Alles über das bässte Instrument der Welt</div>
+        <div class="jumbotron__text">Mehr als <strong><?= $count ?> Einträge</strong> – zum Lesen, Lernen und Stöbern.</div>
         <a class="jumbotron__copy" target="_blank" href="https://www.pexels.com/photo/singer-singing-on-stage-beside-guitar-player-and-bass-player-167636/">Photo by Thibault Trillet from Pexels</a>
     </div>
 </div>
 <style>
-:root {
-    --jumbotron_heading_size: 1.75rem;
-    --jumbotron_text_size: 1.25rem;
-}
-@media (min-width: 576px) {
-    :root {
-        --jumbotron_heading_size: 4rem;
-        --jumbotron_text_size: 1.5rem;
-    }
-}
 .jumbotron {
-    background-image: url(/img/pexels-thibault-trillet-167636.jpg);
-    background-position: 0px 19rem;
+    background-image: linear-gradient(to bottom, rgba(15, 16, 18, 0.35), rgba(15, 16, 18, 0.62)), url(/img/pexels-thibault-trillet-167636.jpg);
+    background-position: center 42%;
     background-size: cover;
-    background-color: #01020a;
+    background-color: #1a1d22;
     margin-top: -1px;
 }
 .jumbotron__wrapper {
-    position:relative;
-    height: 19rem;
+    position: relative;
+    min-height: 20rem;
+    padding-top: 3.5rem;
+    padding-bottom: 3rem;
+}
+.jumbotron__eyebrow {
+    margin: 0 0 0.75rem 0;
+    color: rgba(255,255,255,0.82);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
 }
 .jumbotron__heading {
-    font-weight: 600;
-    font-size: var(--jumbotron_heading_size);
-    color: rgba(255,255,255,1);
-    padding-top: 3rem;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #fff;
     text-align: center;
-    text-shadow: 3px 3px 9px #000;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.25);
+    max-width: 900px;
+    margin: 0 auto;
 }
 .jumbotron__text {
-    font-weight: 600;
-    font-size: var(--jumbotron_text_size);
-    text-shadow: 2px 2px 4px #000;
-    color: rgba(255,255,255,1);
+    font-weight: 400;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    line-height: 1.6;
+    color: rgba(255,255,255,0.92);
     text-align: center;
-    margin:0 auto;
-    max-width: 80%;
+    margin: 1rem auto 0;
+    max-width: 700px;
 }
 .jumbotron__copy {
-    position:absolute;
-    bottom: 0.25rem;
-    right: 0.5rem;
-    font-size: 0.6rem;
-    color: rgba(255, 255, 255, 0.8)
+    position: absolute;
+    bottom: 0.6rem;
+    right: 0.75rem;
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.65);
 }
 .jumbotron__copy:hover {
-    color: rgba(255, 255, 255, 0.9)
+    color: rgba(255, 255, 255, 0.95);
 }
 </style>
 <?php $this->endBlock() ?>
