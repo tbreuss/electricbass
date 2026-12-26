@@ -81,7 +81,7 @@ final class Album extends ActiveRecord
         $query = self::find()
             ->alias('t')
             ->select([
-                't.id', 't.title', 't.artist', 't.abstract', 't.url',
+                't.id', 't.title', 't.artist', 't.abstract', 't.url', 't.asin',
                 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)',
                 'ratings' => 'COALESCE(cs.rating_count, 0)',
                 'comments' => 'COALESCE(cs.comment_count, 0)',
