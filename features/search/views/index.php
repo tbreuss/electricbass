@@ -84,7 +84,9 @@ function highlightWords(string $text, string $words): string
 
         <div class="widget widget-listview">
             <?php foreach ($models as $i => $model): ?>
-                <?php if ($i > 0) { echo "<hr>"; } ?>
+                <?php if ($i > 0) {
+                    echo "<hr>";
+                } ?>
                 <div class="row">
                     <div class="col-sm-12">
                         <h3 class="title"><?= empty($model->url) ? highlightWords($model->title, $term) : Html::a(highlightWords($model->title, $term), $model->url) ?></h3>

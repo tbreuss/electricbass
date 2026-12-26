@@ -30,7 +30,9 @@
             $rows = [];
             foreach ($parts as $part) {
                 $part = trim($part);
-                if ($part === '') continue;
+                if ($part === '') {
+                    continue;
+                }
                 $rows[] = '<div class="row"><div class="col-sm-12">' . $part . '</div></div>';
             }
             $rendered = implode('<hr>', $rows);

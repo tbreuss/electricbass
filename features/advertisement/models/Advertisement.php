@@ -167,7 +167,9 @@ final class Advertisement extends ActiveRecord
             ['nspm', 'safe'],
             // spam protection (only on add)
             [['website', 'formTime', 'altcha'], 'safe'],
-            ['altcha', SpamProtectionValidator::class, 'honeypotAttribute' => 'website', 'timeAttribute' => 'formTime', 'when' => function ($model) { return $model->isNewRecord; }],
+            ['altcha', SpamProtectionValidator::class, 'honeypotAttribute' => 'website', 'timeAttribute' => 'formTime', 'when' => function ($model) {
+                return $model->isNewRecord;
+            }],
             // upload
             [['upload'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, gif, jpeg', 'maxSize' => 1024 * 1024 * 1],
         ];
