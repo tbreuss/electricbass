@@ -32,6 +32,14 @@ services:
     networks:
       - local-dev
 
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - local-dev
+
 networks:
   local-dev:
     external: true
