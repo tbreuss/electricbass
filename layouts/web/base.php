@@ -34,6 +34,7 @@ if (!empty($this->params['metaDescription'])) {
     <?php else: ?>
         <title><?= Html::encode($this->title) ?> | Electricbass.ch</title>
     <?php endif; ?>
+    <script type="module" src="/js/altcha.min.js" defer></script>
     <?php $this->head() ?>
 </head>
 <body class="controller-<?= Yii::$app->controller->id ?> action-<?= Yii::$app->controller->id ?>-<?= isset(Yii::$app->controller->action) ? Yii::$app->controller->action->id : 'nil' ?>" itemscope itemtype="http://schema.org/WebPage">

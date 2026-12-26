@@ -5,8 +5,8 @@
  * @var app\features\contact\models\ContactForm $model
  */
 
+use app\features\widgets\SpamProtection;
 use app\helpers\Html;
-use yii\captcha\Captcha;
 
 $this->title = 'Kontakt';
 $this->params['breadcrumbs'][] = $this->title;
@@ -62,10 +62,10 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
 
         <div class="col-12 col-sm-8 col-lg-6 form__row">
-            <?php $errorClass = $model->hasErrors('verifyCode') ? 'is-invalid' : ''; ?>
-            <?= Html::label($model->getAttributeLabel('verifyCode'), 'verifyCode', ['class' => 'form__label is-required']); ?>
-            <?= Captcha::widget(['captchaAction' => ['/contact/captcha'], 'name' => 'ContactForm[verifyCode]', 'options' => ['class' => 'form__textInput ' . $errorClass]]) ?>
-            <?= Html::error($model, 'verifyCode', ['class' => 'invalid-feedback']); ?>
+            <?php $errorClass = $model->hasErrors('altcha') ? 'is-invalid' : ''; ?>
+            <?= Html::label($model->getAttributeLabel('altcha'), null, ['class' => 'form__label is-required']); ?>
+            <?= SpamProtection::widget(['modelName' => 'ContactForm', 'challengeAction' => ['/contact/altcha-challenge']]) ?>
+            <?= Html::error($model, 'altcha', ['class' => 'invalid-feedback']); ?>
         </div>
 
         <div class="w-100"></div>

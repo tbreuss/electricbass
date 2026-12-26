@@ -7,6 +7,7 @@
  * @var string $url
  */
 
+use app\features\widgets\SpamProtection;
 use app\helpers\Html;
 use app\helpers\Url;
 
@@ -60,12 +61,12 @@ $this->title = 'Kommentar zum Artikel';
             <?= Html::error($model, 'check', ['class' => 'invalid-feedback']); ?>
         </div>
 
-        <?php /*<div class="col-sm-10 form__row">
-            <?php $errorClass = $model->hasErrors('verifyCode') ? 'is-invalid' : ''; ?>
-            <?= Html::label($model->getAttributeLabel('verifyCode'), 'verifyCode', ['class' => 'form__label is-required']); ?>
-            <?= Captcha::widget(['name' => 'Comment[verifyCode]', 'options' => ['class' => 'form__textInput ' . $errorClass]]) ?>
-            <?= Html::error($model, 'verifyCode', ['class' => 'invalid-feedback']); ?>
-        </div>*/ ?>
+        <div class="col-sm-10 form__row">
+            <?php $errorClass = $model->hasErrors('altcha') ? 'is-invalid' : ''; ?>
+            <?= Html::label($model->getAttributeLabel('altcha'), null, ['class' => 'form__label is-required']); ?>
+            <?= SpamProtection::widget(['modelName' => 'Comment', 'challengeAction' => ['/comment/altcha-challenge'], 'honeypotAttribute' => 'website_hp']) ?>
+            <?= Html::error($model, 'altcha', ['class' => 'invalid-feedback']); ?>
+        </div>
 
         <div class="col-6 form__row form__row--buttons" style="margin-top: 0.5rem">
             <?= Html::submitButton('Kommentar absenden', ['class' => 'form__submit']) ?>

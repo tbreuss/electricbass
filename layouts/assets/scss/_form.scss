@@ -215,3 +215,19 @@
 .form__row--buttons {
   margin-top: 2rem;
 }
+
+
+/* Spam protection */
+.form__hp {
+  position: absolute !important;
+  left: -9999px !important;
+  top: auto !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+altcha-widget {
+  display: block;
+  max-width: 100%;
+}
