@@ -58,3 +58,44 @@ window.addEventListener('keydown', (event) => {
     }
   })
 })
+
+window.addEventListener('click', (event) => {
+  const toggle = event.target.closest('.navbar__toggle')
+  if (!toggle) {
+    return
+  }
+
+  const menuId = toggle.getAttribute('aria-controls')
+  const menu = menuId ? document.getElementById(menuId) : null
+  if (!menu) {
+    return
+  }
+
+  const isOpen = menu.classList.toggle('navbar__menu--open')
+  toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false')
+  toggle.setAttribute('aria-label', isOpen ? 'Menü schliessen' : 'Menü öffnen')
+})
+
+window.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') {
+    return
+  }
+
+  const toggle = document.querySelector('.navbar__toggle[aria-expanded="true"]')
+  if (!toggle) {
+    return
+  }
+
+  const menuId = toggle.getAttribute('aria-controls')
+  const menu = menuId ? document.getElementById(menuId) : null
+  if (!menu || !menu.classList.contains('navbar__menu--open')) {
+    return
+  }
+
+  menu.classList.remove('navbar__menu--open')
+  toggle.setAttribute('aria-expanded', 'false')
+  toggle.setAttribute('aria-label', 'Menü öffnen')
+  if (event.target instanceof Node && menu.contains(event.target)) {
+    toggle.focus()
+  }
+})

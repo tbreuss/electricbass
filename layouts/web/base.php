@@ -69,7 +69,12 @@ if (!empty($this->params['metaDescription'])) {
                 <img src="/img/logo.png" alt="Logo" width="32" height="32">
                 <span>ELECTRICBASS</span>
             </a>
-            <ul class="navbar__menu">
+            <button class="navbar__toggle" type="button" aria-controls="navbarMenu" aria-expanded="false" aria-label="Menü öffnen">
+                <span class="navbar__toggle-bar"></span>
+                <span class="navbar__toggle-bar"></span>
+                <span class="navbar__toggle-bar"></span>
+            </button>
+            <ul class="navbar__menu" id="navbarMenu">
                 <li class="navbar__menu-item">
                     <a class="navbar__menu-link<?= $isActiveBlog ? ' navbar__menu-link--active' : '' ?>" href="<?= Url::to(['/blog/index']) ?>"<?= $isActiveBlog ? ' aria-current="page"' : '' ?>>Blog</a>
                 </li>

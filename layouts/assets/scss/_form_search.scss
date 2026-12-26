@@ -32,6 +32,36 @@
   margin-top: 0;
 }
 
+.footer .search__input {
+  background: #3a3f47;
+  border-color: #4a505a;
+  color: #f2f2f2;
+}
+
+.footer .search__input::placeholder {
+  color: #a8adb3;
+}
+
+.footer .search__input:hover {
+  border-color: #6a707a;
+}
+
+.footer .search__input:focus,
+.footer .search__input:active {
+  background: #40464f;
+  border-color: #d07a6a;
+  color: #fff;
+}
+
+.footer .search__submit {
+  border-left-color: #4a505a;
+  filter: invert(1) opacity(0.75);
+}
+
+.footer .search__submit:hover {
+  filter: invert(1) opacity(1);
+}
+
 .search:focus {
   outline: none;
 }
