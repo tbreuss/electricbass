@@ -77,7 +77,13 @@ final class SpamProtection
 
         $query = explode('?', $salt, 2)[1] ?? '';
         parse_str($query, $params);
-        if (isset($params['expires']) && (int)$params['expires'] < time()) {
+        $expires = isset($params['expires']) ? (int)$params['expires'] : 0;
+        if ($expires > 0 && $expires < time()) {
+            return false;
+        }
+
+        $ttl = $expires > 0 ? max(0, $expires - time()) : 600;
+        if ($ttl === 0 || !Yii::$app->cache->add('altcha:' . $challenge, 1, $ttl)) {
             return false;
         }
 
