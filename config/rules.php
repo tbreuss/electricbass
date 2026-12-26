@@ -9,6 +9,7 @@ return [
     'tools/fingersaetze/<category:(arpeggio|intervall|tonleiter)>' => 'fingering/index',
     'tools/fingersaetze/<id:[A-Za-z0-9-]+>' => 'fingering/view',
     'tools/fingersaetze' => 'fingering/index',
+    'tools/griffbrett' => 'fretboard/index',
     'tools/metronom' => 'metronome/index',
     'tools/notenpapier' => 'music-paper/index',
     'tools/stimmgeraet' => 'tuner/index',

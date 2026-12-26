@@ -1,0 +1,153 @@
+.fretboard {
+    background-color: #1e2227;
+    color: #e9e9e9;
+    padding: 2.5rem 1rem 2rem;
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+}
+
+.fretboard__title {
+    font-size: 2.4rem;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.fretboard__subtitle {
+    font-size: 1rem;
+    color: #9aa0a6;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.fretboard__controls {
+    margin-bottom: 1rem;
+}
+
+.fretboard__controlGroup {
+    margin-bottom: 0.75rem;
+}
+
+.fretboard__label {
+    display: block;
+    font-size: 13px;
+    color: #9aa0a6;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.fretboard__notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.fretboard__noteBtn {
+    min-width: 42px;
+    height: 38px;
+    padding: 0 8px;
+    border: 1px solid #4a555f;
+    border-radius: 4px;
+    background: #2a3138;
+    color: #e9e9e9;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fretboard__noteBtn:hover {
+    border-color: #7a8a99;
+}
+
+.fretboard__noteBtn--active {
+    background: #2a9d6a;
+    border-color: #2a9d6a;
+    color: #fff;
+}
+
+.fretboard__controlRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    align-items: flex-end;
+}
+
+.fretboard__selectLabel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #9aa0a6;
+}
+
+.fretboard__selectLabel--inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-end;
+    padding-bottom: 8px;
+    cursor: pointer;
+}
+
+.fretboard__selectLabel--inline input {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.fretboard__select {
+    background: #2a3138;
+    color: #e9e9e9;
+    border: 1px solid #4a555f;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+.fretboard__clearBtn {
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid #5a4a4a;
+    border-radius: 4px;
+    background: transparent;
+    color: #d0b0b0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.fretboard__clearBtn:hover {
+    background: #3a2f2f;
+}
+
+.fretboard__info {
+    margin: 0.75rem 0;
+    min-height: 24px;
+    font-size: 16px;
+    color: #f0b429;
+}
+
+.fretboard__scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+}
+
+.fretboard__svg {
+    display: block;
+    max-width: none;
+    height: auto;
+}
+
+.fretboard__hint {
+    margin-top: 1rem;
+    font-size: 14px;
+    color: #9aa0a6;
+}
+
+@media (max-width: 600px) {
+    .fretboard__title { font-size: 1.8rem; }
+    .fretboard__noteBtn { min-width: 38px; height: 36px; font-size: 13px; }
+}

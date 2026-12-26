@@ -50,6 +50,10 @@ final class Controller extends \yii\web\Controller
                 date(\DateTime::ATOM, strtotime('2026-12-26 10:00'))
             ],
             [
+                Url::to(['/fretboard/index'], true),
+                date(\DateTime::ATOM, strtotime('2026-12-26 10:00'))
+            ],
+            [
                 Url::to(['/quote/index'], true),
                 date(\DateTime::ATOM, strtotime('2020-12-06 09:30'))
             ],

@@ -13,13 +13,12 @@ html {
     background-color: #1e2227;
     display: flex;
     align-items: center;
-    justify-content: center;
     flex-flow: column;
     width: 100%;
-    height: 100%;
     font-family: Arial, sans-serif;
     color: #e9e9e9;
-    padding: 3rem 0;
+    padding: 2.5rem 1rem 2rem;
+    border-radius: 4px;
 }
 
 .metronome__button {
@@ -49,9 +48,18 @@ html {
 }
 
 .metronome__title {
-    margin-bottom: 2rem;
-    font-size: 3rem;
+    font-size: 2.4rem;
+    line-height: 1.2;
     text-align: center;
+}
+
+.metronome__subtitle {
+    font-size: 1rem;
+    color: #9aa0a6;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
 }
 
 .metronome__tempo {
