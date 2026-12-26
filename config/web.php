@@ -31,6 +31,7 @@ $config = [
         'lesson' => app\features\lesson\Controller::class,
         'metronome' => app\features\metronome\Controller::class,
         'music-paper' => app\features\musicPaper\Controller::class,
+        'tuner' => app\features\tuner\Controller::class,
         'quote' => app\features\quote\Controller::class,
         'quiz' => app\features\quiz\Controller::class,
         'search' => app\features\search\Controller::class,
