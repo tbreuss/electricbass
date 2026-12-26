@@ -57,7 +57,7 @@ if (!empty($this->params['metaDescription'])) {
     $isActiveBlog = $controllerId === 'blog';
     $isActiveRatgeber = $controllerId === 'lesson' && str_starts_with($lessonPath, 'ratgeber');
     $isActiveLernen = $controllerId === 'lesson' && str_starts_with($lessonPath, 'lektionen');
-    $isActiveWerkzeuge = in_array($controllerId, ['fingering', 'tuner', 'metronome', 'music-paper'], true)
+    $isActiveWerkzeuge = in_array($controllerId, ['fingering', 'fretboard', 'tuner', 'metronome', 'music-paper'], true)
         || ($controllerId === 'lesson' && $lessonPath === 'tools');
     $isActiveKatalog = in_array($controllerId, ['catalog', 'album', 'video', 'quote', 'joke', 'glossary'], true)
         || ($controllerId === 'lesson' && $lessonPath === 'links');

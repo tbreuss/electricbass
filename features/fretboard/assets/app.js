@@ -242,7 +242,8 @@
             fill: fill,
             stroke: isSelectedPos ? '#ffd36a' : 'none',
             'stroke-width': isSelectedPos ? 2 : 0,
-            filter: 'url(#fbShadow)'
+            filter: 'url(#fbShadow)',
+            'pointer-events': 'none'
           }));
           const t = el('text', {
             x, y: y + 4,
@@ -250,7 +251,8 @@
             'font-size': '10',
             fill: textFill,
             'font-family': 'Arial, sans-serif',
-            'font-weight': '700'
+            'font-weight': '700',
+            'pointer-events': 'none'
           });
           t.textContent = displayName(n.name);
           svg.appendChild(t);
