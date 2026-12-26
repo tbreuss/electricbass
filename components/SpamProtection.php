@@ -8,7 +8,7 @@ final class SpamProtection
 {
     public const MIN_SECONDS = 3;
     public const MAX_SECONDS = 86400;
-    public const MAX_NUMBER = 50000;
+    public const MAX_NUMBER = 100000;
 
     public static function hmacKey(): string
     {
