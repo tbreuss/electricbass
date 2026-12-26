@@ -58,7 +58,11 @@ final class Glossar extends ActiveRecord
             ->orderBy('autosort');
 
         if (!empty($category)) {
-            $query->andWhere(['like', 'url', '/glossar/' . $category]);
+            $resolvedCategory = self::categoryFromSlug($category);
+            if ($resolvedCategory === null) {
+                return [];
+            }
+            $query->andWhere(['category' => $resolvedCategory]);
         }
 
         return $query->all();
@@ -69,11 +73,11 @@ final class Glossar extends ActiveRecord
      */
     public static function findOneOrNull($id): ?Glossar
     {
-        $glossar = Glossar::find()->where(['deleted' => 0, 'url' => $id])->one();
+        $glossar = Glossar::find()->where(['deleted' => 0, 'hidden' => 0, 'url' => $id])->one();
         if ($glossar) {
             return $glossar;
         }
-        $glossar = Glossar::find()->where(['deleted' => 0, 'id' => $id])->one();
+        $glossar = Glossar::find()->where(['deleted' => 0, 'hidden' => 0, 'id' => $id])->one();
         if ($glossar) {
             return $glossar;
         }
@@ -102,11 +106,33 @@ final class Glossar extends ActiveRecord
     {
         $command = Yii::$app->db->createCommand('SELECT DISTINCT category FROM glossar WHERE deleted=0 AND hidden=0 ORDER BY category');
         $categories = $command->queryAll();
-        array_walk($categories, function (&$item) {
-            $category = strtolower($item['category']);
-            $item['urlSegment'] = str_replace(['ä', 'ö', 'ü'], ['ae', 'oe', 'ue'], $category); // yes, this is hacky
-        });
+        foreach ($categories as &$item) {
+            $item['urlSegment'] = self::categoryToSlug((string)$item['category']);
+        }
+        unset($item);
         return $categories;
+    }
+
+    public static function categoryToSlug(string $category): string
+    {
+        $slug = mb_strtolower(trim($category), 'UTF-8');
+        return strtr($slug, [
+            'ä' => 'ae',
+            'ö' => 'oe',
+            'ü' => 'ue',
+            'ß' => 'ss',
+        ]);
+    }
+
+    public static function categoryFromSlug(string $slug): ?string
+    {
+        $normalizedSlug = self::categoryToSlug($slug);
+        foreach (self::queryAllCategories() as $item) {
+            if ($item['urlSegment'] === $normalizedSlug) {
+                return (string)$item['category'];
+            }
+        }
+        return null;
     }
 
     public function getDefaultImage(string $alias = ''): string

@@ -37,10 +37,50 @@ final class Controller extends \yii\web\Controller
 
         #$glossar->increaseHits();
 
+        $categoryItems = Glossar::findAllByCategory($category);
+        $related = [];
+        $currentIndex = null;
+        foreach ($categoryItems as $index => $item) {
+            if ((int)$item->id === (int)$glossar->id) {
+                $currentIndex = $index;
+                break;
+            }
+        }
+
+        if ($currentIndex !== null) {
+            $count = count($categoryItems);
+            for ($offset = 1; $offset <= $count && count($related) < 8; $offset++) {
+                $after = $currentIndex + $offset;
+                if ($after < $count) {
+                    $related[] = $categoryItems[$after];
+                }
+                if (count($related) >= 8) {
+                    break;
+                }
+                $before = $currentIndex - $offset;
+                if ($before >= 0) {
+                    $related[] = $categoryItems[$before];
+                }
+            }
+        } else {
+            foreach ($categoryItems as $item) {
+                if ((int)$item->id === (int)$glossar->id) {
+                    continue;
+                }
+                $related[] = $item;
+                if (count($related) >= 8) {
+                    break;
+                }
+            }
+        }
+
+        usort($related, static function (Glossar $a, Glossar $b): int {
+            return strnatcasecmp((string)$a->title, (string)$b->title);
+        });
+
         return $this->render('@app/features/glossary/views/view', [
             'glossar' => $glossar,
-            'previous' => $glossar->findPreviousOneOrNull(),
-            'next' => $glossar->findNextOneOrNull(),
+            'related' => $related,
             'selectedCategory' => $category
         ]);
     }
