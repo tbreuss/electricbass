@@ -38,7 +38,8 @@ if (!empty($this->params['metaDescription'])) {
 </head>
 <body class="controller-<?= Yii::$app->controller->id ?> action-<?= Yii::$app->controller->id ?>-<?= isset(Yii::$app->controller->action) ? Yii::$app->controller->action->id : 'nil' ?>" itemscope itemtype="http://schema.org/WebPage">
 <?php $this->beginBody() ?>
-<main role="main">
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<main id="main-content" role="main">
     <?php if (YII_ENV_DEV): ?>
         <div class="sizer">
             <div class="d-sm-none">X-SMALL</div>
@@ -69,10 +70,10 @@ if (!empty($this->params['metaDescription'])) {
             </a>
             <ul class="navbar__menu">
                 <li class="navbar__menu-item">
-                    <a class="navbar__menu-link<?= $isActiveBlog ? ' navbar__menu-link--active' : '' ?>" href="<?= Url::to(['/blog/index']) ?>">Blog</a>
+                    <a class="navbar__menu-link<?= $isActiveBlog ? ' navbar__menu-link--active' : '' ?>" href="<?= Url::to(['/blog/index']) ?>"<?= $isActiveBlog ? ' aria-current="page"' : '' ?>>Blog</a>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
-                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveRatgeber ? ' navbar__menu-link--active' : '' ?>" href="#">Ratgeber</a>
+                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveRatgeber ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveRatgeber ? ' aria-current="true"' : '' ?>>Ratgeber</a>
                     <ul class="navbar-dropdown__content">
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/bass']) ?>">Bass</a></li>
@@ -86,7 +87,7 @@ if (!empty($this->params['metaDescription'])) {
                     </ul>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
-                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveLernen ? ' navbar__menu-link--active' : '' ?>" href="#">Lernen</a>
+                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveLernen ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveLernen ? ' aria-current="true"' : '' ?>>Lernen</a>
                     <ul class="navbar-dropdown__content">
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/fitness']) ?>">Fingerübungen</a></li>
@@ -100,7 +101,7 @@ if (!empty($this->params['metaDescription'])) {
                     </ul>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
-                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveWerkzeuge ? ' navbar__menu-link--active' : '' ?>" href="#">Werkzeuge</a>
+                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveWerkzeuge ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveWerkzeuge ? ' aria-current="true"' : '' ?>>Werkzeuge</a>
                     <ul class="navbar-dropdown__content">
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'tools']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/fingering/index']) ?>">Fingersätze</a></li>
@@ -110,7 +111,7 @@ if (!empty($this->params['metaDescription'])) {
                     </ul>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
-                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveKatalog ? ' navbar__menu-link--active' : '' ?>" href="#">Katalog</a>
+                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveKatalog ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveKatalog ? ' aria-current="true"' : '' ?>>Katalog</a>
                     <ul class="navbar-dropdown__content">
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/overview']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'lehrbuecher']) ?>">Lehrbücher</a></li>
@@ -122,7 +123,7 @@ if (!empty($this->params['metaDescription'])) {
                     </ul>
                 </li>
                 <li class="navbar__menu-item">
-                    <a class="navbar__menu-link<?= $isActiveKleinanzeigen ? ' navbar__menu-link--active' : '' ?>" href="<?= Url::to(['/advertisement/index']) ?>">Kleinanzeigen</a>
+                    <a class="navbar__menu-link<?= $isActiveKleinanzeigen ? ' navbar__menu-link--active' : '' ?>" href="<?= Url::to(['/advertisement/index']) ?>"<?= $isActiveKleinanzeigen ? ' aria-current="page"' : '' ?>>Kleinanzeigen</a>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
                     <a class="navbar__menu-link navbar-dropdown__button navbar__searchTrigger" href="#" aria-label="Suche öffnen" aria-expanded="false" aria-haspopup="true">

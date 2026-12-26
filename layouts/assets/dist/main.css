@@ -4675,6 +4675,40 @@ progress {
     display: none !important;
   }
 }
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  left: 1rem;
+  top: 1rem;
+  width: auto;
+  height: auto;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  color: #1f1e1b;
+  border: 2px solid #e04a33;
+  border-radius: 4px;
+  z-index: 10000;
+}
+
+:focus-visible {
+  outline: 2px solid #e04a33;
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 /* BS4 -> 540px (sm)	720px (md)	960px (lg)	1140px (xl) */
 /* BS5 -> 540px	(sm)    720px (md)	960px (lg)	1140px (xl)	1320px (xxl) */
 /*
