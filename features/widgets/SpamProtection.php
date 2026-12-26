@@ -33,7 +33,7 @@ final class SpamProtection extends Widget
             'tabindex' => '-1',
         ]);
         $html .= '</div>';
-        $html .= '<altcha-widget challengeurl="' . Html::encode($challengeUrl) . '" name="' . Html::encode($altchaName) . '" style="max-width:100%"></altcha-widget>';
+        $html .= '<altcha-widget challengeurl="' . Html::encode($challengeUrl) . '" name="' . Html::encode($altchaName) . '" style="display:block;width:100%;max-width:100%;--altcha-max-width:100%"></altcha-widget>';
 
         return $html;
     }
