@@ -36,7 +36,7 @@ if ($selectedCategoryTitle !== '') {
 
 <div class="content">
 
-    <h1><?= Html::encode($this->title) ?><?php if ($selectedCategoryTitle !== ''): ?>: <?= Html::encode($selectedCategoryTitle) ?><?php endif; ?></h1>
+    <h1><?= Html::encode($this->title . ($selectedCategoryTitle !== '' ? ': ' . $selectedCategoryTitle : '')) ?></h1>
 
     <?php if (Yii::$app->session->hasFlash('addFormSubmitted')): ?>
         <div class="flash flash--success">
@@ -69,7 +69,9 @@ if ($selectedCategoryTitle !== '') {
             <option value="<?= Url::to(['advertisement/index']) ?>"<?= $category === 0 ? ' selected' : '' ?>>Alle (<?= $totalCount ?>)</option>
             <?php foreach (app\features\advertisement\models\Advertisement::$categories as $id => $categoryTitle): ?>
                 <?php $count = $categoryCounts[$id] ?? 0; ?>
-                <?php if ($count === 0 && $category !== (int)$id) { continue; } ?>
+                <?php if ($count === 0 && $category !== (int)$id) {
+                    continue;
+                } ?>
                 <option value="<?= Url::to(['advertisement/index', 'category' => $id]) ?>"<?= $category === (int)$id ? ' selected' : '' ?>><?= Html::encode($categoryTitle) ?> (<?= $count ?>)</option>
             <?php endforeach; ?>
         </select>
@@ -149,7 +151,9 @@ if ($selectedCategoryTitle !== '') {
         </li>
         <?php foreach (app\features\advertisement\models\Advertisement::$categories as $id => $categoryTitle): ?>
             <?php $count = $categoryCounts[$id] ?? 0; ?>
-            <?php if ($count === 0 && $category !== (int)$id) { continue; } ?>
+            <?php if ($count === 0 && $category !== (int)$id) {
+                continue;
+            } ?>
             <li class="sidebarWidget__item<?= $category === (int)$id ? ' is-active' : '' ?>">
                 <a class="sidebarWidget__link" href="<?= Url::to(['advertisement/index', 'category' => $id]) ?>">
                     <span class="sidebarWidget__label"><?= Html::encode($categoryTitle) ?></span>
