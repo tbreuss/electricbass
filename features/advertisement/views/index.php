@@ -82,6 +82,7 @@ if ($selectedCategoryTitle !== '') {
             <?php if ($i > 0) {
                 echo "<hr>";
             } ?>
+            <?php $price = !empty($model->sell_price) ? $model->sell_price : $model->new_price; ?>
             <div class="row">
                 <?php if (($photo = $model->getPhoto()) != ''): ?>
                     <div class="col-sm-3">
@@ -92,8 +93,13 @@ if ($selectedCategoryTitle !== '') {
                         <?php /*<p class="text-muted"><span class="glyphicon glyphicon-lock"></span> Available Exclusively for Premium
                             Members</p>*/ ?>
                         <p class="text-muted">
+                            <?= Html::encode($model->getCategory()) ?>
+                            &middot;
                             <span class="glyphicon glyphicon-calendar"></span> <?= Yii::$app->formatter->asDate($model->date, 'long') ?>
                             / <?= $model->countryTranslated ?>
+                            <?php if (!empty($price)): ?>
+                                &middot; <strong><?= Html::encode(trim($price . ' ' . $model->currency)) ?></strong>
+                            <?php endif; ?>
                         </p>
                         <?= RatingReadOnly::widget(["tableName" => "advertisement", "tableId" => $model->id]) ?>
                         <p><?= mb_strimwidth(stripslashes(strip_tags(Markdown::process($model->longtext), '<italic>')), 0, 240, '...', 'UTF-8') ?></p>
@@ -103,8 +109,13 @@ if ($selectedCategoryTitle !== '') {
                     <div class="col-sm-12">
                         <h3 class="title"><a href="<?= $model->url ?>"><?= $model->title ?></a></h3>
                         <p class="text-muted">
+                            <?= Html::encode($model->getCategory()) ?>
+                            &middot;
                             <span class="glyphicon glyphicon-calendar"></span> <?= Yii::$app->formatter->asDate($model->date, 'long') ?>
                             / <?= $model->countryTranslated ?>
+                            <?php if (!empty($price)): ?>
+                                &middot; <strong><?= Html::encode(trim($price . ' ' . $model->currency)) ?></strong>
+                            <?php endif; ?>
                         </p>
                         <?= RatingReadOnly::widget(["tableName" => "advertisement", "tableId" => $model->id]) ?>
                         <p><?= mb_strimwidth(stripslashes(strip_tags(Markdown::process($model->longtext), '<italic>')), 0, 240, '...', 'UTF-8') ?></p>
