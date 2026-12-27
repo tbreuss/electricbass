@@ -50,6 +50,10 @@ final class Controller extends \yii\web\Controller
                 date(\DateTime::ATOM, strtotime('2026-12-26 10:00'))
             ],
             [
+                Url::to(['/amp-simulator/index'], true),
+                date(\DateTime::ATOM, strtotime('2026-12-27 00:00'))
+            ],
+            [
                 Url::to(['/fretboard/index'], true),
                 date(\DateTime::ATOM, strtotime('2026-12-26 10:00'))
             ],
