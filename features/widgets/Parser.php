@@ -77,7 +77,43 @@ final class Parser extends Widget
         }
 
         $converter = new MarkdownConverter($environment);
-        return $converter->convert($parsed)->getContent();
+        $html = $converter->convert($parsed)->getContent();
+        return $this->postProcessAdmonitions($html);
+    }
+
+    private function postProcessAdmonitions(string $html): string
+    {
+        $map = [
+            'TIP' => 'Tipp',
+            'NOTE' => 'Hinweis',
+            'INFO' => 'Info',
+            'WARNING' => 'Warnung',
+            'IMPORTANT' => 'Wichtig',
+            'CAUTION' => 'Achtung',
+        ];
+
+        return (string)preg_replace_callback(
+            '/<blockquote>\s*<p>\[!(TIP|NOTE|INFO|WARNING|IMPORTANT|CAUTION)\]\s*(?:<br\s*\/?>)?\s*(.*?)<\/p>(.*?)<\/blockquote>/si',
+            function (array $m) use ($map): string {
+                $type = strtoupper($m[1]);
+                $title = $map[$type] ?? $type;
+                $first = trim($m[2]);
+                $rest = trim($m[3]);
+                $body = '';
+                if ($first !== '') {
+                    $body .= '<p>' . $first . '</p>';
+                }
+                if ($rest !== '') {
+                    $body .= $rest;
+                }
+                $class = strtolower($type);
+                return '<div class="admonition admonition--' . $class . '">'
+                    . '<p class="admonition__title">' . $title . '</p>'
+                    . '<div class="admonition__body">' . $body . '</div>'
+                    . '</div>';
+            },
+            $html
+        );
     }
 
     /**

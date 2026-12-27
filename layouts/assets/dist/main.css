@@ -5153,6 +5153,51 @@ up-modal-content .top {
   overflow-x: auto;
 }
 
+/* Admonitions */
+.widget-parser .admonition {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #5a8dee;
+  border-radius: 6px;
+  background: #f6f8fc;
+}
+
+.widget-parser .admonition__title {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.widget-parser .admonition__body p {
+  margin: 0;
+}
+
+.widget-parser .admonition__body p + p {
+  margin-top: 0.5rem;
+}
+
+.widget-parser .admonition--tip {
+  border-left-color: #2f9e5f;
+  background: #f3faf6;
+}
+
+.widget-parser .admonition--note,
+.widget-parser .admonition--info {
+  border-left-color: #4a7bd8;
+  background: #f5f8fd;
+}
+
+.widget-parser .admonition--warning {
+  border-left-color: #e0a100;
+  background: #fffaf0;
+}
+
+.widget-parser .admonition--important,
+.widget-parser .admonition--caution {
+  border-left-color: #d95c3a;
+  background: #fff6f4;
+}
+
 .widget-parser p,
 .widget-parser ul,
 .widget-parser ol,
