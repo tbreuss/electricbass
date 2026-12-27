@@ -13,6 +13,7 @@ return [
     'tools/metronom' => 'metronome/index',
     'tools/notenpapier' => 'music-paper/index',
     'tools/stimmgeraet' => 'tuner/index',
+    'tools/verstaerker-simulator' => 'amp-simulator/index',
     'glossar/reorder' => 'glossary/reorder',
     'glossar/<category>/<id>' => 'glossary/view',
     'glossar/<category>' => 'glossary/index',

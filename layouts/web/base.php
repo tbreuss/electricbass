@@ -57,7 +57,7 @@ if (!empty($this->params['metaDescription'])) {
     $isActiveBlog = $controllerId === 'blog';
     $isActiveRatgeber = $controllerId === 'lesson' && str_starts_with($lessonPath, 'ratgeber');
     $isActiveLernen = $controllerId === 'lesson' && str_starts_with($lessonPath, 'lektionen');
-    $isActiveWerkzeuge = in_array($controllerId, ['fingering', 'fretboard', 'tuner', 'metronome', 'music-paper'], true)
+    $isActiveWerkzeuge = in_array($controllerId, ['fingering', 'fretboard', 'tuner', 'metronome', 'music-paper', 'amp-simulator'], true)
         || ($controllerId === 'lesson' && $lessonPath === 'tools');
     $isActiveKatalog = in_array($controllerId, ['catalog', 'album', 'video', 'quote', 'joke', 'glossary'], true)
         || ($controllerId === 'lesson' && $lessonPath === 'links');
@@ -114,6 +114,7 @@ if (!empty($this->params['metaDescription'])) {
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/fretboard/index']) ?>">Griffbrett</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/tuner/index']) ?>">Stimmgerät</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/metronome/index']) ?>">Metronom</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/amp-simulator/index']) ?>">Amp-Simulator</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/music-paper/index']) ?>">Notenpapier</a></li>
                     </ul>
                 </li>

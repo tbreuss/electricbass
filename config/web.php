@@ -33,6 +33,7 @@ $config = [
         'metronome' => app\features\metronome\Controller::class,
         'music-paper' => app\features\musicPaper\Controller::class,
         'tuner' => app\features\tuner\Controller::class,
+        'amp-simulator' => app\features\ampSimulator\Controller::class,
         'quote' => app\features\quote\Controller::class,
         'quiz' => app\features\quiz\Controller::class,
         'search' => app\features\search\Controller::class,
