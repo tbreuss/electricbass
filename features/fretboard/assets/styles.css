@@ -139,6 +139,16 @@
     display: block;
     max-width: none;
     height: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.fretboard__svg [role="button"]:focus {
+    outline: none;
+}
+
+.fretboard__svg [role="button"]:focus-visible {
+    outline: 2px solid #7fd3c7;
+    outline-offset: -2px;
 }
 
 .fretboard__hint {

@@ -180,7 +180,7 @@
     // strings and notes
     strings.forEach((s, row) => {
       const y = fbTop + row * stringGap;
-      const thickness = 1 + (strings.length - 1 - row) * 0.6;
+      const thickness = 1 + row * 0.6;
       svg.appendChild(el('line', {
         x1: nutX - 4, y1: y, x2: nutX + boardWidth, y2: y,
         stroke: '#c8b89a', 'stroke-width': thickness
