@@ -7,7 +7,8 @@
 use app\features\tuner\Widget;
 
 $this->title = 'Online Stimmgerät für E-Bass | Werkzeuge';
-$this->params['breadcrumbs'][] = ['label' => 'Werkzeuge', 'url' => '/tools'];
+$this->params['metaDescription'] = 'Kostenloses Online-Stimmgerät für E-Bass: Bass per Mikrofon stimmen, Note und Abweichung in Cent anzeigen lassen (E-A-D-G).';
+$this->params['breadcrumbs'][] = ['label' => 'Werkzeuge', 'url' => ['/lesson/index', 'path' => 'tools']];
 $this->params['breadcrumbs'][] = 'Stimmgerät';
 ?>
 
@@ -28,3 +29,5 @@ $this->params['breadcrumbs'][] = 'Stimmgerät';
 </ol>
 
 <p>Die Standardstimmung für einen 4-saitigen E-Bass ist <strong>E – A – D – G</strong> (von der tiefsten zur höchsten Saite). Für 5-Saiter kannst du zusätzlich die tiefe <strong>H/B</strong>-Saite wählen.</p>
+
+<p><strong>Passend dazu:</strong> <a href="/tools/metronom">Metronom</a> für Timing-Übungen und das <a href="/tools/griffbrett">Griffbrett</a> zum Finden der Noten.</p>

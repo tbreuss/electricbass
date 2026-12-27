@@ -7,7 +7,8 @@
 use app\features\metronome\Widget;
 
 $this->title = 'Online Metronom | Werkzeuge';
-$this->params['breadcrumbs'][] = ['label' => 'Werkzeuge', 'url' => '/tools'];
+$this->params['metaDescription'] = 'Kostenloses Online-Metronom für E-Bass: Tempo, Takt, Unterteilungen und Betonungen einstellen und Timing gezielt üben.';
+$this->params['breadcrumbs'][] = ['label' => 'Werkzeuge', 'url' => ['/lesson/index', 'path' => 'tools']];
 $this->params['breadcrumbs'][] = 'Metronom';
 ?>
 
@@ -28,3 +29,5 @@ $this->params['breadcrumbs'][] = 'Metronom';
 </ol>
 
 <p>Das Metronom ist ein Übungshilfe: Nutze es regelmässig, aber achte daneben auch auf dein eigenes musikalisches Gefühl und Timing.</p>
+
+<p><strong>Passend dazu:</strong> <a href="/tools/stimmgeraet">Stimmgerät</a> zum Stimmen deines Basses und das <a href="/tools/griffbrett">Griffbrett</a> zum Finden der Noten.</p>

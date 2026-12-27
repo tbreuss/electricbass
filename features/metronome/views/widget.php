@@ -1,5 +1,5 @@
 <div class="metronome" aria-label="Online Metronom">
-    <div class="metronome__title">Online Metronom</div>
+    <h1 class="metronome__title">Online Metronom</h1>
     <div class="metronome__subtitle">für E-Bass</div>
 
     <button class="metronome__button metronome__button--play" id="metronomePlayPauseButton" aria-label="Metronom starten" aria-pressed="false">

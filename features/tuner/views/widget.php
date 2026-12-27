@@ -1,5 +1,5 @@
 <div class="tuner">
-    <div class="tuner__title">Online Stimmgerät</div>
+    <h1 class="tuner__title">Online Stimmgerät</h1>
     <div class="tuner__subtitle">für E-Bass</div>
 
     <div class="tuner__readout">

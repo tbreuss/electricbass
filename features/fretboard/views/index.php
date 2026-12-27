@@ -7,7 +7,8 @@
 use app\features\fretboard\Widget;
 
 $this->title = 'Interaktives Griffbrett für E-Bass | Werkzeuge';
-$this->params['breadcrumbs'][] = ['label' => 'Werkzeuge', 'url' => '/tools'];
+$this->params['metaDescription'] = 'Interaktives Bass-Griffbrett: Noten auf dem E-Bass finden, Positionen markieren und Saiten/Bünde bis 24 Bünde lernen.';
+$this->params['breadcrumbs'][] = ['label' => 'Werkzeuge', 'url' => ['/lesson/index', 'path' => 'tools']];
 $this->params['breadcrumbs'][] = 'Griffbrett';
 ?>
 
@@ -27,3 +28,5 @@ $this->params['breadcrumbs'][] = 'Griffbrett';
 </ol>
 
 <p>Das Werkzeug eignet sich zum Lernen der Griffbrett-Noten, zum Finden von Oktavlagen und als Ergänzung zu den <a href="/tools/fingersaetze">Fingersätzen</a>.</p>
+
+<p><strong>Passend dazu:</strong> <a href="/tools/stimmgeraet">Stimmgerät</a> zum Stimmen deines Basses und das <a href="/tools/metronom">Metronom</a> für Timing-Übungen.</p>

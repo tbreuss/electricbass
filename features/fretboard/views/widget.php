@@ -1,5 +1,5 @@
 <div class="fretboard" id="fretboardApp">
-    <div class="fretboard__title">Interaktives Griffbrett</div>
+    <h1 class="fretboard__title">Interaktives Griffbrett</h1>
     <div class="fretboard__subtitle">für E-Bass</div>
 
     <div class="fretboard__controls">

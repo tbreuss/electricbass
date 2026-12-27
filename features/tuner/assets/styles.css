@@ -15,6 +15,8 @@
     font-size: 2.4rem;
     line-height: 1.2;
     text-align: center;
+    margin: 0;
+    color: inherit;
 }
 
 .tuner__subtitle {
@@ -202,6 +204,12 @@
 
 .tuner__button:hover {
     background-color: #33906a;
+}
+
+.tuner__string:focus-visible,
+.tuner__button:focus-visible {
+    outline: 2px solid #7fd3c7;
+    outline-offset: 2px;
 }
 
 .tuner__button--stop {
