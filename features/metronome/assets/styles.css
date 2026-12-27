@@ -1,15 +1,4 @@
-/*
-* {
-    margin: 0; padding: 0;
-}
-
-html {
-    height: 100%;
-}
-*/
-
 .metronome {
-    position: relative;
     background-color: #1e2227;
     display: flex;
     align-items: center;
@@ -19,32 +8,6 @@ html {
     color: #e9e9e9;
     padding: 2.5rem 1rem 2rem;
     border-radius: 4px;
-}
-
-.metronome__button {
-    padding: 6px;
-    border: none;
-    border-radius: 100% !important;
-    width: 40px;
-    height: 40px;
-    margin: 5px;
-    background-color: #2a4949;
-    color: #e9e9e9;
-    cursor: pointer;
-}
-
-.metronome__button:focus {
-    outline: none;
-}
-
-.metronome__button--play {
-    width: 150px;
-    height: 150px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-flow: column;
 }
 
 .metronome__title {
@@ -62,70 +25,32 @@ html {
     text-transform: uppercase;
 }
 
-.metronome__tempo {
-    font-size: 60px;
+.metronome__button {
+    padding: 6px;
+    border: none;
+    border-radius: 100% !important;
+    width: 40px;
+    height: 40px;
+    margin: 5px;
+    background-color: #2a4949;
+    color: #e9e9e9;
+    cursor: pointer;
 }
 
-.metronome__accent {
-    font-size: 60px;
-    text-align: center;
+.metronome__button:focus-visible,
+.metronome__tap:focus-visible,
+.metronome__range:focus-visible {
+    outline: 2px solid #7fd3c7;
+    outline-offset: 2px;
 }
 
-.metronome__swing {
-    font-size: 60px;
-    text-align: center;
-}
-
-.metronome__bar {
-    font-size: 60px;
-    text-align: center;
-}
-
-
-.metronome__bpm {
-    font-size: 30px;
-    text-align: center;
-}
-
-.metronome__tempoControls {
-    margin-top: 30px;
-
+.metronome__button--play {
+    width: 150px;
+    height: 150px;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-flow: row;
-}
-
-.metronome__accentControls {
-    margin-top: 30px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-flow: row;
-}
-
-.metronome__swingControls {
-    margin-top: 30px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-flow: row;
-}
-
-.metronome__barControls {
-    margin-top: 30px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-flow: row;
-}
-
-
-.metronome__tempoContainer {
-    margin: 0 15px;
+    flex-flow: column;
 }
 
 .metronome__playPauseIcon,
@@ -147,52 +72,173 @@ html {
     margin-right: 12px;
 }
 
-.metronome__volumeControls {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
+.metronome__beats {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-flow: row;
+    gap: 10px;
+    margin-top: 1.75rem;
+    min-height: 18px;
+    flex-wrap: wrap;
 }
 
-.metronome__volume {
-    -webkit-appearance: none;
-    width: 100%;
-    height: 11px;
-    border-radius: 5px;
-    background: #2a4949;
-    outline: none;
-    opacity: 0.8;
-    -webkit-transition: .2s;
-    transition: opacity .2s;
-    margin-left: 0.1rem;
+.metronome__beat {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: #3a4a4a;
+    transition: background-color 0.05s ease, transform 0.05s ease;
 }
 
-/* Mouse-over effects */
-.metronome__volume:hover {
-    opacity: 1; /* Fully shown on mouse-over */
+.metronome__beat--accent {
+    background-color: #4a5a5a;
 }
 
-.metronome__volume::-webkit-slider-thumb {
+.metronome__beat--active {
+    background-color: #e9e9e9;
+    transform: scale(1.25);
+}
+
+.metronome__beat--accent.metronome__beat--active {
+    background-color: #7fd3c7;
+}
+
+.metronome__tempoBlock {
+    margin-top: 28px;
+    width: min(100%, 420px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.metronome__tempoReadout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.metronome__tempo {
+    font-size: 56px;
+    line-height: 1;
+}
+
+.metronome__bpm {
+    font-size: 24px;
+    color: #9aa0a6;
+}
+
+.metronome__range {
     -webkit-appearance: none;
     appearance: none;
-    width: 22px;
-    height: 22px;
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    background: #2a4949;
+    cursor: pointer;
+}
+
+.metronome__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     background: #e9e9e9;
     cursor: pointer;
 }
 
-.metronome__volume::-moz-range-thumb {
-    width: 22px;
-    height: 22px;
+.metronome__range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     background: #e9e9e9;
     cursor: pointer;
+    border: none;
 }
 
-.metronome__volumeIcon--hidden {
-    display: none;
+.metronome__tap {
+    padding: 8px 18px;
+    border: 1px solid #4a5a5a;
+    border-radius: 20px;
+    background: transparent;
+    color: #e9e9e9;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.metronome__tap:hover {
+    background-color: #2a4949;
+}
+
+.metronome__settings {
+    margin-top: 32px;
+    width: min(100%, 640px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.metronome__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.metronome__fieldLabel {
+    font-size: 0.85rem;
+    color: #9aa0a6;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+
+.metronome__fieldValue {
+    color: #e9e9e9;
+    text-transform: none;
+    margin-left: 4px;
+}
+
+.metronome__select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #4a5a5a;
+    background-color: #252a30;
+    color: #e9e9e9;
+    font-size: 1rem;
+}
+
+.metronome__sliders {
+    margin-top: 32px;
+    width: min(100%, 640px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+}
+
+.metronome__sliderField {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.metronome__sliderField .metronome__range {
+    width: 100%;
+    max-width: 420px;
+}
+
+@media (max-width: 700px) {
+    .metronome__settings {
+        grid-template-columns: 1fr;
+    }
+
+    .metronome__sliders {
+        grid-template-columns: 1fr;
+    }
+
+    .metronome__tempo {
+        font-size: 48px;
+    }
 }

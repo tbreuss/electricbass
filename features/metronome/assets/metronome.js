@@ -1,89 +1,97 @@
 class Metronome {
-  constructor(volume = 0.8, tempo = 120, accent = 4, barLength = 8, swing = 50) {
-    this.volume = volume;
+  constructor() {
+    this.bpm = 100;
+    this.beatsPerBar = 4;
+    this.subdivision = 1; // 1=Viertel, 2=Achtel, 3=Triolen, 4=16tel
+    this.accent = 0; // 0=nur 1. Schlag, 1=jeder Schlag, 2=jeder 2. (used when grouping is null)
+    this.grouping = null; // e.g. [3,2] or [2,2,3]; overrides accent when set
+    this.swing = 50; // 50 = gerade
+    this.volume = 0.75;
+
     this.audioContext = null;
-    this.currentQuarterNote = 0;
-    this.tempo = tempo;
-    this.lookahead = 25;          // How frequently to call scheduling function (in milliseconds)
-    this.scheduleAheadTime = 0.1; // How far ahead to schedule audio (sec)
-    this.nextNoteTime = 0.0;      // when the next note is due
     this.isRunning = false;
     this.intervalID = null;
-    this.swing = swing;           // a value for "swing" between zero and one hundred
-    this.accent = accent;
-    this.barLength = barLength;
-    this.currentEighthNote = 0
+    this.nextNoteTime = 0;
+    this.currentTick = 0;
+    this.lookahead = 25;
+    this.scheduleAheadTime = 0.1;
+    this.onBeat = null;
+  }
+
+  isAccentBeat(beatIndex) {
+    if (beatIndex === 0) return true;
+    if (Array.isArray(this.grouping) && this.grouping.length > 0) {
+      let pos = 0;
+      for (let i = 0; i < this.grouping.length; i++) {
+        if (beatIndex === pos) return true;
+        pos += this.grouping[i];
+      }
+      return false;
+    }
+    return this.accent > 0 && beatIndex % this.accent === 0;
   }
 
   nextNote() {
-    // Advance current note and time by a quarter note (crotchet if you're posh)
-    var sw = this.swing / 100
-    var secondsPerBeat = 60.0 / this.tempo; // Notice this picks up the CURRENT tempo value to calculate beat length.
+    const secondsPerBeat = 60.0 / this.bpm;
+    const sub = this.subdivision;
+    const subIndex = this.currentTick % sub;
 
-    if (this.currentEighthNote == 0) {
-      this.nextNoteTime += secondsPerBeat * sw;
-      //console.log("beat")
+    if (sub === 2) {
+      const sw = this.swing / 100;
+      this.nextNoteTime += secondsPerBeat * (subIndex === 0 ? sw : (1 - sw));
     } else {
-      //console.log("and")
-      this.nextNoteTime += secondsPerBeat * (1 - sw);
-
-    }
-    // this.nextNoteTime += secondsPerBeat; // Add beat length to last beat time
-    this.currentQuarterNote++;    // Advance the beat number, wrap to zero
-    if (this.currentQuarterNote >= this.barLength) {
-      this.currentQuarterNote = 0;
-      //console.log("here")
+      this.nextNoteTime += secondsPerBeat / sub;
     }
 
-    if (this.currentEighthNote == 0) {
-      this.currentEighthNote = 1
-    } else {
-      this.currentEighthNote = 0
+    this.currentTick++;
+    if (this.currentTick >= this.beatsPerBar * sub) {
+      this.currentTick = 0;
     }
-
-    //console.log(this.currentQuarterNote, this.currentEighthNote);
   }
 
-  scheduleNote(beatNumber, time) {
-    
-    let volume = 1 * this.volume;
-    if ((this.currentQuarterNote + 1) % 2 == 0) {
-      volume = 0.25 * this.volume
+  scheduleNote(time) {
+    const sub = this.subdivision;
+    const isOnBeat = (this.currentTick % sub) === 0;
+    const beatIndex = Math.floor(this.currentTick / sub);
+    const isAccent = this.isAccentBeat(beatIndex);
+
+    if (this.onBeat && isOnBeat) {
+      const delay = Math.max(0, (time - this.audioContext.currentTime) * 1000);
+      const beatsPerBar = this.beatsPerBar;
+      setTimeout(() => {
+        if (this.isRunning) {
+          this.onBeat({ beatIndex, beatsPerBar, isAccent });
+        }
+      }, delay);
     }
 
-    // no volume, return
+    let volume = this.volume;
+    if (!isOnBeat) {
+      volume = this.volume * 0.25;
+    }
+
     if (volume <= 0) {
-      return
+      return;
     }
 
-    // create oscillator node
     const osc = this.audioContext.createOscillator();
+    osc.frequency.value = (isOnBeat && isAccent) ? 1000 : 800;
 
-    if (this.currentQuarterNote == 0) {
-      osc.frequency.value = 1000
-    } else {
-      osc.frequency.value = (beatNumber % this.accent == 0) ? 1000 : 800;
-    }
-
-    // create gain node
     const gain = this.audioContext.createGain();
     gain.gain.value = 1;
     gain.gain.exponentialRampToValueAtTime(volume, time + 0.001);
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.02);
 
-    // chain nodes
     osc.connect(gain);
     gain.connect(this.audioContext.destination);
 
-    // play and stop
     osc.start(time);
     osc.stop(time + 0.03);
   }
 
   scheduler() {
-    // while there are notes that will need to play before the next interval, schedule them and advance the pointer.
     while (this.nextNoteTime < this.audioContext.currentTime + this.scheduleAheadTime) {
-      this.scheduleNote(this.currentQuarterNote, this.nextNoteTime);
+      this.scheduleNote(this.nextNoteTime);
       this.nextNote();
     }
   }
@@ -96,17 +104,13 @@ class Metronome {
     }
 
     this.isRunning = true;
-
-    this.currentQuarterNote = 0;
-
+    this.currentTick = 0;
     this.nextNoteTime = this.audioContext.currentTime + 0.05;
-
     this.intervalID = setInterval(() => this.scheduler(), this.lookahead);
   }
 
   stop() {
     this.isRunning = false;
-
     clearInterval(this.intervalID);
   }
 
