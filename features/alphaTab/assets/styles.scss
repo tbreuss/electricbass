@@ -639,6 +639,7 @@
 /** alphaTab ListWidget **/
 .atw {
   position: relative;
+  display: block;
 }
 
 .atw--clickable .at-surface * {
@@ -652,8 +653,7 @@
   z-index: 1000;
   width: 68px;
   height: 48px;
-  margin-left: -34px;
-  margin-top: -24px;
+  transform: translate(-50%, -50%);
   display: none;
 }
 
