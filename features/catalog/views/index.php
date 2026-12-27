@@ -51,7 +51,7 @@ CanonicalLink::widget(['isPaginated' => true, 'keepParams' => ['category']]);
                     <?php if ($model->hasDefaultImage()): ?>
                         <?= Html::resizeImage($model->getDefaultImage(), 290, 580, ["class" => "img-fluid cataloglist__cover", "alt" => $model->title, "loading" => "lazy"]) ?>
                     <?php else: ?>
-                        <span class="img-fluid cataloglist__cover cataloglist__cover"></span>
+                        <img class="img-fluid cataloglist__cover" src="<?= Yii::getAlias('@web') ?>/media/katalog/placeholder.svg" alt="<?= Html::encode($model->title) ?>" loading="lazy" width="290" height="387">
                     <?php endif; ?>
                     <div class="cataloglist__title"><?= $model->title ?></div>
                 </a>

@@ -115,7 +115,7 @@ CanonicalLink::widget();
                         <?php if (!empty($relImage)): ?>
                             <?= Html::resizeImage($relImage, 290, 580, ["class" => "img-fluid cataloglist__cover", "alt" => $model->title, "loading" => "lazy"]) ?>
                         <?php else: ?>
-                            <span class="img-fluid cataloglist__cover"></span>
+                            <img class="img-fluid cataloglist__cover" src="<?= Yii::getAlias('@web') ?>/media/katalog/placeholder.svg" alt="<?= Html::encode($model->title) ?>" loading="lazy" width="290" height="387">
                         <?php endif; ?>
                         <div class="cataloglist__title"><?= $model->title ?></div>
                     </a>
@@ -140,7 +140,7 @@ CanonicalLink::widget();
                             <?php if (!empty($relImage)): ?>
                                 <?= Html::resizeImage($relImage, 290, 580, ["class" => "img-fluid cataloglist__cover", "alt" => $model->title, "loading" => "lazy"]) ?>
                             <?php else: ?>
-                                <span class="img-fluid cataloglist__cover"></span>
+                                <img class="img-fluid cataloglist__cover" src="<?= Yii::getAlias('@web') ?>/media/katalog/placeholder.svg" alt="<?= Html::encode($model->title) ?>" loading="lazy" width="290" height="387">
                             <?php endif; ?>
                             <div class="cataloglist__title"><?= $model->title ?></div>
                         </a>
