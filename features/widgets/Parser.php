@@ -294,7 +294,7 @@ final class Parser extends Widget
 
         if (Yii::$app->controller->id == 'lesson') {
             $pathInfo = '/' . Yii::$app->request->getPathInfo();
-            $models = Lesson::findAllChildren($pathInfo);
+            $models = Lesson::findAllChildren($pathInfo, Lesson::isPreview());
             return self::renderPartial('lessonnav', [
                 'models' => $models
             ]);

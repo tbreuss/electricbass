@@ -153,6 +153,16 @@ if (!empty($this->params['metaDescription'])) {
 
     <div class="container-fluid navbar-border-bottom"><div class="border"></div></div>
 
+    <?php if ($controllerId === 'lesson' && \app\features\lesson\models\Lesson::isPreview()): ?>
+        <?php $previewExitUrl = explode('?', Yii::$app->request->getUrl())[0] . '?preview=0' ?>
+        <div class="container-fluid">
+            <div class="flash flash--warning" role="status">
+                Vorschau-Modus aktiv: Entwürfe werden angezeigt.
+                <a href="<?= Html::encode($previewExitUrl) ?>">Vorschau beenden</a>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <?php if (!empty($this->params['breadcrumbs'])): ?>
     <nav class="container-fluid breadcumbList" aria-label="Breadcrumbmenü">
         <a class="breadcumbList__home" href="javascript:window.location.href='<?= Url::home() ?>'"><img src="/img/home.svg" alt="Home"></a>

@@ -24,6 +24,33 @@ final class Lesson extends ActiveRecord
     use WithContentStat;
     use WithChanges;
 
+    public const PREVIEW_SESSION_KEY = 'LESSON_PREVIEW';
+
+    /**
+     * Setzt/loescht den Preview-Modus in der Session, wenn der
+     * `preview`-Parameter angegeben ist (?preview=1 / ?preview),
+     * und gibt zurueck, ob der Preview-Modus aktiv ist.
+     * Mit ?preview=0 wird er beendet.
+     */
+    public static function applyPreviewParam(?string $preview): bool
+    {
+        if ($preview !== null) {
+            $enabled = !in_array(strtolower($preview), ['0', 'false', 'off'], true);
+            if ($enabled) {
+                Yii::$app->session->set(self::PREVIEW_SESSION_KEY, true);
+            } else {
+                Yii::$app->session->remove(self::PREVIEW_SESSION_KEY);
+            }
+            return $enabled;
+        }
+        return self::isPreview();
+    }
+
+    public static function isPreview(): bool
+    {
+        return (bool) Yii::$app->session->get(self::PREVIEW_SESSION_KEY, false);
+    }
+
     public static function findByUrl(string $url): ?self
     {
         return self::find()
@@ -37,14 +64,15 @@ final class Lesson extends ActiveRecord
     /**
      * @return Lesson[]
      */
-    public static function findAllChildren(string $path = ''): array
+    public static function findAllChildren(string $path = '', bool $preview = false): array
     {
         if (!empty($path)) {
             $path .= '/';
         }
+        $deleted = $preview ? '1 = 1' : 'deleted = 0';
         return self::find()
             ->select('id, title, abstract, url')
-            ->where("deleted = 0 AND url REGEXP '^{$path}[a-z0-9_-]+$'")
+            ->where("{$deleted} AND url REGEXP '^{$path}[a-z0-9_-]+$'")
             ->orderBy('autosort ASC')
             ->all();
     }
@@ -52,7 +80,7 @@ final class Lesson extends ActiveRecord
     /**
      * @return Lesson[]
      */
-    public static function findParents(string $path): array
+    public static function findParents(string $path, bool $preview = false): array
     {
         $parts = array_filter(explode('/', $path));
 
@@ -65,9 +93,10 @@ final class Lesson extends ActiveRecord
             $delim = '/';
         }
 
+        $deleted = $preview ? '1 = 1' : 'deleted = 0';
         return self::find()
             ->select('id, title, navtitle, url')
-            ->where("deleted = 0 AND (" . implode(' OR ', $conditions) . ")")
+            ->where("{$deleted} AND (" . implode(' OR ', $conditions) . ")")
             ->all();
     }
 
