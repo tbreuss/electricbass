@@ -21,7 +21,7 @@
     <div class="tuner__status" id="tunerStatus">Mikrofon aus</div>
 
     <div class="tuner__strings" id="tunerStrings" aria-label="Saitenwahl">
-        <button class="tuner__string" data-note="B0" data-freq="30.87">H<span>B0</span></button>
+        <button class="tuner__string" data-note="B0" data-freq="30.87">B<span>B0</span></button>
         <button class="tuner__string" data-note="E1" data-freq="41.20">E<span>E1</span></button>
         <button class="tuner__string" data-note="A1" data-freq="55.00">A<span>A1</span></button>
         <button class="tuner__string" data-note="D2" data-freq="73.42">D<span>D2</span></button>

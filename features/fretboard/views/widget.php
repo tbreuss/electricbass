@@ -17,7 +17,7 @@
                 <button class="fretboard__noteBtn" data-note="G#">G#</button>
                 <button class="fretboard__noteBtn" data-note="A">A</button>
                 <button class="fretboard__noteBtn" data-note="A#">A#</button>
-                <button class="fretboard__noteBtn" data-note="B">H</button>
+                <button class="fretboard__noteBtn" data-note="B">B</button>
             </div>
         </div>
 
@@ -34,8 +34,8 @@
             <label class="fretboard__selectLabel">Stimmung
                 <select class="fretboard__select" id="fbTuning">
                     <option value="E1,A1,D2,G2" selected>4-saitig (E–A–D–G)</option>
-                    <option value="B0,E1,A1,D2,G2">5-saitig (H–E–A–D–G)</option>
-                    <option value="B0,E1,A1,D2,G2,C3">6-saitig (H–E–A–D–G–C)</option>
+                    <option value="B0,E1,A1,D2,G2">5-saitig (B–E–A–D–G)</option>
+                    <option value="B0,E1,A1,D2,G2,C3">6-saitig (B–E–A–D–G–C)</option>
                 </select>
             </label>
             <label class="fretboard__selectLabel">Vorzeichen

@@ -28,6 +28,6 @@ $this->params['breadcrumbs'][] = 'Stimmgerät';
 <li><strong>Fein nachstimmen:</strong> Ist die Anzeige nach links verschoben, ist der Ton zu tief (Saite etwas anziehen). Ist sie nach rechts verschoben, ist der Ton zu hoch (Saite etwas lockern).</li>
 </ol>
 
-<p>Die Standardstimmung für einen 4-saitigen E-Bass ist <strong>E – A – D – G</strong> (von der tiefsten zur höchsten Saite). Für 5-Saiter kannst du zusätzlich die tiefe <strong>H/B</strong>-Saite wählen.</p>
+<p>Die Standardstimmung für einen 4-saitigen E-Bass ist <strong>E – A – D – G</strong> (von der tiefsten zur höchsten Saite). Für 5-Saiter kannst du zusätzlich die tiefe <strong>B</strong>-Saite wählen.</p>
 
 <p><strong>Passend dazu:</strong> <a href="/tools/metronom">Metronom</a> für Timing-Übungen und das <a href="/tools/griffbrett">Griffbrett</a> zum Finden der Noten.</p>
