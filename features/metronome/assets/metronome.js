@@ -1,5 +1,5 @@
 class Metronome {
-  constructor(volume = 0.8, tempo = 120, accent = 4, barLength = 8, swing = 50) {
+  constructor(volume = 0.8, tempo = 120, accent = 4, barLength = 4, swing = 50) {
     this.volume = volume;
     this.audioContext = null;
     this.currentQuarterNote = 0;
@@ -10,9 +10,9 @@ class Metronome {
     this.isRunning = false;
     this.intervalID = null;
     this.swing = swing;           // a value for "swing" between zero and one hundred
-    this.accent = accent;
-    this.barLength = barLength;
-    this.currentEighthNote = 0
+    this.accent = accent;         // accent every N beats
+    this.barLength = barLength;   // beats per bar
+    this.currentEighthNote = 0;
   }
 
   nextNote() {
@@ -30,7 +30,7 @@ class Metronome {
     }
     // this.nextNoteTime += secondsPerBeat; // Add beat length to last beat time
     this.currentQuarterNote++;    // Advance the beat number, wrap to zero
-    if (this.currentQuarterNote >= this.barLength) {
+    if (this.currentQuarterNote >= this.barLength * 2) {
       this.currentQuarterNote = 0;
       //console.log("here")
     }
@@ -45,6 +45,16 @@ class Metronome {
   }
 
   scheduleNote(beatNumber, time) {
+
+    const isOnBeat = (this.currentQuarterNote % 2) == 0;
+    if (this.onTick && isOnBeat) {
+      const delay = Math.max(0, (time - this.audioContext.currentTime) * 1000);
+      const beatIndex = this.currentQuarterNote / 2;
+      const isAccent = this.currentQuarterNote == 0 || (beatNumber % (this.accent * 2) == 0);
+      setTimeout(() => {
+        if (this.isRunning) this.onTick({ beatIndex, isAccent, beatsPerBar: this.barLength });
+      }, delay);
+    }
     
     let volume = 1 * this.volume;
     if ((this.currentQuarterNote + 1) % 2 == 0) {
@@ -62,7 +72,7 @@ class Metronome {
     if (this.currentQuarterNote == 0) {
       osc.frequency.value = 1000
     } else {
-      osc.frequency.value = (beatNumber % this.accent == 0) ? 1000 : 800;
+      osc.frequency.value = (beatNumber % (this.accent * 2) == 0) ? 1000 : 800;
     }
 
     // create gain node

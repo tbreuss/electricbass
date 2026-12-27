@@ -2,6 +2,27 @@
 
   const metronome = new Metronome();
 
+  const beatsContainer = document.getElementById('metronomeBeats');
+
+  function renderBeats(activeIndex) {
+    beatsContainer.innerHTML = '';
+    for (let i = 0; i < metronome.barLength; i++) {
+      const dot = document.createElement('div');
+      const isAccentBeat = (i % metronome.accent === 0);
+      dot.className = 'metronome__beat' + (isAccentBeat ? ' metronome__beat--accent' : '');
+      if (i === activeIndex) {
+        dot.classList.add('metronome__beat--active');
+      }
+      beatsContainer.appendChild(dot);
+    }
+  }
+
+  metronome.onTick = function ({ beatIndex }) {
+    renderBeats(beatIndex);
+  };
+
+  renderBeats(-1);
+
   const volume = document.getElementById('metronomeVolume');
   volume.textContent = metronome.volume;
 
@@ -46,6 +67,7 @@
     } else {
       playPauseIcon.classList.add('metronome__playPauseIcon--pausing');
       playPauseIcon.classList.remove('metronome__playPauseIcon--playing');
+      renderBeats(-1);
     }
 
   });
@@ -77,6 +99,7 @@
       }
       metronome.accent = newValue;
       accent.textContent = newValue.toString();
+      renderBeats(-1);
     });
   }
 
@@ -107,6 +130,7 @@
       }
       metronome.barLength = newValue;
       bar.textContent = newValue.toString();
+      renderBeats(-1);
     });
   }
 

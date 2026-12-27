@@ -28,6 +28,8 @@
     <button class="metronome__button metronome__button--play" id="metronomePlayPauseButton">
         <div id="metronomePlayPauseIcon" class="metronome__playPauseIcon"></div>
     </button>
+
+    <div class="metronome__beats" id="metronomeBeats" aria-label="Schlaganzeige"></div>
     
     <!-- TEMPO CONTROLS -->
     <div class="metronome__tempoControls">
@@ -46,7 +48,7 @@
         <button class="metronome__button metronome__barChange" data-change="-1">-</button>
         <div class="metronome__tempoContainer">
             <div class="metronome__bar" id="metronomeBar">4</div>
-            <div class="metronome__bpm">Taktart</div>
+            <div class="metronome__bpm">Schläge pro Takt</div>
         </div>
         <button class="metronome__button metronome__barChange" data-change="+1">+</button>
     </div>
@@ -54,7 +56,7 @@
     <!--ACCENT CONTROLS-->
     <div class="metronome__accentControls">
         <button class="metronome__button metronome__accentChange" data-change="-1">-</button>
-        <div class="metronome__barContainer">
+        <div class="metronome__tempoContainer">
             <div class="metronome__accent" id="metronomeAccent">4</div>
             <div class="metronome__bpm">Akzent</div>
         </div>

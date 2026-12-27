@@ -196,3 +196,34 @@ html {
 .metronome__volumeIcon--hidden {
     display: none;
 }
+
+.metronome__beats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 1.5rem;
+    min-height: 18px;
+    flex-wrap: wrap;
+}
+
+.metronome__beat {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: #3a4a4a;
+    transition: background-color 0.05s ease, transform 0.05s ease;
+}
+
+.metronome__beat--accent {
+    background-color: #4a5a5a;
+}
+
+.metronome__beat--active {
+    background-color: #e9e9e9;
+    transform: scale(1.25);
+}
+
+.metronome__beat--accent.metronome__beat--active {
+    background-color: #7fd3c7;
+}
