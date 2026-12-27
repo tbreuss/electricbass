@@ -2,6 +2,8 @@
 
 /**
  * @var app\features\advertisement\models\Advertisement[] $models
+ * @var array<int, int> $categoryCounts
+ * @var int $category
  * @var yii\web\View $this
  */
 
@@ -10,16 +12,30 @@ use app\helpers\Html;
 use yii\helpers\Markdown;
 use yii\helpers\Url;
 
+$selectedCategoryTitle = (($category > 0) && isset(\app\features\advertisement\models\Advertisement::$categories[$category]))
+    ? \app\features\advertisement\models\Advertisement::$categories[$category]
+    : '';
+
 $this->title = 'Bassmarkt';
-$this->params['breadcrumbs'][] = $this->title;
-$this->params['pageTitle'] = 'Kleinanzeigen für E-Bassist*innen - Gratis Inserate';
-$this->params['metaDescription'] = 'Schwarzes Brett für Bassisten mit Inseraten für Musiker, Bands, Instrumente, Occassionen, Second-Hand... Kleinanzeigen erfassen und suchen. Kostenlos!';
+
+if ($selectedCategoryTitle !== '') {
+    $this->params['breadcrumbs'][] = ['label' => 'Bassmarkt', 'url' => ['advertisement/index']];
+    $this->params['breadcrumbs'][] = $selectedCategoryTitle;
+    $this->params['pageTitle'] = $selectedCategoryTitle . ' – Kleinanzeigen für Bassist*innen | electricbass.ch';
+    $this->params['metaDescription'] = 'Kleinanzeigen für Bassist*innen in der Kategorie ' . $selectedCategoryTitle . '. Gratis Inserate auf electricbass.ch durchsuchen und kostenlos aufgeben.';
+    $this->registerLinkTag(['rel' => 'canonical', 'href' => Url::to(['advertisement/index', 'category' => $category], true)]);
+} else {
+    $this->params['breadcrumbs'][] = $this->title;
+    $this->params['pageTitle'] = 'Kleinanzeigen für E-Bassist*innen - Gratis Inserate';
+    $this->params['metaDescription'] = 'Schwarzes Brett für Bassisten mit Inseraten für Musiker, Bands, Instrumente, Occassionen, Second-Hand... Kleinanzeigen erfassen und suchen. Kostenlos!';
+    $this->registerLinkTag(['rel' => 'canonical', 'href' => Url::to(['advertisement/index'], true)]);
+}
 
 ?>
 
 <div class="content">
 
-    <h1><?= $this->title ?></h1>
+    <h1><?= Html::encode($this->title) ?><?php if ($selectedCategoryTitle !== ''): ?>: <?= Html::encode($selectedCategoryTitle) ?><?php endif; ?></h1>
 
     <?php if (Yii::$app->session->hasFlash('addFormSubmitted')): ?>
         <div class="flash flash--success">
@@ -46,19 +62,22 @@ $this->params['metaDescription'] = 'Schwarzes Brett für Bassisten mit Inseraten
         </div>
     </div>
 
-    <?php /* Zähler */ ?>
-    <?php $categories = []; ?>
-    <?php foreach ($models as $model): ?>
-        <?php if (!array_key_exists($model->category_id, $categories)): ?>
-            <?php $categories[$model->category_id] = ['title' => app\features\advertisement\models\Advertisement::$categories[$model->category_id]]; ?>
-            <?php $categories[$model->category_id]['counter'] = 0; ?>
-        <?php endif ?>
-        <?php $categories[$model->category_id]['counter']++ ?>
-    <?php endforeach; ?>
+    <?php $totalCount = array_sum($categoryCounts); ?>
 
     <hr>
 
+    <?php if ($selectedCategoryTitle !== ''): ?>
+        <p>
+            <strong>Kategorie:</strong> <?= Html::encode($selectedCategoryTitle) ?>
+            (<?= count($models) ?>)
+            &middot; <?= Html::a('Filter aufheben', ['advertisement/index']) ?>
+        </p>
+    <?php endif; ?>
+
     <div class="widget widget-listview">
+        <?php if (empty($models)): ?>
+            <p>In dieser Kategorie gibt es aktuell keine Inserate.</p>
+        <?php endif; ?>
         <?php foreach ($models as $i => $model): ?>
             <?php if ($i > 0) {
                 echo "<hr>";
@@ -102,10 +121,20 @@ $this->params['metaDescription'] = 'Schwarzes Brett für Bassisten mit Inseraten
 <div class="sidebarWidget">
     <h3 class="sidebarWidget__title">Kategorien</h3>
     <ul class="sidebarWidget__list">
-        <?php foreach ($categories as $id => $category): ?>
-            <li class="sidebarWidget__item">
-                <?= $category['title'] ?>
-                <span><?= $category['counter'] ?></span>
+        <li class="sidebarWidget__item<?= $category === 0 ? ' is-active' : '' ?>">
+            <a class="sidebarWidget__link" href="<?= Url::to(['advertisement/index']) ?>">
+                Alle
+                <span><?= $totalCount ?></span>
+            </a>
+        </li>
+        <?php foreach (app\features\advertisement\models\Advertisement::$categories as $id => $categoryTitle): ?>
+            <?php $count = $categoryCounts[$id] ?? 0; ?>
+            <?php if ($count === 0 && $category !== (int)$id) { continue; } ?>
+            <li class="sidebarWidget__item<?= $category === (int)$id ? ' is-active' : '' ?>">
+                <a class="sidebarWidget__link" href="<?= Url::to(['advertisement/index', 'category' => $id]) ?>">
+                    <?= Html::encode($categoryTitle) ?>
+                    <span><?= $count ?></span>
+                </a>
             </li>
         <?php endforeach; ?>
     </ul>

@@ -374,13 +374,33 @@ final class Advertisement extends ActiveRecord
     /**
      * @return Advertisement[]
      */
-    public static function findAllForAdvertisementIndexController(): array
+    public static function findAllForAdvertisementIndexController(int $categoryId = 0): array
     {
-        return self::find()
+        $query = self::find()
             ->select(['*', 'UNIX_TIMESTAMP(date) AS date', '(DATEDIFF(NOW(), date)>90) AS expired'])
+            ->where('hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90');
+        if ($categoryId > 0) {
+            $query->andWhere(['category_id' => $categoryId]);
+        }
+        return $query->orderBy('date DESC')->all();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public static function countActiveByCategory(): array
+    {
+        $rows = self::find()
+            ->select(['category_id', 'COUNT(*) AS cnt'])
             ->where('hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90')
-            ->orderBy('date DESC')
+            ->groupBy('category_id')
+            ->asArray()
             ->all();
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(int)$row['category_id']] = (int)$row['cnt'];
+        }
+        return $counts;
     }
 
     /**

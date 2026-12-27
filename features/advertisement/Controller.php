@@ -32,11 +32,17 @@ final class Controller extends \yii\web\Controller
         ];
     }
 
-    public function actionIndex(int $page = 0): string
+    public function actionIndex(int $page = 0, int $category = 0): string
     {
-        $models = Advertisement::findAllForAdvertisementIndexController();
+        if (($category > 0) && !isset(Advertisement::$categories[$category])) {
+            $category = 0;
+        }
+        $models = Advertisement::findAllForAdvertisementIndexController($category);
+        $categoryCounts = Advertisement::countActiveByCategory();
         return $this->render('@app/features/advertisement/views/index', [
             'models' => $models,
+            'categoryCounts' => $categoryCounts,
+            'category' => $category,
             'page' => $page
         ]);
     }
