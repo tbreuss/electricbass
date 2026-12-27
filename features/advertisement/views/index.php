@@ -9,6 +9,7 @@
 
 use app\features\rating\RatingReadOnly;
 use app\helpers\Html;
+use app\helpers\Icon;
 use yii\helpers\Markdown;
 use yii\helpers\Url;
 
@@ -53,18 +54,26 @@ if ($selectedCategoryTitle !== '') {
 
     <p>Gratis Inserate für Bassisten. Kleinanzeigen kostenlos erfassen und suchen. Marktplatz für E-Bassisten, Instrumente, Occassionen, Second-Hand, Zubehör, Verstärker und Effekte.</p>
 
-    <div class="row">
-        <div class="col-12 col-sm-6" style="margin-bottom:1rem">
-            <a class="form__submit" href="<?= Url::toRoute('advertisement/add') ?>">Neues Inserat hinzufügen</a>
-        </div>
-        <div class="col-12 col-sm-6" style="margin-bottom:1rem">
-            <a class="form__submit" href="<?= Url::toRoute('advertisement/manage') ?>">Deine Inserate verwalten</a>
-        </div>
-    </div>
+    <p class="d-flex flex-wrap mb-3" style="gap:0.5rem">
+        <a class="button button--primary" href="<?= Url::toRoute('advertisement/add') ?>"><?= Icon::show('plus-lg') ?> Neues Inserat hinzufügen</a>
+        <a class="button button--secondary" href="<?= Url::toRoute('advertisement/manage') ?>"><?= Icon::show('list-ul') ?> Deine Inserate verwalten</a>
+    </p>
 
     <?php $totalCount = array_sum($categoryCounts); ?>
 
-    <hr>
+    <hr class="my-4">
+
+    <div class="d-md-none mb-3">
+        <label for="categoryFilter" class="form__label">Kategorie</label>
+        <select id="categoryFilter" class="form__dropdown" onchange="if(this.value){window.location.href=this.value;}">
+            <option value="<?= Url::to(['advertisement/index']) ?>"<?= $category === 0 ? ' selected' : '' ?>>Alle (<?= $totalCount ?>)</option>
+            <?php foreach (app\features\advertisement\models\Advertisement::$categories as $id => $categoryTitle): ?>
+                <?php $count = $categoryCounts[$id] ?? 0; ?>
+                <?php if ($count === 0 && $category !== (int)$id) { continue; } ?>
+                <option value="<?= Url::to(['advertisement/index', 'category' => $id]) ?>"<?= $category === (int)$id ? ' selected' : '' ?>><?= Html::encode($categoryTitle) ?> (<?= $count ?>)</option>
+            <?php endforeach; ?>
+        </select>
+    </div>
 
     <?php if ($selectedCategoryTitle !== ''): ?>
         <p>
@@ -129,13 +138,13 @@ if ($selectedCategoryTitle !== '') {
 </div>
 
 <?php $this->beginBlock('sidebar') ?>
-<div class="sidebarWidget">
+<div class="sidebarWidget d-none d-md-block">
     <h3 class="sidebarWidget__title">Kategorien</h3>
-    <ul class="sidebarWidget__list">
+    <ul class="sidebarWidget__list sidebarWidget__list--filter">
         <li class="sidebarWidget__item<?= $category === 0 ? ' is-active' : '' ?>">
             <a class="sidebarWidget__link" href="<?= Url::to(['advertisement/index']) ?>">
-                Alle
-                <span><?= $totalCount ?></span>
+                <span class="sidebarWidget__label">Alle</span>
+                <span class="sidebarWidget__count"><?= $totalCount ?></span>
             </a>
         </li>
         <?php foreach (app\features\advertisement\models\Advertisement::$categories as $id => $categoryTitle): ?>
@@ -143,8 +152,8 @@ if ($selectedCategoryTitle !== '') {
             <?php if ($count === 0 && $category !== (int)$id) { continue; } ?>
             <li class="sidebarWidget__item<?= $category === (int)$id ? ' is-active' : '' ?>">
                 <a class="sidebarWidget__link" href="<?= Url::to(['advertisement/index', 'category' => $id]) ?>">
-                    <?= Html::encode($categoryTitle) ?>
-                    <span><?= $count ?></span>
+                    <span class="sidebarWidget__label"><?= Html::encode($categoryTitle) ?></span>
+                    <span class="sidebarWidget__count"><?= $count ?></span>
                 </a>
             </li>
         <?php endforeach; ?>

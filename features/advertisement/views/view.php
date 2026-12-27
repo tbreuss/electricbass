@@ -9,6 +9,7 @@ use app\features\rating\RatingShare;
 use app\features\widgets\GoogleMaps;
 use app\features\widgets\Hits;
 use app\helpers\Html;
+use app\helpers\Icon;
 use yii\helpers\Markdown;
 use yii\helpers\Url;
 
@@ -121,7 +122,7 @@ if ($isPublic) {
         <div class="markdown"><?= strip_tags(Markdown::process($model->longtext), '<p><strong><b><ul><li><br>') ?></div>
 
         <?php if (!empty($model->email) && !empty($model->approved)): ?>
-            <p class="text-center"><?= Html::a('Anbieter kontaktieren', ['advertisement/contact', 'id' => $model->id], ['class' => 'button button--danger button--big']); ?></p>
+            <p class="my-4"><?= Html::a(Icon::show('envelope') . ' Anbieter kontaktieren', ['advertisement/contact', 'id' => $model->id], ['class' => 'button button--primary', 'encode' => false]); ?></p>
         <?php endif; ?>
 
         <h2>Infos</h2>

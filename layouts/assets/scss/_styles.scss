@@ -180,6 +180,38 @@ up-modal-content .container--content {
   color: #e04a33;
 }
 
+.sidebarWidget__list--filter .sidebarWidget__item {
+  margin-bottom: 0;
+}
+
+.sidebarWidget__list--filter .sidebarWidget__link {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #f0eeeb;
+}
+
+.sidebarWidget__list--filter .sidebarWidget__item:last-child .sidebarWidget__link {
+  border-bottom: 0;
+}
+
+.sidebarWidget__list--filter .sidebarWidget__count {
+  color: #8a8883;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.sidebarWidget__list--filter .sidebarWidget__item.is-active .sidebarWidget__link {
+  color: #e04a33;
+  font-weight: 600;
+}
+
+.sidebarWidget__list--filter .sidebarWidget__item.is-active .sidebarWidget__count {
+  color: #e04a33;
+}
+
 .top {
   margin: 2rem 0;
   text-align: right;

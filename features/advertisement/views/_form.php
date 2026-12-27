@@ -6,6 +6,7 @@
 
 use app\features\widgets\SpamProtection;
 use app\helpers\Html;
+use app\helpers\Icon;
 
 ?>
 
@@ -96,7 +97,7 @@ use app\helpers\Html;
     <?php if (($photo = $model->getPhoto()) != ''): ?>
         <div class="form-group field-advertisement-homepage">
             <?php echo Html::img('@web/' . $photo, ['height' => 200]) ?>
-            <?php echo Html::submitButton('Foto löschen', ['name' => 'delete', 'class' => 'button button--primary button--small']); ?>
+            <?= Html::submitButton(Icon::show('trash') . ' Foto löschen', ['name' => 'delete', 'class' => 'button button--secondary button--small', 'encode' => false]) ?>
         </div>
     <?php else: ?>
         <?php if (Yii::$app->session->hasFlash('fotoDeleted')): ?>
@@ -146,13 +147,11 @@ use app\helpers\Html;
 </div>
 <?php endif; ?>
 
-<div class="col-6 form__row form__row--buttons">
+<div class="col-12 form__row form__row--buttons d-flex flex-wrap" style="gap:0.5rem">
     <?php $label = $model->isNewRecord ? 'Eintrag hinzufügen' : 'Eintrag aktualisieren' ?>
-    <?= Html::submitButton($label, ['name' => 'save', 'class' => 'form__submit']) ?>
-</div>
-
-<div class="col-6 form__row form__row--buttons">
-    <?php echo Html::a('Zurück zur Übersicht', ['advertisement/index'], ['class' => 'form__cancel']) ?>
+    <?php $icon = $model->isNewRecord ? 'plus-lg' : 'check-lg' ?>
+    <?= Html::submitButton(Icon::show($icon) . ' ' . Html::encode($label), ['name' => 'save', 'class' => 'button button--primary', 'encode' => false]) ?>
+    <?= Html::a(Icon::show('arrow-left') . ' Zurück zur Übersicht', ['advertisement/index'], ['class' => 'button button--secondary', 'encode' => false]) ?>
 </div>
 
 </div>

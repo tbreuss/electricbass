@@ -7,6 +7,7 @@
 
 use app\features\widgets\SpamProtection;
 use app\helpers\Html;
+use app\helpers\Icon;
 
 $this->title = 'Inserate verwalten | Bassmarkt';
 $this->params['breadcrumbs'][] = ['label' => 'Bassmarkt', 'url' => ['advertisement/index']];
@@ -50,12 +51,9 @@ $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex']);
                     <?= Html::error($model, 'altcha', ['class' => 'invalid-feedback']); ?>
                 </div>
 
-                <div class="col-sm-5 form__row form__row--buttons">
-                    <?= Html::submitButton('Absenden', ['class' => 'form__submit']) ?>
-                </div>
-
-                <div class="col-sm-5 form__row form__row--buttons">
-                <?php echo Html::a('Abbrechen', ['advertisement/index'], ['class' => 'form__cancel']) ?>
+                <div class="col-sm-10 form__row form__row--buttons d-flex flex-wrap" style="gap:0.5rem">
+                    <?= Html::submitButton(Icon::show('send') . ' Absenden', ['class' => 'button button--primary', 'encode' => false]) ?>
+                    <?= Html::a(Icon::show('x-lg') . ' Abbrechen', ['advertisement/index'], ['class' => 'button button--secondary', 'encode' => false]) ?>
                 </div>
 
         </div>
