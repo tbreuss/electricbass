@@ -58,6 +58,10 @@ final class Hits extends Widget
      */
     public function increaseHits(): bool
     {
+        if (YII_ENV_DEV) {
+            return false;
+        }
+
         if ($this->isNotAllowed()) {
             return false;
         }

@@ -547,6 +547,10 @@ final class Advertisement extends ActiveRecord
 
     public function increaseHits(): void
     {
+        if (YII_ENV_DEV) {
+            return;
+        }
+
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_ADVERTISEMENT_IDS', []);
         if (!in_array($this->id, $ids)) {
