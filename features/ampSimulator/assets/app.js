@@ -359,11 +359,12 @@
   }
   // ---------- Demo loop ----------
   // Echte E-Bass-Samples (FluidR3 GM, CC BY 3.0) für einen glaubwürdigen Demo-Sound.
+  // 8tel-Groove: C C A R G R A C R C A R G G A G (R = Pause)
   const demoPattern = [
-    {n:'E1',v:1.00}, {n:'E1',v:0.75}, {n:'G1',v:0.85}, {n:'A1',v:0.90},
-    {n:'B1',v:0.80}, {n:'A1',v:0.85}, {n:'G1',v:0.80}, {n:'E1',v:0.70},
-    {n:'A1',v:1.00}, {n:'A1',v:0.75}, {n:'C2',v:0.85}, {n:'D2',v:0.92},
-    {n:'C2',v:0.80}, {n:'B1',v:0.85}, {n:'A1',v:0.80}, {n:'G1',v:0.70}
+    {n:'C2',v:1.00}, {n:'C2',v:0.78}, {n:'A1',v:0.90}, null,
+    {n:'G1',v:0.85}, null,            {n:'A1',v:0.90}, {n:'C2',v:0.80},
+    null,            {n:'C2',v:0.95}, {n:'A1',v:0.85}, null,
+    {n:'G1',v:0.82}, {n:'G1',v:0.76}, {n:'A1',v:0.88}, {n:'G1',v:0.80}
   ];
   const demoSampleNames = ['E1', 'G1', 'A1', 'B1', 'C2', 'D2'];
   const demoBuffers = {};
@@ -426,7 +427,7 @@
     state.demo.nextTime = ctx.currentTime + 0.05;
     state.demo.step = 0;
 
-    const bpm = 100;
+    const bpm = 104;
     const stepDur = 60 / bpm / 2; // 8th notes
     const lookahead = 0.2;
     const interval = 25;
@@ -435,7 +436,7 @@
       while (state.demo.nextTime < ctx.currentTime + lookahead) {
         const step = demoPattern[state.demo.step % demoPattern.length];
         if (step) {
-          playDemoNote(state.demo.nextTime, step.n, stepDur * 0.92, step.v);
+          playDemoNote(state.demo.nextTime, step.n, stepDur * 0.96, step.v);
         }
         state.demo.nextTime += stepDur;
         state.demo.step++;
@@ -457,11 +458,11 @@
       const src = ctx.createBufferSource();
       src.buffer = buffer;
       const gain = ctx.createGain();
-      // leichter Ausklang, damit Noten nicht hart ineinander klicken
+      // Voller Ton, aber sauber vor der nächsten Note beendet
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(v, time + 0.012);
-      gain.gain.setValueAtTime(v * 0.92, time + Math.max(0.03, dur - 0.05));
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.08);
+      gain.gain.linearRampToValueAtTime(v, time + 0.015);
+      gain.gain.setValueAtTime(v * 0.92, time + Math.max(0.03, dur - 0.03));
+      gain.gain.linearRampToValueAtTime(0.0001, time + dur);
       src.connect(gain);
       gain.connect(state.demo.master);
       src.start(time);
