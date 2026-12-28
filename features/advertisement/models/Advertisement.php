@@ -366,7 +366,7 @@ final class Advertisement extends ActiveRecord
     {
         return self::find()
             ->select(['*, UNIX_TIMESTAMP(date) AS date, (DATEDIFF(NOW(), date)>90) AS expired'])
-            ->where('hidden=0 AND deleted=0 AND reminded IS NULL AND DATEDIFF(NOW(), date) BETWEEN 90 AND 97')
+            ->where('hidden=0 AND deleted=0 AND reminded IS NULL AND date <= NOW() - INTERVAL 90 DAY AND date > NOW() - INTERVAL 98 DAY')
             ->orderBy('date DESC')
             ->all();
     }
@@ -378,7 +378,7 @@ final class Advertisement extends ActiveRecord
     {
         $query = self::find()
             ->select(['*', 'UNIX_TIMESTAMP(date) AS date', '(DATEDIFF(NOW(), date)>90) AS expired'])
-            ->where('hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90');
+            ->where('hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY');
         if ($categoryId > 0) {
             $query->andWhere(['category_id' => $categoryId]);
         }
@@ -392,7 +392,7 @@ final class Advertisement extends ActiveRecord
     {
         $rows = self::find()
             ->select(['category_id', 'COUNT(*) AS cnt'])
-            ->where('hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90')
+            ->where('hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY')
             ->groupBy('category_id')
             ->asArray()
             ->all();
@@ -410,7 +410,7 @@ final class Advertisement extends ActiveRecord
     {
         return self::find()
             ->select(['*', 'UNIX_TIMESTAMP(date) AS date', '(DATEDIFF(NOW(), date)>90) AS expired'])
-            ->where('hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90')
+            ->where('hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY')
             ->orderBy('date DESC')
             ->all();
     }
@@ -437,7 +437,7 @@ final class Advertisement extends ActiveRecord
         if (count($coords) == 2) {
             $criteria = [
                 'select' => '*, UNIX_TIMESTAMP(date) AS date, (DATEDIFF(NOW(), date)>90) AS expired',
-                'condition' => 'latitude LIKE :latitude AND longitude LIKE :longitude AND hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90',
+                'condition' => 'latitude LIKE :latitude AND longitude LIKE :longitude AND hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY',
                 'params' => [':latitude' => $coords[0] . '%', ':longitude' => $coords[1] . '%']
             ];
             #return self::model()->findAll($criteria);
@@ -451,7 +451,7 @@ final class Advertisement extends ActiveRecord
     public static function findById($id, bool $strict): ?Advertisement
     {
         $condition = is_numeric($id) ? 'id=:id' : 'url=:id';
-        $condition .= empty($strict) ? '' : ' AND hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90';
+        $condition .= empty($strict) ? '' : ' AND hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY';
 
         $advertisement = self::find()
             ->select(['*', 'UNIX_TIMESTAMP(date) AS date', '(DATEDIFF(NOW(), date)>90) AS expired'])
@@ -574,7 +574,7 @@ final class Advertisement extends ActiveRecord
         $sql = "
             SELECT id,title,date,url,country,region
             FROM advertisement
-            WHERE hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90
+            WHERE hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY
             ORDER BY date DESC
             LIMIT {$limit}
         ";
