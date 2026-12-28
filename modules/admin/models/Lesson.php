@@ -46,7 +46,7 @@ class Lesson extends \yii\db\ActiveRecord
             [['abstract', 'text', /*'fotos'*/], 'string'],
             [['created', 'modified'], 'safe'],
             //[['path', 'url', 'tags'], 'string', 'max' => 255],
-            [['navtitle'], 'string', 'max' => 20],
+            [['navtitle'], 'string', 'max' => 40],
             [['title'], 'string', 'max' => 100],
             //[['renderer'], 'string', 'max' => 16],
             [['url'], 'unique', 'skipOnEmpty' => false],
