@@ -133,6 +133,56 @@ final class Parser extends Widget
         ]);
     }
 
+    /**
+     * @phpstan-param array<string, mixed> $options
+     */
+    public static function fingering(array|string $options, string $content): string
+    {
+        $options = array_merge([
+            'id' => 0,
+            'notes' => '',
+            'frets' => '0-12',
+            'showDots' => '0',
+            'showFretNumbers' => '0',
+            'showStringNames' => '0',
+            'caption' => '',
+        ], is_string($options) ? [] : $options);
+
+        $notes = trim((string)$options['notes']);
+        $caption = trim((string)$options['caption']);
+        if ($notes === '' && (int)$options['id'] > 0) {
+            $model = \app\features\fingering\models\Fingering::findOne((int)$options['id']);
+            $notes = $model !== null ? trim((string)$model->fingering) : '';
+            if ($caption === '' && $model !== null) {
+                $caption = trim((string)$model->title);
+            }
+        }
+        if ($notes === '') {
+            return '';
+        }
+
+        $frets = range(0, 12);
+        if (is_string($options['frets']) && str_contains($options['frets'], '-')) {
+            [$from, $to] = array_map('intval', explode('-', $options['frets'], 2));
+            if ($to >= $from) {
+                $frets = range($from, $to);
+            }
+        }
+
+        return '<div class="shortcode shortcode--fingering" style="max-width:520px;margin:0 0 1.5rem">'
+            . \app\features\fingering\Widget::widget([
+                'showDots' => (bool)$options['showDots'],
+                'showFretNumbers' => (bool)$options['showFretNumbers'],
+                'showStringNames' => (bool)$options['showStringNames'],
+                'colors' => 'default',
+                'strings' => ['G', 'D', 'A', 'E'],
+                'frets' => $frets,
+                'notes' => preg_split('/\s+/', $notes) ?: [],
+            ])
+            . ($caption !== '' ? '<p class="shortcode--fingering-caption" style="margin:0.5rem 0 0">' . htmlspecialchars($caption, ENT_QUOTES) . '</p>' : '')
+            . '</div>';
+    }
+
     public static function amazon(): string
     {
         return '<div class="shortcode shortcode--amazon"></div>';

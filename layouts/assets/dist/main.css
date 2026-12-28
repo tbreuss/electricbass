@@ -5129,6 +5129,28 @@ up-modal-content .top {
   margin-bottom: 1.5rem;
 }
 
+.shortcode.shortcode--fingering {
+  max-width: 520px;
+  margin: 0 0 1.5rem;
+}
+
+.widget-parser .shortcode.shortcode--fingering p {
+  margin: 0.5rem 0;
+}
+
+.shortcode.shortcode--fingering svg {
+  display: block;
+  margin-bottom: 0;
+}
+
+.shortcode.shortcode--fingering .shortcode--fingering-caption {
+  margin: 0.5rem 0 0;
+  line-height: 1.4;
+  font-size: 0.85rem;
+  color: #8a8782;
+  text-align: left;
+}
+
 .shortcode.shortcode--imgtext {
   margin-bottom: 1.5rem;
 }

@@ -75,6 +75,7 @@ $config = [
             'class' => 'app\components\Shortcode',
             'tags' => [
                 'alphatab' => ['app\features\widgets\Parser', 'alphatab'],
+                'fingering' => ['app\features\widgets\Parser', 'fingering'],
                 'amazon' => ['app\features\widgets\Parser', 'amazon'],
                 'articles' => ['app\features\widgets\Parser', 'articles'],
                 'downloads' => ['app\features\widgets\Parser', 'downloads'],
