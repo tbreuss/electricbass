@@ -9,6 +9,37 @@
 <?php $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex']) ?>
 <?php $asset = app\features\alphaTab\Asset::register($this) ?>
 
+<?php
+$soundfonts = [];
+$known = [
+    'MuseScore General (SF3)' => 'MuseScore_General.sf3',
+    'GeneralUser GS (SF3)' => 'GeneralUser-GS.sf3',
+    'GeneralUser GS (SF2)' => 'GeneralUser-GS.sf2',
+    'Timbres of Heaven (XGM) 4.00' => 'Timbres of Heaven (XGM) 4.00(G).sf2',
+];
+$encode = static fn(string $file): string => strtr(rawurlencode($file), ['%2E' => '.', '%2D' => '-', '%5F' => '_']);
+foreach ($known as $label => $file) {
+    $path = Yii::getAlias('@webroot/soundfont/' . $file);
+    if (is_file($path)) {
+        $soundfonts[$label] = Yii::getAlias('@web/soundfont/' . $encode($file));
+    }
+}
+// Also pick up any other .sf2/.sf3 files dropped into web/soundfont/
+foreach (glob(Yii::getAlias('@webroot/soundfont/*.{sf2,sf3}'), GLOB_BRACE) ?: [] as $path) {
+    $file = basename($path);
+    $url = Yii::getAlias('@web/soundfont/' . $encode($file));
+    if (!in_array($url, $soundfonts, true)) {
+        $soundfonts[$file] = $url;
+    }
+}
+$soundfonts['Sonivox (CDN)'] = 'https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/soundfont/sonivox.sf2';
+$currentSoundFont = $soundfonts['MuseScore General (SF3)']
+    ?? $soundfonts['GeneralUser GS (SF3)']
+    ?? $soundfonts['GeneralUser GS (SF2)']
+    ?? $soundfonts['Timbres of Heaven (XGM) 4.00']
+    ?? 'https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/soundfont/sonivox.sf2';
+?>
+
 <div class="atv">
     <div class="at-wrap">
         <div class="at-overlay">
@@ -78,6 +109,18 @@
                             <select class="at-layout-select">
                                 <option value="horizontal">Horizontal</option>
                                 <option value="page" selected>Seite</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="at-panel__section">
+                        <h3 class="at-panel__heading">Sound</h3>
+                        <label class="at-field">
+                            <span class="at-field__label">Soundfont</span>
+                            <select class="at-soundfont-select">
+                                <?php foreach ($soundfonts as $label => $url): ?>
+                                    <option value="<?= htmlspecialchars($url, ENT_QUOTES) ?>" <?= $url === $currentSoundFont ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                                <?php endforeach; ?>
                             </select>
                         </label>
                     </div>
@@ -200,7 +243,7 @@
             tex: true,
             player: {
                 enablePlayer: true,
-                soundFont: "https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/soundfont/sonivox.sf2",
+                soundFont: <?= json_encode($currentSoundFont) ?>,
                 scrollElement: wrapper.querySelector('.at-viewport')
             },
             notation: {
@@ -371,6 +414,15 @@
         if (layout.value !== "page") {
             layout.dispatchEvent(new Event("change"));
         }
+
+        // Soundfont
+        const soundFontSelect = wrapper.querySelector(".at-soundfont-select");
+        soundFontSelect.onchange = () => {
+            playerIndicator.style.display = "block";
+            playerIndicator.innerText = "Soundfont 0%";
+            api.settings.player.soundFont = soundFontSelect.value;
+            api.loadSoundFontFromUrl(soundFontSelect.value);
+        };
 
         // Print
         wrapper.querySelector(".at-print").onclick = () => {
