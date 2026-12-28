@@ -51,11 +51,17 @@ final class Widget extends \yii\base\Widget
 
         [$tsNumerator, $tsDenominator] = $model->timeSignature();
 
+        $options = $model->options;
+        if (is_string($options)) {
+            $decoded = json_decode($options, true);
+            $options = is_array($decoded) ? $decoded : null;
+        }
+
         return $this->render('widget', [
             'alphaTab' => new AlphaTabApi(
                 alphaTex: $model->alpha_tex,
                 optionsGroup: $model->options_group,
-                options: $model->options,
+                options: $options,
                 instrument: $model->instrument,
                 uid: $model->uid,
                 timeSignatureNumerator: $tsNumerator,

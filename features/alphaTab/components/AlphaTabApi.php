@@ -41,10 +41,16 @@ final class AlphaTabApi
     {
         [$tsNumerator, $tsDenominator] = $tab->timeSignature();
 
+        $options = $tab->options;
+        if (is_string($options)) {
+            $decoded = json_decode($options, true);
+            $options = is_array($decoded) ? $decoded : null;
+        }
+
         return new self(
             alphaTex: $tab->alpha_tex,
             optionsGroup: $tab->options_group,
-            options: $tab->options,
+            options: $options,
             instrument: $tab->instrument,
             title: $tab->title,
             subtitle: $tab->subtitle,
