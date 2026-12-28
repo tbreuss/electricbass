@@ -19,7 +19,11 @@
 
     function activate() {
       if (wrap.dataset.state === 'ready' || wrap.dataset.state === 'loading') {
-        if (wrap._atwApi) wrap._atwApi.playPause();
+        if (wrap._atwApi) {
+          const playing = wrap._atwApi.playerState === alphaTab.synth.PlayerState.Playing;
+          if (!playing) pauseOthers(wrap);
+          wrap._atwApi.playPause();
+        }
         return;
       }
       wrap.dataset.state = 'loading';
@@ -54,7 +58,7 @@
         wrap.dataset.state = 'ready';
         playBtn.classList.remove('is-loading');
         playBtn.classList.add('is-ready');
-        api.play();
+        if (window.__atwActive === wrap) api.play();
       });
       api.renderFinished.on(() => {
         if (preview) preview.style.display = 'none';
@@ -96,7 +100,12 @@
 
     let playerApi = null;
     function activate() {
-      if (playerApi) { playerApi.playPause(); return; }
+      if (playerApi) {
+        const playing = playerApi.playerState === alphaTab.synth.PlayerState.Playing;
+        if (!playing) pauseOthers(wrap);
+        playerApi.playPause();
+        return;
+      }
       if (wrap.dataset.state === 'loading') return;
       wrap.dataset.state = 'loading';
       playBtn.classList.add('is-loading');
@@ -133,7 +142,7 @@
         wrap.dataset.state = 'ready';
         playBtn.classList.remove('is-loading');
         playBtn.classList.add('is-ready');
-        pApi.play();
+        if (window.__atwActive === wrap) pApi.play();
       });
       pApi.playerStateChanged.on(() => {
         const playing = pApi.playerState === alphaTab.synth.PlayerState.Playing;
