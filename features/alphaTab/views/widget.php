@@ -15,7 +15,9 @@
     </div>
     <?php app\features\alphaTab\Asset::register($this) ?>
     <div class="atw-attr atw-attr--visible">
-        <?php if ($editorUrl): ?><a class="atw-open" href="<?= $editorUrl ?>">Im Player öffnen</a> · <?php endif ?>
+        <?php if ($editorUrl): ?>
+            <a class="atw-open" href="<?= $editorUrl ?>">Im Player öffnen</a> ·
+        <?php endif ?>
         <a href="<?= app\helpers\Url::to(['/lesson/index', 'path' => '/credits']) ?>#alphatab">erstellt mit alphaTab</a>
     </div>
 <?php else: ?>
