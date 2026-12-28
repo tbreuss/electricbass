@@ -7726,20 +7726,24 @@ altcha-widget {
 }
 
 /* Cursors */
-.atv .at-cursor-bar {
+.atv .at-cursor-bar,
+.atw .at-cursor-bar {
   background: rgba(255, 242, 0, 0.25);
 }
 
-.atv .at-selection div {
+.atv .at-selection div,
+.atw .at-selection div {
   background: rgba(64, 64, 255, 0.1);
 }
 
-.atv .at-cursor-beat {
+.atv .at-cursor-beat,
+.atw .at-cursor-beat {
   background: rgba(64, 64, 255, 0.75);
   width: 3px;
 }
 
-.atv .at-highlight * {
+.atv .at-highlight *,
+.atw .at-highlight * {
   fill: #0078ff;
   stroke: #0078ff;
 }
@@ -7852,19 +7856,53 @@ altcha-widget {
   cursor: pointer;
 }
 
+.atw-link {
+  display: block;
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
 .atw-play {
   position: absolute;
   left: 50%;
   top: 50%;
-  z-index: 1000;
+  z-index: 2000;
   width: 68px;
   height: 48px;
   transform: translate(-50%, -50%);
   display: none;
+  cursor: pointer;
 }
 
-.atw:hover .atw-play {
+.atw:hover .atw-play,
+.atw--clickable .atw-play {
   display: block;
+}
+
+.atw.is-playing .atw-play {
+  opacity: 0;
+}
+
+.atw.is-playing:hover .atw-play {
+  opacity: 0.9;
+}
+
+.atw-play.is-loading {
+  opacity: 0.5;
+}
+
+.atw-play .atw-pause-icon {
+  display: none;
+}
+
+.atw.is-playing .atw-play .atw-play-icon {
+  display: none;
+}
+
+.atw.is-playing .atw-play .atw-pause-icon {
+  display: block;
+  margin: 0 auto;
 }
 
 .atw-notation {
@@ -7886,12 +7924,28 @@ altcha-widget {
   display: none;
 }
 
+.atw-attr--visible {
+  display: block;
+}
+
 .atw-attr a {
   color: #999999;
 }
 
 .atw-attr a:hover {
   color: #000000;
+}
+
+.atw-attr .atw-open {
+  color: #3a3835;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.atw-attr .atw-open:hover {
+  color: #e04a33;
 }
 
 up-modal .navbar {

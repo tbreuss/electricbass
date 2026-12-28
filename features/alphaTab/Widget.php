@@ -49,6 +49,8 @@ final class Widget extends \yii\base\Widget
             return;
         }
 
+        [$tsNumerator, $tsDenominator] = $model->timeSignature();
+
         return $this->render('widget', [
             'alphaTab' => new AlphaTabApi(
                 alphaTex: $model->alpha_tex,
@@ -56,6 +58,10 @@ final class Widget extends \yii\base\Widget
                 options: $model->options,
                 instrument: $model->instrument,
                 uid: $model->uid,
+                timeSignatureNumerator: $tsNumerator,
+                timeSignatureDenominator: $tsDenominator,
+                barCount: $model->bar_count,
+                drums: $model->drums,
                 previewImagePath: (string)Yii::getAlias('@webroot/media/scores'),
                 previewImageUrl: (string)Yii::getAlias('@web/media/scores'),
                 previewImageAltText: $model->title,
