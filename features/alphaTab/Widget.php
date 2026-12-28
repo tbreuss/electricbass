@@ -54,6 +54,9 @@ final class Widget extends \yii\base\Widget
         $options = $model->options;
         if (is_string($options)) {
             $decoded = json_decode($options, true);
+            if (is_string($decoded)) {
+                $decoded = json_decode($decoded, true);
+            }
             $options = is_array($decoded) ? $decoded : null;
         }
 

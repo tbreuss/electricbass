@@ -202,6 +202,21 @@ final class Command extends Controller
         if (is_numeric($dbValue) && is_numeric($fileValue)) {
             return (string)$dbValue === (string)$fileValue;
         }
+        if (is_array($dbValue) || is_array($fileValue)) {
+            $normalize = static function (mixed $v): string {
+                if (is_array($v)) {
+                    return Json::encode($v);
+                }
+                if (is_string($v)) {
+                    $decoded = json_decode($v, true);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        return Json::encode($decoded);
+                    }
+                }
+                return (string)$v;
+            };
+            return $normalize($dbValue) === $normalize($fileValue);
+        }
         // Normalize line endings for stable round-trips.
         $dbNorm = str_replace(["\r\n", "\r"], "\n", (string)$dbValue);
         $fileNorm = str_replace(["\r\n", "\r"], "\n", (string)$fileValue);
