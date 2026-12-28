@@ -15,5 +15,6 @@ final class Asset extends AssetBundle
     /** @var string[] */
     public $js = [
         'alphaTab.min.js',
+        'widget.js',
     ];
 }
