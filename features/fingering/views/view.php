@@ -169,7 +169,7 @@ function replaceStringDef(int $strings, string $note): string
 
 <?php if (!empty($model->fingering)): ?>
     <h2>Fingersatz</h2>
-    <p>Der gängigste Fingersatz <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> lautet wie folgt:</p>
+    <p>Der gängigste Fingersatz <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> lautet wie folgt (Beispiel in einer festen Lage, als Pattern verschiebbar):</p>
     <?= app\features\fingering\Widget::widget([
             'showDots' => false,
             'showFretNumbers' => false,
