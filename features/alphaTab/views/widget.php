@@ -5,7 +5,6 @@
  * @var bool $playable
  */
 ?>
-<?php $playable = $playable ?? false; ?>
 <?php $editorUrl = $alphaTab->uid() ? app\helpers\Url::to(['/alpha-tab/view', 'uid' => $alphaTab->uid()]) : null; ?>
 <?php if ($previewImage = $alphaTab->previewImage()): ?>
     <div class="atw atw--clickable atw--image" data-atw="image">

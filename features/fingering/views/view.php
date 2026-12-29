@@ -172,7 +172,7 @@ function replaceStringDef(int $strings, string $note): string
 
 <p>Alle Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> auf dem Griffbrett bis zum zwölften Bund:</p>
 
-<?php $fingerings = tebe\tonal\fretboard\findNotes($TUNING, $notes); ?>
+
 
 <div class="fretboard-view" style="margin-bottom:2rem;">
     <div class="fretboard-view__switch" role="group" aria-label="Griffbrett-Ansicht" style="display:inline-flex;gap:0;margin-bottom:.5rem;">
@@ -369,39 +369,6 @@ function replaceStringDef(int $strings, string $note): string
                 $byPitch[$r['pitch']] = $r;
             }
         }
-    } elseif ($model->category !== 'tonleiter' && !empty($model->fingering)) {
-        // intervall: use fingering notes
-        $byPitch = [];
-        foreach (preg_split('/\s+/', trim($model->fingering)) as $token) {
-            $parts = explode('-', $token);
-            $tab = $parts[0] ?? '';
-            if (strpos($tab, '/') === false) {
-                continue;
-            }
-            [$fret, $string] = explode('/', $tab);
-            if (!is_numeric($fret) || !is_numeric($string)) {
-                continue;
-            }
-            $stringNum = (int)$string;
-            if (!isset($openMidi[$stringNum])) {
-                continue;
-            }
-            $pitch = (int)$fret + $openMidi[$stringNum];
-            if (!isset($byPitch[$pitch])) {
-                $name = $allByPitch[$pitch]['name'] ?? null;
-                $label = $allByPitch[$pitch]['label'] ?? '';
-                if ($name === null) {
-                    $fallbackNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-                    $name = $fallbackNames[(($pitch % 12) + 12) % 12];
-                }
-                $byPitch[$pitch] = [
-                    'pitch' => $pitch,
-                    'name' => $name,
-                    'label' => $label,
-                ];
-            }
-        }
-        ksort($byPitch);
     }
 
     $rootPcNotation = null;
@@ -437,7 +404,10 @@ function replaceStringDef(int $strings, string $note): string
         }
         $noteName = $n['name'];
         if (is_string($noteName) && $noteName !== '') {
-            $octave = intdiv($soundingPitch, 12) - 1;
+            $noteObj = tebe\tonal\note\get($noteName);
+            $naturalPcs = [0, 2, 4, 5, 7, 9, 11];
+            $naturalPc = $naturalPcs[$noteObj->step] ?? 0;
+            $octave = (int)(($soundingPitch - $naturalPc - $noteObj->alt) / 12) - 1;
             $token = $noteName . $octave . '.4';
             if ($rootPcNotation !== null && ((($soundingPitch % 12) + 12) % 12) === $rootPcNotation) {
                 $token .= '{txt "R"}';
@@ -586,7 +556,12 @@ function replaceStringDef(int $strings, string $note): string
         const root = document.getElementById('fretboardFormRoot').value;
         const strings = document.getElementById('fretboardFormStrings').value;
         const expand = document.getElementById('fretboardFormExpand').value;
-        window.location.href = '#root=' + root + '&strings=' + strings + '&expand=' + expand;
+        const hash = '#root=' + root + '&strings=' + strings + '&expand=' + expand;
+        if (location.hash === hash) {
+            sendForm(hash);
+        } else {
+            window.location.hash = hash;
+        }
     }
 
     function sendForm(hash) {
@@ -598,39 +573,38 @@ function replaceStringDef(int $strings, string $note): string
         // Create a form
         const form = document.createElement("form");
         form.method = "POST";
+        form.action = window.location.pathname;
 
         const csrfInput = document.createElement("input");
-        csrfInput.type = "text";
-        csrfInput.name = "_csrf";
-        csrfInput.value = document.head.querySelector("[name~=csrf-token][content]").content;
+        csrfInput.type = "hidden";
+        csrfInput.name = (window.yii && yii.getCsrfParam) ? yii.getCsrfParam() : '_csrf';
+        csrfInput.value = (window.yii && yii.getCsrfToken) ? yii.getCsrfToken() : document.head.querySelector("[name~=csrf-token][content]").content;
         form.appendChild(csrfInput);
 
         const rootInput = document.createElement("input");
-        rootInput.type = "text";
+        rootInput.type = "hidden";
         rootInput.name = "root";
         rootInput.value = params.get('root');
         form.appendChild(rootInput);
 
         const stringsInput = document.createElement("input");
-        stringsInput.type = "text";
+        stringsInput.type = "hidden";
         stringsInput.name = "strings";
         stringsInput.value = params.get('strings');
         form.appendChild(stringsInput);
 
         const expandInput = document.createElement("input");
-        expandInput.type = "text";
+        expandInput.type = "hidden";
         expandInput.name = "expand";
         expandInput.value = params.get('expand');
         form.appendChild(expandInput);
 
         document.body.appendChild(form);
-
         form.submit();
     }
 
-    window.addEventListener("hashchange", (event) => {
-        const hashPart = event.newURL.split('#');
-        if (hashPart[1]) {
+    window.addEventListener("hashchange", () => {
+        if (location.hash) {
             sendForm(location.hash);
         }
     });
@@ -638,5 +612,10 @@ function replaceStringDef(int $strings, string $note): string
     const loadedHash = '#root=<?= $root ?>&strings=<?= $strings ?>&expand=<?= $expand ?>';
     if ((location.hash !== '') && (loadedHash !== location.hash)) {
         sendForm(location.hash);
+    } else {
+        // keep selected state in hash (and restore after POST reload)
+        if (location.hash !== loadedHash) {
+            history.replaceState(null, '', loadedHash);
+        }
     }
 </script>

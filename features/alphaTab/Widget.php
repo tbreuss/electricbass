@@ -80,6 +80,7 @@ final class Widget extends \yii\base\Widget
                 previewImageAltText: $model->title,
                 debug: $isDebug,
             ),
+            'playable' => $this->playable,
         ]);
     }
 }
