@@ -181,6 +181,27 @@
     document.querySelectorAll('.atw[data-atw="plain"]').forEach(initPlainWidget);
   }
 
+  function pauseWrap(wrap) {
+    if (wrap && wrap._atwApi) {
+      try { wrap._atwApi.pause(); } catch (e) {}
+    }
+  }
+
+  function pauseAll() {
+    document.querySelectorAll('.atw[data-atw]').forEach(pauseWrap);
+  }
+
+  window.addEventListener('pagehide', pauseAll);
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) pauseAll();
+  });
+  document.addEventListener('up:fragment:destroyed', function (e) {
+    var fragment = e.target;
+    if (!fragment || !fragment.querySelectorAll) return;
+    if (fragment.classList && fragment.classList.contains('atw')) pauseWrap(fragment);
+    fragment.querySelectorAll('.atw[data-atw]').forEach(pauseWrap);
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

@@ -456,5 +456,14 @@
                 pause.classList.add("at-hidden");
             }
         });
+
+        window.addEventListener('pagehide', () => {
+            try { api.pause(); } catch (e) {}
+        });
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+                try { api.pause(); } catch (e) {}
+            }
+        });
     });
 </script>
