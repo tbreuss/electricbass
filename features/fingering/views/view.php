@@ -168,17 +168,92 @@ function replaceStringDef(int $strings, string $note): string
     </div>
 
 <?php if (!empty($model->fingering)): ?>
+    <?php
+    $fingeringTokens = preg_split('/\s+/', trim($model->fingering));
+    $minFret = null;
+    $minString = null;
+    $maxString = null;
+    foreach ($fingeringTokens as $token) {
+        $parts = explode('-', $token);
+        $tab = $parts[0] ?? '';
+        if (strpos($tab, '/') === false) {
+            continue;
+        }
+        [$fret, $stringNum] = explode('/', $tab);
+        if (!is_numeric($fret) || !is_numeric($stringNum)) {
+            continue;
+        }
+        $fret = (int)$fret;
+        $stringNum = (int)$stringNum;
+        $minString = $minString === null ? $stringNum : min($minString, $stringNum);
+        $maxString = $maxString === null ? $stringNum : max($maxString, $stringNum);
+        if ($fret > 0) {
+            $minFret = $minFret === null ? $fret : min($minFret, $fret);
+        }
+    }
+
+    $stringSliceStart = $minString !== null ? max(1, $minString) : 1;
+    $stringSliceEnd = $maxString !== null ? min(6, $maxString) : 4;
+
+    $shift = $minFret !== null ? (2 - $minFret) : 0; // left padding of 1 fret
+    $shapePoints = [];
+    $relativeMax = 1;
+    foreach ($fingeringTokens as $token) {
+        $parts = explode('-', $token);
+        $tab = $parts[0] ?? '';
+        $finger = $parts[1] ?? '';
+        if (strpos($tab, '/') === false) {
+            continue;
+        }
+        [$fret, $stringNum] = explode('/', $tab);
+        if (!is_numeric($fret) || !is_numeric($stringNum)) {
+            continue;
+        }
+        $newFret = ((int)$fret === 0) ? 1 : ((int)$fret + $shift);
+        if ($newFret < 1) {
+            $newFret = 1;
+        }
+        $relativeMax = max($relativeMax, $newFret);
+        $mappedRow = (int)$stringNum - $stringSliceStart; // 0-based
+        $shapePoints[] = ['col' => $newFret - 1, 'row' => $mappedRow, 'finger' => $finger, 'root' => count($shapePoints) === 0];
+    }
+
+    $spaces = max(4, $relativeMax + 1);
+    $rows = max(1, $stringSliceEnd - $stringSliceStart + 1);
+    $cellW = 44;
+    $cellH = 34;
+    $padX = 18;
+    $padY = 18;
+    $rowSpan = max(1, $rows - 1);
+    $width = $padX * 2 + $spaces * $cellW;
+    $height = $padY * 2 + $rowSpan * $cellH;
+    $yOffset = ($rows === 1) ? ($cellH / 2) : 0;
+    ?>
     <h2>Fingersatz</h2>
-    <p>Der gängigste Fingersatz <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> lautet wie folgt (Beispiel in einer festen Lage, als Pattern verschiebbar):</p>
-    <?= app\features\fingering\Widget::widget([
-            'showDots' => false,
-            'showFretNumbers' => false,
-            'showStringNames' => false,
-            'colors' => 'default',
-            'strings' => ['G', 'D', 'A', 'E'],
-            'frets' => range(0, 12),
-            'notes' => preg_split('/\s+/', $model->fingering),
-    ]); ?>
+    <p>Der gängigste Fingersatz <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> als verschiebbares Shape (Grundform ohne feste Lage/Saiten):</p>
+    <svg class="fingering-shape" viewBox="0 0 <?= $width ?> <?= $height ?>" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width: <?= max(220, $width) ?>px; background-color:#f9f9f9; margin-bottom: 1.5rem;">
+        <?php for ($c = 0; $c <= $spaces; $c++): ?>
+            <?php $x = $padX + $c * $cellW; ?>
+            <line x1="<?= $x ?>" y1="<?= $padY ?>" x2="<?= $x ?>" y2="<?= $height - $padY ?>" stroke="#d0d0d0" stroke-width="2" />
+        <?php endfor; ?>
+        <?php for ($r = 0; $r < $rows; $r++): ?>
+            <?php $y = $padY + $yOffset + $r * $cellH; ?>
+            <line x1="<?= $padX ?>" y1="<?= $y ?>" x2="<?= $width - $padX ?>" y2="<?= $y ?>" stroke="#d0d0d0" stroke-width="2" />
+        <?php endfor; ?>
+        <?php foreach ($shapePoints as $point): ?>
+            <?php $cx = $padX + $point['col'] * $cellW + ($cellW / 2); ?>
+            <?php $cy = $padY + $yOffset + $point['row'] * $cellH; ?>
+            <?php $fill = $point['root'] ? '#111111' : '#333333'; ?>
+            <?php if ($point['root']): ?>
+                <rect x="<?= $cx - 12 ?>" y="<?= $cy - 12 ?>" width="24" height="24" rx="6" fill="<?= $fill ?>" />
+            <?php else: ?>
+                <circle cx="<?= $cx ?>" cy="<?= $cy ?>" r="12" fill="<?= $fill ?>" />
+            <?php endif; ?>
+            <?php if ($point['finger'] !== ''): ?>
+                <text x="<?= $cx ?>" y="<?= $cy + 1 ?>" font-size="16" font-weight="700" dominant-baseline="middle" text-anchor="middle" fill="#ffffff"><?= Html::encode($point['finger']) ?></text>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </svg>
 <?php endif; ?>
 
 <h2>Griffbrett</h2>
