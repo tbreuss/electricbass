@@ -88,7 +88,7 @@
     const element = wrap.querySelector('.atw-notation');
     const playBtn = wrap.querySelector('.atw-play');
     const attr = wrap.nextElementSibling;
-    if (!link || !element || !playBtn) return;
+    if (!element || !playBtn) return;
 
     const originalTex = element.textContent;
     let settings = {};
@@ -159,7 +159,7 @@
       });
     }
 
-    link.addEventListener('click', function (e) { e.preventDefault(); activate(); });
+    if (link) link.addEventListener('click', function (e) { e.preventDefault(); activate(); });
     playBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); activate(); });
   }
 

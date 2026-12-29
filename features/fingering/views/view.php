@@ -332,7 +332,8 @@ echo app\features\fingering\Widget::widget([
     $texNotes = [];
     $inOttava = false;
     foreach (array_values($byPitch) as $n) {
-        $writtenPitch = $n['pitch'] + 12; // bass is notated one octave higher than it sounds
+        $soundingPitch = (int)$n['pitch'];
+        $writtenPitch = $soundingPitch + 12; // bass is notated one octave higher than it sounds
         $useOttava = $writtenPitch > 67; // above G4: avoid ledger lines in bass clef
         if ($useOttava && !$inOttava) {
             $texNotes[] = '\ottava 8va';
@@ -343,16 +344,39 @@ echo app\features\fingering\Widget::widget([
         }
         $noteName = $n['name'];
         if (is_string($noteName) && $noteName !== '') {
-            $octave = intdiv($writtenPitch, 12) - 1;
+            $octave = intdiv($soundingPitch, 12) - 1;
             $texNotes[] = $noteName . $octave . '.4';
         }
     }
 
     $noteCount = 0;
+    $segments = [];
+    $currentOttava = null;
+    $currentNotes = [];
     foreach ($texNotes as $token) {
-        if (strpos($token, '\\ottava') !== 0) {
-            $noteCount++;
+        if (strpos($token, '\\ottava') === 0) {
+            if (!empty($currentNotes)) {
+                $segments[] = ['ottava' => $currentOttava, 'notes' => $currentNotes];
+                $currentNotes = [];
+            }
+            $currentOttava = $token;
+            continue;
         }
+        $currentNotes[] = $token;
+        $noteCount++;
+    }
+    if (!empty($currentNotes)) {
+        $segments[] = ['ottava' => $currentOttava, 'notes' => $currentNotes];
+    }
+
+    $bars = [];
+    foreach ($segments as $segment) {
+        $bar = '';
+        if (!empty($segment['ottava'])) {
+            $bar .= $segment['ottava'] . ' ';
+        }
+        $bar .= '\\ts ' . count($segment['notes']) . ' 4 ' . implode(' ', $segment['notes']);
+        $bars[] = $bar;
     }
     ?>
     <?php if (!empty($texNotes)): ?>
@@ -360,7 +384,14 @@ echo app\features\fingering\Widget::widget([
         <p>Alle Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> als aufsteigende Notenfolge (tief nach hoch):</p>
         <div style="margin-bottom: 2rem;">
         <?= app\features\alphaTab\Widget::widget([
-            'content' => "\\defaultStaffDisplay { tsVisibility false }\n.\n\\staff{score}\n\\ts " . max(1, $noteCount) . " 4\n" . implode(' ', $texNotes),
+            'playable' => true,
+            'options' => [
+                'notation' => [
+                    // bass is written one octave higher than it sounds
+                    'displayTranspositionPitches' => [12],
+                ],
+            ],
+            'content' => "\\defaultStaffDisplay { tsVisibility false }\n.\n\\staff{score}\n" . implode(" | ", $bars),
         ]) ?>
         </div>
     <?php endif; ?>

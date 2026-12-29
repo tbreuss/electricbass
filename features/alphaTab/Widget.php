@@ -12,6 +12,7 @@ final class Widget extends \yii\base\Widget
     public string $uid = '';
     public string $content = '';
     public ?array $options = null;
+    public bool $playable = false;
 
     public function __construct(
         private AlphaTab $model,
@@ -36,6 +37,7 @@ final class Widget extends \yii\base\Widget
                     instrument: AlphaTabApi::INSTRUMENT_FOUR_STRING_BASS,
                     debug: $isDebug,
                 ),
+                'playable' => $this->playable,
             ]);
         }
 
