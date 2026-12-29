@@ -305,7 +305,7 @@ echo app\features\fingering\Widget::widget([
     ];
     $stringCount = (int)$strings;
     $openMidi = $openMidiByStringCount[$stringCount] ?? $openMidiByStringCount[4];
-    $byPitch = [];
+    $allByPitch = [];
     foreach ($fingerings as $f) {
         if (empty($f['coord']) || strpos($f['coord'], '/') === false) {
             continue;
@@ -320,14 +320,180 @@ echo app\features\fingering\Widget::widget([
             continue;
         }
         $pitch = $openMidi[$stringNum] + $fret;
-        if (!isset($byPitch[$pitch])) {
-            $byPitch[$pitch] = [
+        if (!isset($allByPitch[$pitch])) {
+            $allByPitch[$pitch] = [
                 'pitch' => $pitch,
                 'name' => $f['note'] ?? null,
+                'label' => $f['label'] ?? '',
             ];
         }
     }
+
+    $byPitch = $allByPitch;
     ksort($byPitch);
+
+    if ($model->category === 'arpeggio') {
+        $orderedLabels = array_map(static fn($note) => $note[1] ?? '', $notes);
+        $labelToOrder = [];
+        foreach ($orderedLabels as $i => $label) {
+            $labelToOrder[$label] = $i;
+        }
+
+        $byLabel = [];
+        foreach ($allByPitch as $p) {
+            $label = $p['label'] ?? '';
+            $byLabel[$label][] = $p;
+        }
+        foreach ($byLabel as $label => $items) {
+            usort($items, static fn($a, $b) => $a['pitch'] <=> $b['pitch']);
+            $byLabel[$label] = $items;
+        }
+
+        // Arpeggio order, anchored at the roots on the fretboard:
+        // each pitch belongs to the cycle of the root below it
+        // (cycleRoot = pitch - semitone offset of its chord degree).
+        // Within a cycle, tones are played in chord order (1-3-5-7-9-11...),
+        // so extensions sound above the octave instead of being flattened
+        // into the low octave. Tones below the lowest root form the pickup
+        // of the first cycle. Example G maj7(9#11): F# | G B D F# A C# | D F# | G
+        // (next cycle's root G43 and third B47 lie below C#49 and are skipped).
+        $pcOf = static function (string $name): ?int {
+            $base = ['C' => 0, 'D' => 2, 'E' => 4, 'F' => 5, 'G' => 7, 'A' => 9, 'B' => 11];
+            if ($name === '' || !isset($base[$name[0]])) {
+                return null;
+            }
+            $pc = $base[$name[0]];
+            $len = strlen($name);
+            for ($i = 1; $i < $len; $i++) {
+                if ($name[$i] === '#') {
+                    $pc++;
+                } elseif ($name[$i] === 'b') {
+                    $pc--;
+                } else {
+                    break;
+                }
+            }
+            return (($pc % 12) + 12) % 12;
+        };
+
+        $rootPc = $pcOf((string)$root);
+        $labelOffsets = [];
+        foreach ($orderedLabels as $i => $label) {
+            $noteName = (string)($notes[$i][0] ?? '');
+            $pc = $pcOf($noteName);
+            if (!preg_match('/(\d+)/', (string)$label, $m) || $pc === null || $rootPc === null) {
+                continue;
+            }
+            $degree = (int)$m[1];
+            $labelOffsets[$label] = (($pc - $rootPc) % 12 + 12) % 12 + 12 * intdiv($degree - 1, 7);
+        }
+
+        $rootLabel = $orderedLabels[0] ?? '';
+        $rootPitches = array_map(
+            static fn(array $item): int => (int)$item['pitch'],
+            $byLabel[$rootLabel] ?? []
+        );
+        $firstRootPitch = $rootPitches !== [] ? min($rootPitches) : null;
+
+        $cycles = [];
+        foreach ($allByPitch as $item) {
+            $label = $item['label'] ?? '';
+            if (!isset($labelOffsets[$label])) {
+                continue;
+            }
+            $cycleRoot = (int)$item['pitch'] - $labelOffsets[$label];
+            $cycles[$cycleRoot][] = $item;
+        }
+        ksort($cycles);
+
+        $result = [];
+        $lastPitch = null;
+        foreach ($cycles as $cycleRoot => $items) {
+            // Strictly bottom to top: tones at or below the last tone played
+            // are skipped. For extended chords this omits the root of the
+            // next cycle (already played below) and continues with its
+            // upper tones instead of jumping back down to that root.
+            usort($items, static function (array $a, array $b) use ($labelToOrder): int {
+                $ia = $labelToOrder[$a['label'] ?? ''] ?? 999;
+                $ib = $labelToOrder[$b['label'] ?? ''] ?? 999;
+                if ($ia !== $ib) {
+                    return $ia <=> $ib;
+                }
+                return (int)$a['pitch'] <=> (int)$b['pitch'];
+            });
+            foreach ($items as $item) {
+                // pickup tones only below the first root; flattened duplicates
+                // of extensions in the virtual cycle below it are omitted
+                // (they sound again in the cycle of the actual root).
+                if ($firstRootPitch !== null && $cycleRoot < $firstRootPitch && (int)$item['pitch'] >= $firstRootPitch) {
+                    continue;
+                }
+                if ($lastPitch !== null && (int)$item['pitch'] <= $lastPitch) {
+                    continue;
+                }
+                $result[] = $item;
+                $lastPitch = (int)$item['pitch'];
+            }
+        }
+
+        if ($result !== []) {
+            $byPitch = [];
+            foreach ($result as $r) {
+                $byPitch[$r['pitch']] = $r;
+            }
+        }
+    } elseif ($model->category !== 'tonleiter' && !empty($model->fingering)) {
+        // intervall: use fingering notes
+        $byPitch = [];
+        foreach (preg_split('/\s+/', trim($model->fingering)) as $token) {
+            $parts = explode('-', $token);
+            $tab = $parts[0] ?? '';
+            if (strpos($tab, '/') === false) {
+                continue;
+            }
+            [$fret, $string] = explode('/', $tab);
+            if (!is_numeric($fret) || !is_numeric($string)) {
+                continue;
+            }
+            $stringNum = (int)$string;
+            if (!isset($openMidi[$stringNum])) {
+                continue;
+            }
+            $pitch = (int)$fret + $openMidi[$stringNum];
+            if (!isset($byPitch[$pitch])) {
+                $name = $allByPitch[$pitch]['name'] ?? null;
+                $label = $allByPitch[$pitch]['label'] ?? '';
+                if ($name === null) {
+                    $fallbackNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+                    $name = $fallbackNames[(($pitch % 12) + 12) % 12];
+                }
+                $byPitch[$pitch] = [
+                    'pitch' => $pitch,
+                    'name' => $name,
+                    'label' => $label,
+                ];
+            }
+        }
+        ksort($byPitch);
+    }
+
+    $rootPcNotation = null;
+    $rootNameNotation = (string)$root;
+    $basePcNotation = ['C' => 0, 'D' => 2, 'E' => 4, 'F' => 5, 'G' => 7, 'A' => 9, 'B' => 11];
+    if ($rootNameNotation !== '' && isset($basePcNotation[$rootNameNotation[0]])) {
+        $rootPcNotation = $basePcNotation[$rootNameNotation[0]];
+        $rootLenNotation = strlen($rootNameNotation);
+        for ($i = 1; $i < $rootLenNotation; $i++) {
+            if ($rootNameNotation[$i] === '#') {
+                $rootPcNotation++;
+            } elseif ($rootNameNotation[$i] === 'b') {
+                $rootPcNotation--;
+            } else {
+                break;
+            }
+        }
+        $rootPcNotation = (($rootPcNotation % 12) + 12) % 12;
+    }
 
     $texNotes = [];
     $inOttava = false;
@@ -345,7 +511,11 @@ echo app\features\fingering\Widget::widget([
         $noteName = $n['name'];
         if (is_string($noteName) && $noteName !== '') {
             $octave = intdiv($soundingPitch, 12) - 1;
-            $texNotes[] = $noteName . $octave . '.4';
+            $token = $noteName . $octave . '.4';
+            if ($rootPcNotation !== null && ((($soundingPitch % 12) + 12) % 12) === $rootPcNotation) {
+                $token .= '{txt "R"}';
+            }
+            $texNotes[] = $token;
         }
     }
 
@@ -381,7 +551,11 @@ echo app\features\fingering\Widget::widget([
     ?>
     <?php if (!empty($texNotes)): ?>
         <h2>Notation</h2>
-        <p>Alle Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> als aufsteigende Notenfolge (tief nach hoch):</p>
+        <?php if ($model->category === 'tonleiter' || $model->category === 'arpeggio'): ?>
+            <p>Alle Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> als aufsteigende Notenfolge (von unten nach oben, R = Grundton):</p>
+        <?php else: ?>
+            <p>Die Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> (Fingersatz) als aufsteigende Notenfolge (von unten nach oben, R = Grundton):</p>
+        <?php endif; ?>
         <div style="margin-bottom: 2rem;">
         <?= app\features\alphaTab\Widget::widget([
             'playable' => true,
