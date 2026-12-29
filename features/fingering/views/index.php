@@ -59,11 +59,11 @@ $categories = [
 
         <div class="row g-3 mt-1">
             <?php foreach ($categories as $key => $meta): ?>
-                <div class="col-12 col-md-4">
-                    <a href="<?= app\helpers\Url::to(['/fingering/index', 'category' => $key]) ?>" class="d-block h-100 text-decoration-none p-3 fingering-overview-card" style="color:#222;border:1px solid #e5e5e5;border-radius:6px;">
+                <div class="col-12 col-md-4 d-flex">
+                    <a href="<?= app\helpers\Url::to(['/fingering/index', 'category' => $key]) ?>" class="d-flex flex-column w-100 text-decoration-none p-3 fingering-overview-card" style="color:#222;border:1px solid #e5e5e5;border-radius:6px;">
                         <h2 class="h5 mb-1" style="color:#111;"><?= app\helpers\Html::encode($meta['title']) ?> <span class="text-muted" style="font-size:.85em;font-weight:normal;">(<?= (int)($counts[$key] ?? 0) ?>)</span></h2>
                         <p class="text-muted mb-2" style="font-size:.95rem;"><?= app\helpers\Html::encode($meta['description']) ?></p>
-                        <span style="font-size:.9rem;">Ansehen →</span>
+                        <span class="mt-auto" style="font-size:.9rem;">Ansehen →</span>
                     </a>
                 </div>
             <?php endforeach; ?>
