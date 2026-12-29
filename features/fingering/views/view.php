@@ -49,7 +49,24 @@ function replaceStringDef(int $strings, string $note): string
 
 ?>
 
+<?php
+$subtitle = null;
+if (!empty($model->title_nominative)) {
+    $subtitle = preg_replace('/\s*\([^)]*\)\s*$/u', '', (string)$model->title_nominative);
+    $subtitle = preg_replace('/^(der|die|das)\s+/iu', '', trim((string)$subtitle));
+    $subtitle = trim((string)$subtitle);
+    if ($subtitle !== '') {
+        $subtitle = mb_strtoupper(mb_substr($subtitle, 0, 1)) . mb_substr($subtitle, 1);
+    }
+    if ($subtitle === '' || mb_strtolower($subtitle) === mb_strtolower((string)$model->title)) {
+        $subtitle = null;
+    }
+}
+?>
 <h1><?= $model->title ?></h1>
+<?php if ($subtitle !== null): ?>
+    <p class="text-muted" style="margin-top:-.25rem;"><?= Html::encode($subtitle) ?></p>
+<?php endif; ?>
 
 <div class="d-block d-md-none mb-3">
     <label class="form-label mb-1 small text-muted"><?= Yii::t('app', $model->category) ?></label>
