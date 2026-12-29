@@ -127,46 +127,39 @@ function replaceStringDef(int $strings, string $note): string
 
     ?>
 
-    <div style="background-color:#f3f3f3;padding: 0.5rem;margin:1.5rem 0 2rem 0;">
-    <table>
-        <tr>
-            <td style="padding-right: 1rem"><strong>Name</strong>:</td>
-            <td><?= $model->title ?></td>
-        </tr>
-        <tr>
-            <td style="padding-right: 1rem"><strong>Art</strong>:</td>
-            <td>
-                <?php if ($model->category === 'tonleiter'):
-                    ?>Tonleiter<?php
-                endif; ?>
-                <?php if ($model->category === 'akkord'):
-                    ?>Akkord<?php
-                endif; ?>
-                <?php if ($model->category === 'arpeggio'):
-                    ?>Arpeggio<?php
-                endif; ?>
-                <?php if ($model->category === 'intervall'):
-                    ?>Intervall<?php
-                endif; ?>
-            </td>
-        </tr>
-        <tr>
-            <td style="padding-right: 1rem"><strong>Anzahl Töne</strong>:</td>
-            <td><?= $model->category === 'tonleiter' ? count(explode('-', $model->notes)) - 1 : count(explode('-', $model->notes)) ?></td>
-        </tr>
-        <tr>
-            <td style="padding-right: 1rem"><strong>Grundton</strong>:</td>
-            <td><?= $root ?></td>
-        </tr>
-        <tr>
-            <td style="padding-right: 1rem"><strong>Noten</strong>:</td>
-            <td><?= join('&nbsp; ', array_map(fn($note) => $note[0], $notes)) ?></td>
-        </tr>
-        <tr>
-            <td style="padding-right: 1rem"><strong>Intervalle</strong>:</td>
-            <td><?= join('&nbsp; ', array_map(fn($note) => $note[1], $notes)) ?></td>
-        </tr>
-    </table>
+    <div class="mb-4 p-3" style="background:#f8f8f8;border:1px solid #e5e5e5;border-radius:6px;max-width:42rem;margin-bottom:1.5rem;">
+        <div class="row g-2">
+            <div class="col-6 col-md-3">
+                <div class="small text-muted">Art</div>
+                <div class="fw-semibold"><?php
+                    if ($model->category === 'tonleiter') { echo 'Tonleiter'; }
+                    elseif ($model->category === 'akkord') { echo 'Akkord'; }
+                    elseif ($model->category === 'arpeggio') { echo 'Arpeggio'; }
+                    elseif ($model->category === 'intervall') { echo 'Intervall'; }
+                ?></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="small text-muted">Grundton</div>
+                <div class="fw-semibold"><?= Html::encode($root) ?></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="small text-muted">Anzahl Töne</div>
+                <div class="fw-semibold"><?= $model->category === 'tonleiter' ? count(explode('-', $model->notes)) - 1 : count(explode('-', $model->notes)) ?></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="small text-muted">Saiten</div>
+                <div class="fw-semibold"><?= Html::encode((string)$strings) ?></div>
+            </div>
+        </div>
+        <hr class="my-2">
+        <div class="mb-1">
+            <div class="small text-muted mb-1">Noten</div>
+            <div><?php foreach ($notes as $note): ?><span style="display:inline-block;padding:.15rem .45rem;margin:0 .25rem .25rem 0;border:1px solid #ddd;border-radius:4px;background:#fff;font-size:.9rem;"><?= Html::encode($note[0]) ?></span><?php endforeach; ?></div>
+        </div>
+        <div>
+            <div class="small text-muted mb-1">Intervalle</div>
+            <div><?php foreach ($notes as $note): ?><span style="display:inline-block;padding:.15rem .45rem;margin:0 .25rem .25rem 0;border:1px solid #ddd;border-radius:4px;background:#fff;font-size:.9rem;"><?= Html::encode($note[1]) ?></span><?php endforeach; ?></div>
+        </div>
     </div>
 
 <?php if (!empty($model->fingering)): ?>
@@ -179,42 +172,57 @@ function replaceStringDef(int $strings, string $note): string
 
 <p>Alle Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> auf dem Griffbrett bis zum zwölften Bund:</p>
 
-<?php
+<?php $fingerings = tebe\tonal\fretboard\findNotes($TUNING, $notes); ?>
 
-$fingerings = tebe\tonal\fretboard\findNotes($TUNING, $notes);
+<div class="fretboard-view" style="margin-bottom:2rem;">
+    <div class="fretboard-view__switch" role="group" aria-label="Griffbrett-Ansicht" style="display:inline-flex;gap:0;margin-bottom:.5rem;">
+        <button type="button" class="fretboard-view__btn active" data-fretboard-view="notes">Noten</button>
+        <button type="button" class="fretboard-view__btn" data-fretboard-view="intervals">Intervalle</button>
+        <button type="button" class="fretboard-view__btn" data-fretboard-view="simple">Vereinfacht</button>
+    </div>
 
-echo app\features\fingering\Widget::widget([
-        'colors' => 'diatonic',
-        'strings' => $FRETBOARD_STRINGS,
-        'frets' => $FRETBOARD_FRETS,
-        'notes' => array_map(fn($note) => $note['coord'] . '-' . $note['note'], $fingerings),
-        'root' => $rootFingering
-]);
-?>
-
-<p>Alle Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> in Intervallschrift auf dem Griffbrett bis zum zwölften Bund:</p>
-
-<?php
-echo app\features\fingering\Widget::widget([
-        'colors' => 'diatonic',
-        'strings' => $FRETBOARD_STRINGS,
-        'frets' => $FRETBOARD_FRETS,
-        'notes' => array_map(fn($note) => $note['coord'] . '-' . $note['label'], $fingerings),
-        'root' => $rootFingering
-]);
-?>
-
-<p>Alle Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> in vereinfachter Intervallschrift auf dem Griffbrett bis zum zwölften Bund:</p>
-
-<?php
-echo app\features\fingering\Widget::widget([
-        'colors' => 'diatonic',
-        'strings' => $FRETBOARD_STRINGS,
-        'frets' => $FRETBOARD_FRETS,
-        'notes' => array_map(fn($note) => $note['coord'] . '-' . $model::convertNotesToOldFormat($note['label']), $fingerings),
-        'root' => $rootFingering
-]);
-?>
+    <div data-fretboard-panel="notes">
+        <?= app\features\fingering\Widget::widget([
+                'colors' => 'diatonic',
+                'strings' => $FRETBOARD_STRINGS,
+                'frets' => $FRETBOARD_FRETS,
+                'notes' => array_map(fn($note) => $note['coord'] . '-' . $note['note'], $fingerings),
+                'root' => $rootFingering
+        ]); ?>
+    </div>
+    <div data-fretboard-panel="intervals" style="display:none;">
+        <?= app\features\fingering\Widget::widget([
+                'colors' => 'diatonic',
+                'strings' => $FRETBOARD_STRINGS,
+                'frets' => $FRETBOARD_FRETS,
+                'notes' => array_map(fn($note) => $note['coord'] . '-' . $note['label'], $fingerings),
+                'root' => $rootFingering
+        ]); ?>
+    </div>
+    <div data-fretboard-panel="simple" style="display:none;">
+        <?= app\features\fingering\Widget::widget([
+                'colors' => 'diatonic',
+                'strings' => $FRETBOARD_STRINGS,
+                'frets' => $FRETBOARD_FRETS,
+                'notes' => array_map(fn($note) => $note['coord'] . '-' . $model::convertNotesToOldFormat($note['label']), $fingerings),
+                'root' => $rootFingering
+        ]); ?>
+    </div>
+</div>
+<script>
+(function () {
+    var buttons = document.querySelectorAll('[data-fretboard-view]');
+    var panels = document.querySelectorAll('[data-fretboard-panel]');
+    if (!buttons.length) return;
+    buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var view = btn.getAttribute('data-fretboard-view');
+            buttons.forEach(function (b) { b.classList.toggle('active', b === btn); });
+            panels.forEach(function (p) { p.style.display = p.getAttribute('data-fretboard-panel') === view ? '' : 'none'; });
+        });
+    });
+})();
+</script>
 
     <?php
     $openMidiByStringCount = [
@@ -510,23 +518,33 @@ echo app\features\fingering\Widget::widget([
     <?php else: ?>
         <h2>Lagen</h2>
         <p><?= ucfirst($model->title_nominative) ?> mit Grundton <?= $root ?> lässt sich auf dem <?= $strings ?>-saitigen E-Bass in folgenden Lagen greifen:</p>
+        <?php $isFirstPosition = true; ?>
         <?php foreach ($allPossibilitites as $pos => $possibilitiesPerPosition): ?>
-            <?php foreach ($possibilitiesPerPosition as $result): ?>
-                <?= app\features\fingering\Widget::widget([
-                    'position' => $pos,
-                    'expandPosition' => $expandPosition,
-                    'strings' => $FRETBOARD_STRINGS,
-                    'frets' => $FRETBOARD_FRETS,
-                    'colors' => 'diatonic',
-                    'notes' => array_map(fn($f) => $f['coord'] . '-' . $f['pc'], $result),
-                    'root' => $lowest
-                ]); ?>
-            <?php endforeach; ?>
+            <details class="fingering-position"<?= $isFirstPosition ? ' open' : '' ?>>
+                <summary class="fingering-position__summary">
+                    <span>Lage <?= (int)$pos ?></span>
+                    <span class="fingering-position__count"><?= count($possibilitiesPerPosition) ?> <?= count($possibilitiesPerPosition) === 1 ? 'Fingersatz' : 'Fingersätze' ?></span>
+                </summary>
+                <div class="fingering-position__body">
+                    <?php foreach ($possibilitiesPerPosition as $result): ?>
+                        <?= app\features\fingering\Widget::widget([
+                            'position' => $pos,
+                            'expandPosition' => $expandPosition,
+                            'strings' => $FRETBOARD_STRINGS,
+                            'frets' => $FRETBOARD_FRETS,
+                            'colors' => 'diatonic',
+                            'notes' => array_map(fn($f) => $f['coord'] . '-' . $f['pc'], $result),
+                            'root' => $lowest
+                        ]); ?>
+                    <?php endforeach; ?>
+                </div>
+            </details>
+            <?php $isFirstPosition = false; ?>
         <?php endforeach; ?>
     <?php endif; ?>
 
     <?php if (!empty($model->abstract)): ?>
-        <div class="markdown"><?= Markdown::process($model->abstract) ?></div>
+        <div class="markdown" style="margin-top:1rem;"><?= Markdown::process($model->abstract) ?></div>
     <?php endif; ?>
 
     <?= $this->render('@app/features/_partials/meta', [
@@ -545,8 +563,23 @@ echo app\features\fingering\Widget::widget([
 
 <style>
     .fretboard {
-        margin-bottom: 2rem;
+        margin-bottom: 1.25rem;
     }
+    .fretboard-view .fretboard { margin-bottom: 0; }
+    .fretboard-view__btn { appearance:none; border:1px solid #bbb; background:#fff; color:#333; padding:.3rem .7rem; font:inherit; font-size:.9rem; line-height:1.2; cursor:pointer; margin-left:-1px; }
+    .fretboard-view__btn:first-child { margin-left:0; border-radius:4px 0 0 4px; }
+    .fretboard-view__btn:last-child { border-radius:0 4px 4px 0; }
+    .fretboard-view__btn.active { background:#f0f0f0; color:#111; border-color:#999; font-weight:600; position:relative; }
+    .fretboardForm select, select.form-select { width:100%; padding:.45rem .6rem; border:1px solid #ccc; border-radius:4px; font:inherit; background-color:#fff; color:#333; appearance:auto; -webkit-appearance:menulist; }
+    .fretboardForm label, .form-label { display:block; margin-bottom:.25rem; font-size:.9rem; color:#666; }
+    .fingering-position { border:1px solid #e5e5e5; border-radius:6px; margin-bottom:.5rem; background:#fff; }
+    .fingering-position:last-of-type { margin-bottom:1rem; }
+    .fingering-position__summary { cursor:pointer; padding:.55rem .75rem; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:1rem; }
+    .fingering-position__summary::-webkit-details-marker { display:none; }
+    .fingering-position__summary:hover { background:#f8f8f8; }
+    .fingering-position__count { color:#666; font-weight:normal; font-size:.9rem; }
+    .fingering-position__body { padding:.25rem .75rem .25rem; }
+    .fingering-position__body .fretboard { margin-bottom: 1rem; }
 </style>
 <script>
     function inputChanged() {

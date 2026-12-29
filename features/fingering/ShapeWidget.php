@@ -8,7 +8,7 @@ final class ShapeWidget extends \yii\base\Widget
     public int $minCols = 4;
     public int $cellW = 44;
     public int $cellH = 34;
-    public string $marginBottom = '1.5rem';
+    public string $marginBottom = '2rem';
 
     public function run(): string
     {

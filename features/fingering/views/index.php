@@ -60,7 +60,7 @@ $categories = [
         <div class="row g-3 mt-1">
             <?php foreach ($categories as $key => $meta): ?>
                 <div class="col-12 col-md-4">
-                    <a href="<?= app\helpers\Url::to(['/fingering/index', 'category' => $key]) ?>" class="d-block h-100 text-decoration-none py-2" style="color:#222;">
+                    <a href="<?= app\helpers\Url::to(['/fingering/index', 'category' => $key]) ?>" class="d-block h-100 text-decoration-none p-3 fingering-overview-card" style="color:#222;border:1px solid #e5e5e5;border-radius:6px;">
                         <h2 class="h5 mb-1" style="color:#111;"><?= app\helpers\Html::encode($meta['title']) ?> <span class="text-muted" style="font-size:.85em;font-weight:normal;">(<?= (int)($counts[$key] ?? 0) ?>)</span></h2>
                         <p class="text-muted mb-2" style="font-size:.95rem;"><?= app\helpers\Html::encode($meta['description']) ?></p>
                         <span style="font-size:.9rem;">Ansehen →</span>
@@ -68,6 +68,7 @@ $categories = [
                 </div>
             <?php endforeach; ?>
         </div>
+        <style>.fingering-overview-card:hover{background:#f8f8f8;border-color:#ccc;}</style>
     </div>
 <?php else: ?>
     <h1>Fingersätze: <?= app\helpers\Html::encode($categoryPlural) ?></h1>
@@ -82,7 +83,7 @@ $categories = [
     <div class="row g-3" id="fingeringGrid">
     <?php foreach ($models as $model): ?>
         <div class="col-12 col-md-6 fingering-card" data-title="<?= app\helpers\Html::encode(mb_strtolower($model->title)) ?>">
-            <a href="<?= $model->url ?>" class="d-block h-100 text-decoration-none py-2" style="color:#222;">
+            <a href="<?= $model->url ?>" class="d-block h-100 text-decoration-none py-2 fingering-card__link" style="color:#222;">
                 <div>
                     <div class="fw-semibold mb-2" style="color:#111;"><?= app\helpers\Html::encode($model->title) ?></div>
                     <div style="pointer-events:none;">
@@ -96,6 +97,11 @@ $categories = [
         </div>
     <?php endforeach ?>
     </div>
+
+    <style>
+    .fingering-card__link { border-radius: 6px; padding-left: .5rem; padding-right: .5rem; margin-left: -.5rem; margin-right: -.5rem; }
+    .fingering-card__link:hover { background: #f8f8f8; }
+    </style>
 
 
 
