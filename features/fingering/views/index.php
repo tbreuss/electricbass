@@ -35,7 +35,7 @@ $categories = [
 ?>
 
 <?php if (count($models) > 0): ?>
-<?php $this->beginBlock('sidebar') ?>
+    <?php $this->beginBlock('sidebar') ?>
 <div class="sidebarWidget d-none d-md-block">
     <h3 class="sidebarWidget__title">Kategorien</h3>
     <ul class="sidebarWidget__list sidebarWidget__list--filter">
@@ -49,7 +49,7 @@ $categories = [
         <?php endforeach; ?>
     </ul>
 </div>
-<?php $this->endBlock() ?>
+    <?php $this->endBlock() ?>
 <?php endif; ?>
 
 <?php if (count($models) === 0): ?>

@@ -149,10 +149,15 @@ if (!empty($model->title_nominative)) {
             <div class="col-6 col-md-3">
                 <div class="small text-muted">Art</div>
                 <div class="fw-semibold"><?php
-                    if ($model->category === 'tonleiter') { echo 'Tonleiter'; }
-                    elseif ($model->category === 'akkord') { echo 'Akkord'; }
-                    elseif ($model->category === 'arpeggio') { echo 'Arpeggio'; }
-                    elseif ($model->category === 'intervall') { echo 'Intervall'; }
+                if ($model->category === 'tonleiter') {
+                    echo 'Tonleiter';
+                } elseif ($model->category === 'akkord') {
+                    echo 'Akkord';
+                } elseif ($model->category === 'arpeggio') {
+                    echo 'Arpeggio';
+                } elseif ($model->category === 'intervall') {
+                    echo 'Intervall';
+                }
                 ?></div>
             </div>
             <div class="col-6 col-md-3">
@@ -171,11 +176,19 @@ if (!empty($model->title_nominative)) {
         <hr class="my-2">
         <div class="mb-1">
             <div class="small text-muted mb-1">Noten</div>
-            <div><?php foreach ($notes as $note): ?><span style="display:inline-block;padding:.15rem .45rem;margin:0 .25rem .25rem 0;border:1px solid #ddd;border-radius:4px;background:#fff;font-size:.9rem;"><?= Html::encode($note[0]) ?></span><?php endforeach; ?></div>
+            <div>
+                <?php foreach ($notes as $note): ?>
+                    <span style="display:inline-block;padding:.15rem .45rem;margin:0 .25rem .25rem 0;border:1px solid #ddd;border-radius:4px;background:#fff;font-size:.9rem;"><?= Html::encode($note[0]) ?></span>
+                <?php endforeach; ?>
+            </div>
         </div>
         <div>
             <div class="small text-muted mb-1">Intervalle</div>
-            <div><?php foreach ($notes as $note): ?><span style="display:inline-block;padding:.15rem .45rem;margin:0 .25rem .25rem 0;border:1px solid #ddd;border-radius:4px;background:#fff;font-size:.9rem;"><?= Html::encode($note[1]) ?></span><?php endforeach; ?></div>
+            <div>
+                <?php foreach ($notes as $note): ?>
+                    <span style="display:inline-block;padding:.15rem .45rem;margin:0 .25rem .25rem 0;border:1px solid #ddd;border-radius:4px;background:#fff;font-size:.9rem;"><?= Html::encode($note[1]) ?></span>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 

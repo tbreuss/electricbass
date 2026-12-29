@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @var array $points
  * @var int $spaces
