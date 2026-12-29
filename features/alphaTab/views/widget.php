@@ -16,9 +16,8 @@
     <?php app\features\alphaTab\Asset::register($this) ?>
     <div class="atw-attr atw-attr--visible">
         <?php if ($editorUrl): ?>
-            <a class="atw-open" href="<?= $editorUrl ?>">Im Player öffnen</a> ·
+            <a class="atw-open" href="<?= $editorUrl ?>">Im Player öffnen</a>
         <?php endif ?>
-        <a href="<?= app\helpers\Url::to(['/lesson/index', 'path' => '/credits']) ?>#alphatab">erstellt mit alphaTab</a>
     </div>
 <?php else: ?>
     <?php app\features\alphaTab\Asset::register($this) ?>
@@ -30,14 +29,12 @@
             <div class="atw-play" role="button" aria-label="Abspielen"><img class="atw-play-icon" src="/img/play-blue.svg" width="68" alt=""><svg class="atw-pause-icon" xmlns="http://www.w3.org/2000/svg" width="68" height="48" viewBox="0 0 90 63" aria-hidden="true"><path d="M 88.119 9.838 c -1.035 -3.872 -4.085 -6.922 -7.957 -7.957 C 73.144 0 45 0 45 0 s -28.144 0 -35.162 1.881 c -3.872 1.035 -6.922 4.085 -7.957 7.957 C 0 16.856 0 31.5 0 31.5 s 0 14.644 1.881 21.662 c 1.035 3.872 4.085 6.922 7.957 7.957 C 16.856 63 45 63 45 63 s 28.144 0 35.162 -1.881 c 3.872 -1.035 6.922 -4.085 7.957 -7.957 C 90 46.144 90 31.5 90 31.5 S 90 16.856 88.119 9.838 z" fill="rgb(59,89,152)"/><rect x="32" y="18" width="8" height="27" rx="1.5" fill="#fff"/><rect x="50" y="18" width="8" height="27" rx="1.5" fill="#fff"/></svg></div>
         </div>
         <div class="atw-attr" id="atAttr<?= $alphaTab->uniqueId() ?>">
-            <a class="atw-open" href="<?= $editorUrl ?>">Im Player öffnen</a> ·
-            <a href="<?= app\helpers\Url::to(['/lesson/index', 'path' => '/credits']) ?>#alphatab">erstellt mit alphaTab</a>
+            <a class="atw-open" href="<?= $editorUrl ?>">Im Player öffnen</a>
         </div>
     <?php else: // no indentation due to markdown parsing ?>
         <div class="atw" data-atw="plain" data-settings="<?= htmlspecialchars($alphaTab->options(['scale' => 0.9]), ENT_QUOTES) ?>">
             <div class="atw-notation" id="at<?= $alphaTab->uniqueId() ?>"><?= $alphaTab->notation() ?></div>
         </div>
-        <div class="atw-attr" id="atAttr<?= $alphaTab->uniqueId() ?>"><a href="<?= app\helpers\Url::to(['/lesson/index', 'path' => '/credits']) ?>#alphatab">erstellt mit alphaTab</a></div>
     <?php endif ?>
     <?php if ($alphaTab->isDebug()): // no indentation due to markdown parsing ?>
         <details>

@@ -7208,10 +7208,6 @@ altcha-widget {
 }
 
 /** alphaTab View */
-.atv .at-surface div:last-of-type {
-  display: none !important;
-}
-
 .atv .at-wrap {
   width: 100%;
   height: 78vh;
@@ -7913,8 +7909,16 @@ altcha-widget {
   background-color: #ffffff;
 }
 
-.atw .at-surface div:last-of-type {
-  display: none !important;
+/* Bar numbers are drawn slightly left of the staff (x < 0 with 0 padding);
+   let them protrude instead of being clipped by the surface/SVG viewport. */
+.atw .at-surface,
+.atv .at-surface {
+  overflow: visible !important;
+}
+
+.atw .at-surface svg,
+.atv .at-surface svg {
+  overflow: visible !important;
 }
 
 .atw-attr {

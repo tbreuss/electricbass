@@ -42,7 +42,6 @@
         <div class="at-main-area">
             <div class="at-viewport">
                 <div class="at-main"><?= $alphaTab->notation() ?></div>
-                <div class="at-attribution"><a href="<?= app\helpers\Url::to(['/lesson/index', 'path' => '/credits']) ?>#alphatab">erstellt mit alphaTab</a></div>
             </div>
 
             <aside class="at-panel" id="at-panel" aria-hidden="true">
@@ -198,9 +197,10 @@
 
         const settings = {
             tex: true,
+            core: { enableLazyLoading: false },
             player: {
                 enablePlayer: true,
-                soundFont: "https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/soundfont/sonivox.sf2",
+                soundFont: "https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.10.0/dist/soundfont/default.sf3",
                 scrollElement: wrapper.querySelector('.at-viewport')
             },
             notation: {

@@ -7,7 +7,7 @@
   }
 
   function sonivox() {
-    return "https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/soundfont/sonivox.sf2";
+    return "https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.10.0/dist/soundfont/default.sf3";
   }
 
   function initImageWidget(wrap) {
@@ -38,6 +38,7 @@
       const api = new alphaTab.AlphaTabApi(notation, {
         tex: true,
         engine: 'svg',
+        core: { enableLazyLoading: false },
         scale: 0.9,
         padding: [0, 0, 0, 0],
         display: { justifyLastSystem: true },

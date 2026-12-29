@@ -199,6 +199,7 @@ final class AlphaTabApi
                 'tex' => true,
                 'engine' => 'svg',
                 'scale' => 1.0,
+                'core' => ['enableLazyLoading' => false],
             ];
         }
 
@@ -212,7 +213,7 @@ final class AlphaTabApi
                 'playTripletFeel' => true,
             ], $this->options['player'] ?? []);
 
-            return array_merge([
+            $result = array_merge([
                 'tex' => true,
                 'engine' => 'svg',
                 'padding' => [0, 0, 0, 0],
@@ -222,6 +223,12 @@ final class AlphaTabApi
                 'player' => $player,
                 'scale' => 1.0,
             ], $this->options ?? []);
+
+            // alphaTab 1.10 draws rows lazily via IntersectionObserver; inside
+            // scroll/flex containers rows can stay empty. Render eagerly.
+            $result['core'] = array_merge(['enableLazyLoading' => false], $result['core'] ?? []);
+
+            return $result;
         }
 
         return [];
