@@ -55,10 +55,10 @@ final class Command extends Controller
         $message->setSubject('Dein Inserat verlängern: ' . $model->title);
 
         // Add Return-Path
-        // @todo Return-Path wird nicht hinzugefügt
-        reset(Yii::$app->params['senderEmail']);
-        $message->getSwiftMessage()->getHeaders()
-            ->addPathHeader('Return-Path', key(Yii::$app->params['senderEmail']));
+        $returnPath = key(Yii::$app->params['senderEmail']);
+        if (is_string($returnPath) && $returnPath !== '') {
+            $message->getSymfonyEmail()->returnPath($returnPath);
+        }
 
         return $message->send();
     }

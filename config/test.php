@@ -50,7 +50,6 @@ return [
         'db' => $db,
         'mailer' => [
             'useFileTransport' => true,
-            'messageClass' => 'yii\swiftmailer\Message',
         ],
         'assetManager' => [
             'basePath' => __DIR__ . '/../web/assets',
