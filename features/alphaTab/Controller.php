@@ -47,6 +47,34 @@ final class Controller extends \yii\web\Controller
         ]);
     }
 
+    public function actionSoundtest(): string
+    {
+        $this->layout = 'empty';
+
+        $soundfonts = [];
+        $dir = \Yii::getAlias('@webroot/soundfont');
+        if (is_dir($dir)) {
+            $files = scandir($dir) ?: [];
+            foreach ($files as $file) {
+                if ($file === '.' || $file === '..') {
+                    continue;
+                }
+                $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                if (!in_array($ext, ['sf2', 'sf3'], true)) {
+                    continue;
+                }
+                $soundfonts[] = [
+                    'label' => $file,
+                    'url' => '/soundfont/' . rawurlencode($file),
+                ];
+            }
+        }
+
+        return $this->render('@app/features/alphaTab/views/soundtest', [
+            'soundfonts' => $soundfonts,
+        ]);
+    }
+
     public function actionDebug(string $key = ''): string
     {
         if ($key !== $_ENV['DEBUG_KEY']) {

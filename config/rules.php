@@ -66,6 +66,7 @@ return [
     ],
     'alpha-tab/debug' => 'alpha-tab/debug',
     'alpha-tab/editor' => 'alpha-tab/editor',
+    'alpha-tab/soundtest' => 'alpha-tab/soundtest',
     [
         'pattern' => 'play/<uid:.+>',
         'route' => 'alpha-tab/view',

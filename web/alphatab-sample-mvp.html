@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AlphaTab Sample MVP (Bass + Drums)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 16px; color: #222; }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; max-width: 80ch; color: #555; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+    button { font: inherit; padding: 6px 10px; cursor: pointer; }
+    #status { font-size: 13px; color: #444; margin: 10px 0; white-space: pre-wrap; }
+    #alphaTab { border: 1px solid #ddd; border-radius: 6px; padding: 8px; min-height: 120px; }
+    code { background: #f5f5f5; padding: 1px 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>AlphaTab Sample-MVP: E-Bass + Drums</h1>
+  <p>
+    AlphaTab rendert Notation/MIDI, die Wiedergabe kommt aus Tone.js (Sampler oder Fallback-Synth).
+    Trage unten deine Sample-URLs ein. Ohne Samples wird ein einfacher Synth-Fallback verwendet.
+  </p>
+
+  <div class="row">
+    <button id="playBtn" type="button">Play / Pause</button>
+    <button id="stopBtn" type="button">Stop</button>
+    <label>Master <input id="masterVol" type="range" min="0" max="100" value="80"></label>
+  </div>
+  <div id="status">Bereit.</div>
+  <div id="alphaTab"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.1/dist/alphaTab.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+  <script>
+  (function () {
+    // ============================================================
+    // KONFIGURATION: Trage hier deine Samples ein.
+    // Leer lassen => Fallback-Synth (damit du die Verdrahtung sofort testen kannst).
+    // Lege lokale Dateien z. B. nach web/samples/ und nutze "/samples/...".
+    // ============================================================
+    const BASS_SAMPLES = {
+      "E1": "E1.mp3",
+      "G1": "G1.mp3",
+      "A#1": "As1.mp3",
+      "C#1": "Cs1.mp3",
+      "E2": "E2.mp3",
+      "G2": "G2.mp3",
+      "A#2": "As2.mp3",
+      "C#2": "Cs2.mp3",
+      "E3": "E3.mp3",
+      "G3": "G3.mp3",
+      "A#3": "As3.mp3",
+      "C#3": "Cs3.mp3",
+      "E4": "E4.mp3",
+      "G4": "G4.mp3",
+      "A#4": "As4.mp3",
+      "C#4": "Cs4.mp3",
+      "C#5": "Cs5.mp3"
+    };
+    const BASS_BASE_URL = "/sounds/bass-electric/";
+
+    const DRUM_SAMPLES = {
+      "B1": "kick.mp3",          // 35
+      "C2": "kick.mp3",          // 36
+      "D2": "snare.mp3",         // 38
+      "F#2": "hihat.mp3",        // 42
+      "A#2": "hihat.mp3",        // 46 (kein separates Open-Hat-Sample im Set)
+      "B2": "tom2.mp3",          // 47
+      "C3": "tom1.mp3"           // 48
+    };
+    const DRUM_BASE_URL = "https://tonejs.github.io/audio/drum-samples/CR78/"; // z.B. "/samples/drums/"
+
+    const statusEl = document.getElementById('status');
+    function setStatus(msg) { statusEl.textContent = msg; console.log('[sample-mvp]', msg); }
+
+    // --- Simple Bass + Drums groove (AlphaTex) ---
+    const tex = [
+      '\\title "Sample MVP"',
+      '\\subtitle "Bass + Drums"',
+      '\\tempo 92',
+      '.',
+      '\\track "Bass"',
+      '\\staff{score} \\tuning E1 A1 D2 G2 { hide } \\instrument 33 \\clef Bass',
+      '0.4.8 0.4.8 2.4.8 4.4.8 | 3.4.8 3.4.8 5.4.8 3.4.8 | 0.4.8 0.4.8 2.4.8 4.4.8 | 3.4.8 5.4.8 3.4.8 0.4.8 |',
+      '\\track "Drums"',
+      '\\staff{score} \\clef neutral \\instrument percussion',
+      '\\articulation defaults',
+      '(KickHit HiHatclosed).8 HiHatclosed (Snarehit2 HiHatclosed).8 HiHatclosed (KickHit HiHatclosed).8 HiHatclosed (Snarehit2 HiHatclosed).8 HiHatclosed |',
+      '(KickHit HiHatclosed).8 HiHatclosed (Snarehit2 HiHatclosed).8 HiHatclosed (KickHit HiHatclosed).8 KickHit (Snarehit2 HiHatclosed).8 HiHatclosed |',
+      '(KickHit HiHatclosed).8 HiHatclosed (Snarehit2 HiHatclosed).8 HiHatclosed (KickHit HiHatclosed).8 HiHatclosed (Snarehit2 HiHatclosed).8 HiHatclosed |',
+      '(KickHit HiHatclosed).8 KickHit (Snarehit2 HiHatclosed).8 HiHatclosed (KickHit HiHatclosed).8 HiHatclosed (Snarehit2 HiHatclosed).8 HiHatopen |'
+    ].join('\n');
+
+    // --- Audio setup (Tone.js) ---
+    const master = new Tone.Volume(-6).toDestination();
+    let bass = null;
+    let drums = null;
+    let bassMode = 'none';
+    let drumMode = 'none';
+
+    function hasSamples(map) { return map && Object.keys(map).length > 0; }
+
+    function buildBass() {
+      if (hasSamples(BASS_SAMPLES)) {
+        bassMode = 'sampler';
+        const comp = new Tone.Compressor(-18, 4).connect(master);
+        const drive = new Tone.Distortion(0.04).connect(comp);
+        const eq = new Tone.EQ3({ low: 2, mid: 1, high: -1 }).connect(drive);
+        bass = new Tone.Sampler({ urls: BASS_SAMPLES, baseUrl: BASS_BASE_URL, release: 0.4 }).connect(eq);
+        return;
+      }
+      bassMode = 'fallback-synth';
+      const filt = new Tone.Filter(900, 'lowpass').connect(master);
+      bass = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.01, decay: 0.1, sustain: 0.5, release: 0.2 }
+      }).connect(filt);
+    }
+
+    function buildDrums() {
+      if (hasSamples(DRUM_SAMPLES)) {
+        drumMode = 'sampler';
+        const rev = new Tone.Reverb({ decay: 0.8, wet: 0.1 }).connect(master);
+        drums = new Tone.Sampler({ urls: DRUM_SAMPLES, baseUrl: DRUM_BASE_URL }).connect(rev);
+        return;
+      }
+      drumMode = 'fallback-synth';
+      drums = {
+        kick: new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 5, envelope: { attack: 0.001, decay: 0.2, sustain: 0 } }).connect(master),
+        snare: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.18, sustain: 0 } }).connect(master),
+        hat: new Tone.MetalSynth({ frequency: 250, envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 5.1, modulationIndex: 32, resonance: 3000, octaves: 1.2 }).connect(new Tone.Volume(-18).connect(master)),
+        openHat: new Tone.MetalSynth({ frequency: 250, envelope: { attack: 0.001, decay: 0.2, release: 0.05 }, harmonicity: 5.1, modulationIndex: 32, resonance: 3000, octaves: 1.2 }).connect(new Tone.Volume(-18).connect(master))
+      };
+    }
+
+    function releaseAll() {
+      try {
+        if (bass && typeof bass.releaseAll === 'function') bass.releaseAll();
+        if (drums && typeof drums.releaseAll === 'function') drums.releaseAll();
+      } catch (e) { console.warn(e); }
+    }
+
+    function triggerDrum(noteMidi, noteName, velocity, time) {
+      // Sampler mode
+      if (drumMode === 'sampler') {
+        if (noteMidi === 42) { // closed HH chokes open HH
+          try { drums.triggerRelease('A#2', time); } catch (e) {}
+        }
+        drums.triggerAttack(noteName, time, velocity);
+        return;
+      }
+      // Fallback mode (simple GM mapping)
+      if (noteMidi === 35 || noteMidi === 36) { drums.kick.triggerAttackRelease('C1', '8n', time, velocity); return; }
+      if (noteMidi === 38 || noteMidi === 40) { drums.snare.triggerAttackRelease('16n', time, velocity); return; }
+      if (noteMidi === 42 || noteMidi === 44) { drums.hat.triggerAttackRelease('16n', time, Math.min(0.8, velocity)); return; }
+      if (noteMidi === 46) { drums.openHat.triggerAttackRelease('16n', time, Math.min(0.8, velocity)); return; }
+      if (noteMidi === 49 || noteMidi === 51 || noteMidi === 52 || noteMidi === 55) { drums.openHat.triggerAttackRelease('16n', time, Math.min(0.6, velocity)); return; }
+      // fallback: kick for unknown
+      drums.kick.triggerAttackRelease('C1', '16n', time, velocity * 0.5);
+    }
+
+    // --- AlphaTab setup ---
+    const el = document.getElementById('alphaTab');
+    const api = new alphaTab.AlphaTabApi(el, {
+      tex: true,
+      display: { layoutMode: 'page', staveProfile: 'Default' },
+      player: {
+        enablePlayer: true,
+        enableUserInteraction: true,
+        soundFont: 'https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.1/dist/soundfont/sonivox.sf2'
+      }
+    });
+
+    // AlphaTab-Synth möglichst unhörbar machen (Audio kommt von Tone.js).
+    // Wichtig: midiEventsPlayedFilter ist standardmässig leer => keine Events.
+    api.masterVolume = 0.005; // sehr leise: Sonivox kaum hörbar, aber Events feuern weiter
+    api.metronomeVolume = 0;
+    api.midiEventsPlayedFilter = [
+      alphaTab.midi.MidiEventType.NoteOn,
+      alphaTab.midi.MidiEventType.NoteOff
+    ];
+
+    let drumChannels = new Set([9]);
+    api.scoreLoaded.on((score) => {
+      drumChannels = new Set([9]);
+      try {
+        (score.tracks || []).forEach((track) => {
+          const pb = track.playbackInfo;
+          if (!pb) return;
+          const isDrum = pb.isPercussion || /drum/i.test(track.name || '') || (track.staves || []).some((s) => s.isPercussion);
+          if (isDrum) {
+            if (pb.primaryChannel != null) drumChannels.add(pb.primaryChannel);
+            if (pb.secondaryChannel != null) drumChannels.add(pb.secondaryChannel);
+          }
+        });
+      } catch (e) { console.warn('drum channel detect failed', e); }
+      console.log('[sample-mvp] drumChannels', Array.from(drumChannels));
+      setStatus('Score geladen. Bass=' + bassMode + ', Drums=' + drumMode + '.');
+    });
+    api.playerReady.on(() => {
+      setStatus('Player bereit. Bass=' + bassMode + ', Drums=' + drumMode + '.');
+    });
+    api.error.on((e) => setStatus('Fehler: ' + (e.message || e.type || e)));
+
+    api.playerStateChanged.on((e) => {
+      console.log('[sample-mvp] playerState', e.state);
+      if (e.state !== alphaTab.synth.PlayerState.Playing) {
+        releaseAll();
+      }
+    });
+
+    let posCount = 0;
+    api.playerPositionChanged.on((e) => {
+      posCount++;
+      if (posCount < 5 || posCount % 20 === 0) console.log('[sample-mvp] position', e.currentTick, '/', e.endTick);
+    });
+
+    let midiEventCount = 0;
+    let midiDebugCount = 0;
+    api.midiEventsPlayed.on((e) => {
+      midiEventCount += e.events.length;
+      if (midiEventCount < 20 || midiEventCount % 50 === 0) console.log('[sample-mvp] midi events', midiEventCount);
+      const time = Tone.now();
+      for (const midi of e.events) {
+        const type = midi.type;
+        const rawNoteKey = midi.noteKey != null ? midi.noteKey : midi.data1;
+        const velocityRaw = midi.noteVelocity != null ? midi.noteVelocity : midi.data2;
+        const velocity = Math.max(0, Math.min(1, (velocityRaw || 0) / 127));
+        const channel = midi.channel;
+        const isNoteOn = (type === alphaTab.midi.MidiEventType.NoteOn) && (velocityRaw || 0) > 0;
+        const isNoteOff = (type === alphaTab.midi.MidiEventType.NoteOff) || ((type === alphaTab.midi.MidiEventType.NoteOn) && (velocityRaw || 0) === 0);
+        if (!isNoteOn && !isNoteOff) continue;
+        if (midiDebugCount < 12) {
+          console.log('[sample-mvp] evt type=' + type + ' ch=' + channel + ' note=' + rawNoteKey + ' vel=' + velocityRaw + ' on=' + isNoteOn + ' off=' + isNoteOff + ' drum=' + drumChannels.has(channel));
+          midiDebugCount++;
+        }
+
+        const isDrumChannel = drumChannels.has(channel);
+
+        // Bass eine Oktave tiefer, Drums unverändert (GM-Percussion).
+        const noteKey = isDrumChannel ? rawNoteKey : Math.max(0, rawNoteKey - 12);
+        const noteName = Tone.Frequency(noteKey, 'midi').toNote();
+
+        // Drums
+        if (isDrumChannel) {
+          if (isNoteOn) triggerDrum(noteKey, noteName, velocity, time);
+          continue;
+        }
+
+        // Bass / rest
+        if (isNoteOn) {
+          bass.triggerAttack(noteName, time, velocity);
+        } else if (isNoteOff) {
+          if (typeof bass.triggerRelease === 'function') bass.triggerRelease(noteName, time);
+        }
+      }
+    });
+
+    // --- UI ---
+    document.getElementById('masterVol').addEventListener('input', (ev) => {
+      const v = Number(ev.target.value) / 100;
+      master.volume.value = Tone.gainToDb(Math.max(0.001, v));
+    });
+
+    let audioReady = false;
+    let playerReady = false;
+    api.playerReady.on(() => { playerReady = true; });
+
+    async function ensureAudio() {
+      if (audioReady) return;
+      await Tone.start();
+      setStatus('Lade Samples …');
+      buildBass();
+      buildDrums();
+      try {
+        await Promise.race([
+          Tone.loaded(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Sample-Load Timeout (10s)')), 10000))
+        ]);
+      } catch (e) {
+        console.warn('Tone.loaded warning', e);
+        setStatus('Sample-Load Warnung: ' + (e.message || e) + ' (versuche trotzdem zu starten)');
+      }
+      audioReady = true;
+      setStatus('Audio bereit. Bass=' + bassMode + ', Drums=' + drumMode + '. (AlphaTab-Audio ist stummgeschaltet)');
+    }
+
+    function waitForPlayerReady() {
+      if (playerReady) return Promise.resolve();
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = () => { if (done) return; done = true; playerReady = true; resolve(); };
+        api.playerReady.on(finish);
+        setStatus('Warte auf AlphaTab-Player (Soundfont wird geladen) …');
+        setTimeout(() => {
+          if (done) return;
+          console.warn('[sample-mvp] playerReady timeout, trying anyway');
+          setStatus('PlayerReady-Timeout – versuche trotzdem zu starten …');
+          finish();
+        }, 8000);
+      });
+    }
+
+    document.getElementById('playBtn').addEventListener('click', async () => {
+      await ensureAudio();
+      await waitForPlayerReady();
+      if (api.playerState === alphaTab.synth.PlayerState.Playing) {
+        api.pause();
+      } else {
+        api.play();
+      }
+      setTimeout(() => {
+        setStatus('Playback: ' + (api.playerState === alphaTab.synth.PlayerState.Playing ? 'spielt' : 'pausiert') + ' | Bass=' + bassMode + ', Drums=' + drumMode + ' | readyForPlayback=' + api.isReadyForPlayback);
+      }, 100);
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      api.stop();
+      releaseAll();
+    });
+
+    api.tex(tex);
+  })();
+  </script>
+</body>
+</html>
