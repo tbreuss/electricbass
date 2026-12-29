@@ -11,6 +11,7 @@ final class Widget extends \yii\base\Widget
     public int $id = 0;
     public string $uid = '';
     public string $content = '';
+    public ?array $options = null;
 
     public function __construct(
         private AlphaTab $model,
@@ -31,6 +32,7 @@ final class Widget extends \yii\base\Widget
                 'alphaTab' => new AlphaTabApi(
                     alphaTex: $this->content,
                     optionsGroup: AlphaTabApi::OPTION_GROUP_DEFAULT,
+                    options: $this->options,
                     instrument: AlphaTabApi::INSTRUMENT_FOUR_STRING_BASS,
                     debug: $isDebug,
                 ),

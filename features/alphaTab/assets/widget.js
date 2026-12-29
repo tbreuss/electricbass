@@ -93,6 +93,7 @@
     const originalTex = element.textContent;
     let settings = {};
     try { settings = JSON.parse(wrap.dataset.settings || '{}'); } catch (e) {}
+    settings = normalizeSettings(settings);
     const api = new alphaTab.AlphaTabApi(element, settings);
     api.postRenderFinished.on(() => {
       element.style.visibility = 'visible';
@@ -162,12 +163,23 @@
     playBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); activate(); });
   }
 
+  function normalizeSettings(settings) {
+    const elements = settings && settings.notation && settings.notation.elements;
+    if (elements && !(elements instanceof Map) && typeof elements === 'object' && !Array.isArray(elements)) {
+      const map = new Map();
+      Object.keys(elements).forEach(function (k) { map.set(Number(k), elements[k]); });
+      settings.notation.elements = map;
+    }
+    return settings;
+  }
+
   function initPlainWidget(wrap) {
     const element = wrap.querySelector('.atw-notation');
     const attr = wrap.nextElementSibling;
     if (!element) return;
     let settings = {};
     try { settings = JSON.parse(wrap.dataset.settings || '{}'); } catch (e) {}
+    settings = normalizeSettings(settings);
     const api = new alphaTab.AlphaTabApi(element, settings);
     api.postRenderFinished.on(() => {
       element.style.visibility = 'visible';

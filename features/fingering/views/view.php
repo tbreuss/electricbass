@@ -223,6 +223,74 @@ echo app\features\fingering\Widget::widget([
 ?>
 
     <?php
+    $openMidiByStringCount = [
+        4 => [1 => 43, 2 => 38, 3 => 33, 4 => 28], // G2 D2 A1 E1
+        5 => [1 => 43, 2 => 38, 3 => 33, 4 => 28, 5 => 23], // G2 D2 A1 E1 B0
+        6 => [1 => 48, 2 => 43, 3 => 38, 4 => 33, 5 => 28, 6 => 23], // C3 G2 D2 A1 E1 B0
+    ];
+    $stringCount = (int)$strings;
+    $openMidi = $openMidiByStringCount[$stringCount] ?? $openMidiByStringCount[4];
+    $byPitch = [];
+    foreach ($fingerings as $f) {
+        if (empty($f['coord']) || strpos($f['coord'], '/') === false) {
+            continue;
+        }
+        [$fret, $string] = explode('/', $f['coord']);
+        if (!is_numeric($fret) || !is_numeric($string)) {
+            continue;
+        }
+        $fret = (int)$fret;
+        $stringNum = (int)$string;
+        if (!isset($openMidi[$stringNum])) {
+            continue;
+        }
+        $pitch = $openMidi[$stringNum] + $fret;
+        if (!isset($byPitch[$pitch])) {
+            $byPitch[$pitch] = [
+                'pitch' => $pitch,
+                'name' => $f['note'] ?? null,
+            ];
+        }
+    }
+    ksort($byPitch);
+
+    $texNotes = [];
+    $inOttava = false;
+    foreach (array_values($byPitch) as $n) {
+        $writtenPitch = $n['pitch'] + 12; // bass is notated one octave higher than it sounds
+        $useOttava = $writtenPitch > 67; // above G4: avoid ledger lines in bass clef
+        if ($useOttava && !$inOttava) {
+            $texNotes[] = '\ottava 8va';
+            $inOttava = true;
+        } elseif (!$useOttava && $inOttava) {
+            $texNotes[] = '\ottava regular';
+            $inOttava = false;
+        }
+        $noteName = $n['name'];
+        if (is_string($noteName) && $noteName !== '') {
+            $octave = intdiv($writtenPitch, 12) - 1;
+            $texNotes[] = $noteName . $octave . '.4';
+        }
+    }
+
+    $noteCount = 0;
+    foreach ($texNotes as $token) {
+        if (strpos($token, '\\ottava') !== 0) {
+            $noteCount++;
+        }
+    }
+    ?>
+    <?php if (!empty($texNotes)): ?>
+        <h2>Notation</h2>
+        <p>Alle Töne <?= $model->title_genitive ? $model->title_genitive : $model->categoryAsGenitive() ?> als aufsteigende Notenfolge (tief nach hoch):</p>
+        <div style="margin-bottom: 2rem;">
+        <?= app\features\alphaTab\Widget::widget([
+            'content' => "\\defaultStaffDisplay { tsVisibility false }\n.\n\\staff{score}\n\\ts " . max(1, $noteCount) . " 4\n" . implode(' ', $texNotes),
+        ]) ?>
+        </div>
+    <?php endif; ?>
+
+    <?php
 
     $allPossibilitites = [];
     $expandPosition = (int)$expand;
