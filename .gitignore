@@ -49,3 +49,6 @@ phpunit.phar
 
 # local content exports
 /content
+
+# codeception generated actions
+/tests/_support/_generated/
