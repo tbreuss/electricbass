@@ -57,10 +57,10 @@ $categories = [
         <h1>Fingersätze</h1>
         <p class="lead" style="font-size:1.05rem;">Griffbilder für die linke Hand – für Intervalle, Arpeggios und Tonleitern auf vier-, fünf- und sechssaitigen E-Bässen.</p>
 
-        <div class="row g-3 mt-1">
+        <div class="row g-3 mt-1 mb-4">
             <?php foreach ($categories as $key => $meta): ?>
-                <div class="col-12 col-md-4 d-flex">
-                    <a href="<?= app\helpers\Url::to(['/fingering/index', 'category' => $key]) ?>" class="d-flex flex-column w-100 text-decoration-none p-3 fingering-overview-card" style="color:#222;border:1px solid #e5e5e5;border-radius:6px;">
+                <div class="col-12 col-md-4">
+                    <a href="<?= app\helpers\Url::to(['/fingering/index', 'category' => $key]) ?>" class="d-flex flex-column h-100 w-100 text-decoration-none p-3 fingering-overview-card" style="color:#222;border:1px solid #e5e5e5;border-radius:6px;">
                         <h2 class="h5 mb-1" style="color:#111;"><?= app\helpers\Html::encode($meta['title']) ?> <span class="text-muted" style="font-size:.85em;font-weight:normal;">(<?= (int)($counts[$key] ?? 0) ?>)</span></h2>
                         <p class="text-muted mb-2" style="font-size:.95rem;"><?= app\helpers\Html::encode($meta['description']) ?></p>
                         <span class="mt-auto" style="font-size:.9rem;">Ansehen →</span>
@@ -80,7 +80,7 @@ $categories = [
 
     <p id="fingeringFilterStatus" class="small text-muted mb-2" aria-live="polite" style="display:none;"></p>
 
-    <div class="row g-3" id="fingeringGrid">
+    <div class="row g-3 mb-4" id="fingeringGrid">
     <?php foreach ($models as $model): ?>
         <div class="col-12 col-md-6 fingering-card" data-title="<?= app\helpers\Html::encode(mb_strtolower($model->title)) ?>">
             <a href="<?= $model->url ?>" class="d-block h-100 text-decoration-none py-2 fingering-card__link" style="color:#222;">
