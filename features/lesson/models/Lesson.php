@@ -71,7 +71,7 @@ final class Lesson extends ActiveRecord
         }
         $deleted = $preview ? '1 = 1' : 'deleted = 0';
         return self::find()
-            ->select('id, title, abstract, url')
+            ->select('id, title, abstract, url, tags')
             ->where("{$deleted} AND url REGEXP '^{$path}[a-z0-9_-]+$'")
             ->orderBy('autosort ASC')
             ->all();
