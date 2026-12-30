@@ -43,14 +43,14 @@ if ($description !== '') {
         </div>
         <div class="col-md-8 content-wrap order-2 order-md-1">
             <h1 class="d-none d-md-block"><?= $model->title ?></h1>
-            <?= $this->render('_content', ['model' => $model, 'content' => $content, 'breadcrumbs' => $breadcrumbs, 'children' => $children ?? []]) ?>
+            <?= $this->render('_content', ['model' => $model, 'content' => $content, 'breadcrumbs' => $breadcrumbs]) ?>
         </div>
         <div class="col-md-4 content-wrap order-1 order-md-2 sidebar">
             <div class="sidebar__inner"><!-- filled by javascript --></div>
         </div>
     </div>
 <?php else: ?>
-    <?= $this->render('_content', ['model' => $model, 'content' => $content, 'breadcrumbs' => $breadcrumbs, 'children' => $children ?? [], 'showTitle' => true]) ?>
+    <?= $this->render('_content', ['model' => $model, 'content' => $content, 'breadcrumbs' => $breadcrumbs, 'showTitle' => true]) ?>
     <?php $this->beginBlock('sidebar') ?>
     <div class="sidebarWidget">
         <?php if (!empty($similars)): ?>

@@ -4,7 +4,6 @@
  * @var app\features\lesson\models\Lesson $model
  * @var array $breadcrumbs
  * @var string $content
- * @var app\features\lesson\models\Lesson[] $children
  * @var bool $showTitle
  * @phpstan-var array<int, array{"label": string, "url": string}> $breadcrumbs
  */
@@ -13,14 +12,7 @@
     <?php if (!empty($showTitle)): ?>
         <h1><?= $model->title ?></h1>
     <?php endif; ?>
-    <?php if (!empty($children)): ?>
-        <?= app\features\widgets\ListView::widget(["ratingStyle" => "none", "ratingContext" => "lesson", "models" => $children]) ?>
-
-        <?= $this->render('@app/features/_partials/meta', [
-            'categories' => $breadcrumbs,
-            'tags' => $model->tags,
-        ]); ?>
-    <?php elseif (!empty($model->text)): ?>
+    <?php if (!empty($model->text)): ?>
         <?php
         $isListPage = in_array($model->url, ['/tools'], true);
         $rendered = $content;

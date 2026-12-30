@@ -33,8 +33,6 @@ final class Controller extends \yii\web\Controller
             $latest = Lesson::findLatest($model->id, 10);
         }
 
-        $children = Lesson::findAllChildren(trim($model->url, '/'), $preview);
-
         #$model->increaseHits();
 
         return $this->render('@app/features/lesson/views/index', [
@@ -43,7 +41,6 @@ final class Controller extends \yii\web\Controller
             'breadcrumbs' => $this->getBreadcrumbs($model, $preview),
             'similars' => $similars,
             'latest' => $latest,
-            'children' => $children,
         ]);
     }
 
