@@ -27,6 +27,10 @@
   padding: 0.25rem 0.25rem;
 }
 
+.table-scroll {
+  overflow-x: auto;
+}
+
 .markdown table,
 .widget-parser table {
   width: 100%;

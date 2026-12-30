@@ -78,7 +78,19 @@ final class Parser extends Widget
 
         $converter = new MarkdownConverter($environment);
         $html = $converter->convert($parsed)->getContent();
-        return $this->postProcessAdmonitions($html);
+        return $this->wrapTables($this->postProcessAdmonitions($html));
+    }
+
+    /**
+     * Breite Tabellen scrollen in ihrem Container statt die ganze Seite.
+     */
+    private function wrapTables(string $html): string
+    {
+        return (string)preg_replace(
+            ['/<table\b[^>]*>/i', '/<\/table>/i'],
+            ['<div class="table-scroll">$0', '$0</div>'],
+            $html
+        );
     }
 
     private function postProcessAdmonitions(string $html): string
