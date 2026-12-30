@@ -38,6 +38,18 @@
   color: #e04a33;
 }
 
+.navbar-dropdown__heading {
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.6rem 0.15rem;
+  border-top: 1px solid #f0eeeb;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a8883;
+  list-style: none;
+}
+
 .navbar__toggle {
   display: none;
   background: none;
