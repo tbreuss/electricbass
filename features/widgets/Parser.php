@@ -370,19 +370,23 @@ final class Parser extends Widget
     }
 
     /**
-     * @phpstan-param array{"type": string} $options
+     * Suche und Tag-Filter gibt es nur mit [lessonnav type="children" filter="1"].
+     *
+     * @phpstan-param array{"type"?: string, "filter"?: string} $options
      */
     public static function lessonnav($options): string
     {
         $options = array_merge([
             'type' => '',
+            'filter' => '0',
         ], $options);
 
         if (Yii::$app->controller->id == 'lesson') {
             $pathInfo = '/' . Yii::$app->request->getPathInfo();
             $models = Lesson::findAllChildren($pathInfo, Lesson::isPreview());
             return self::renderPartial('lessonnav', [
-                'models' => $models
+                'models' => $models,
+                'filterable' => $options['filter'] === '1' && count($models) > 1,
             ]);
         }
         return '';
