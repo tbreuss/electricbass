@@ -25,6 +25,78 @@ Requirements: Docker, PHP 8.3 (via Docker image `yiisoftware/yii2-php:8.3-apache
 
 Stop the application with `docker compose down`, view logs with `docker compose logs -f php`.
 
+## AlphaTab Preview Images
+
+AlphaTab scores embedded with `[alphatab uid="..."]` can use pre-generated preview images. They make the notation visible immediately and avoid rendering every score with JavaScript on page load.
+
+### How it works
+
+- The preview image is stored as `web/media/scores/<uid>.webp`.
+- Slashes in the UID become hyphens: `riff/chameleon` → `riff-chameleon.webp`.
+- `features/alphaTab/Widget.php` checks whether the file exists. If it does, the image is rendered and the live notation is loaded only when the user starts playback.
+- If the file does not exist, the score is rendered live with AlphaTab.
+- `web/media` is gitignored; preview images are not part of the repository.
+
+### Debug page
+
+`/alpha-tab/debug?key=<DEBUG_KEY>` lists all AlphaTab entries. The controller supports these query parameters:
+
+| Parameter | Effect |
+| --- | --- |
+| `list=1` | Return all UIDs as a JSON array |
+| `uid=<uid>` | Render only the specified score |
+| `nopreview=1` | Ignore existing preview images and render the score live |
+
+`DEBUG_KEY` is configured in `.env`.
+
+### Generating preview images
+
+`scripts/alphatab-screenshots.js` iterates over all AlphaTab UIDs, opens one score at a time on the debug page, waits for it to render, and saves the notation directly to `web/media/scores`. This avoids rendering all scores in one page.
+
+Requirements:
+
+- The local site must be running.
+- `npm install` must have been run.
+- Puppeteer needs a Chrome executable. Either install Chrome for Testing with `npx puppeteer browsers install chrome`, or use a system installation. On macOS the script automatically uses `/Applications/Google Chrome.app` when `PUPPETEER_EXECUTABLE_PATH` is not set. For another path:
+
+      export PUPPETEER_EXECUTABLE_PATH="/path/to/chrome"
+
+Usage:
+
+    cd /path/to/project
+    DEBUG_KEY=$(grep '^DEBUG_KEY=' .env | cut -d= -f2-)
+
+    # Generate or overwrite all preview images
+    node scripts/alphatab-screenshots.js "$DEBUG_KEY"
+
+    # Only generate scores that have no preview image yet
+    node scripts/alphatab-screenshots.js "$DEBUG_KEY" --missing
+
+    # Regenerate one specific score
+    node scripts/alphatab-screenshots.js "$DEBUG_KEY" --uid=riff/chameleon
+
+The script:
+
+- requests the UID list from the debug page
+- opens each score with `uid` and `nopreview=1`
+- hides the play button and player link before taking the screenshot
+- shifts bar numbers that protrude past the left edge slightly to the right so they are not cut off
+- saves directly to `web/media/scores`
+- logs failures per score and continues with the next score
+- exits with a non-zero status if any score failed
+
+The debug endpoint defaults to `http://www.electricbass.test/alpha-tab/debug`. If the local site uses a different host, override it:
+
+    ALPHATAB_DEBUG_URL="http://127.0.0.1:8000/alpha-tab/debug" node scripts/alphatab-screenshots.js "$DEBUG_KEY"
+
+The Node warning `MODULE_TYPELESS_PACKAGE_JSON` is harmless. Do not add `"type": "module"` to `package.json` without checking `webpack.config.js`, which is CommonJS.
+
+Troubleshooting:
+
+- **HTTP 404:** the debug page or the application is not running, or the host is wrong.
+- **Navigation timeout:** check that the debug page is reachable and that the score renders in the browser.
+- **Chrome launch error:** install Chrome for Testing or point `PUPPETEER_EXECUTABLE_PATH` to a working Chrome executable.
+
 ## Tests
 
 Run the Codeception test suites inside the PHP container:

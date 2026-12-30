@@ -13,6 +13,7 @@ final class Widget extends \yii\base\Widget
     public string $content = '';
     public ?array $options = null;
     public bool $playable = false;
+    public bool $showPreview = true;
 
     public function __construct(
         private AlphaTab $model,
@@ -75,8 +76,8 @@ final class Widget extends \yii\base\Widget
                 timeSignatureDenominator: $tsDenominator,
                 barCount: $model->bar_count,
                 drums: $model->drums,
-                previewImagePath: (string)Yii::getAlias('@webroot/media/scores'),
-                previewImageUrl: (string)Yii::getAlias('@web/media/scores'),
+                previewImagePath: $this->showPreview ? (string)Yii::getAlias('@webroot/media/scores') : null,
+                previewImageUrl: $this->showPreview ? (string)Yii::getAlias('@web/media/scores') : null,
                 previewImageAltText: $model->title,
                 debug: $isDebug,
             ),

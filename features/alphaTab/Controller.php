@@ -5,6 +5,7 @@ namespace app\features\alphaTab;
 use app\features\alphaTab\components\AlphaTabApi;
 use app\features\alphaTab\models\AlphaTab;
 use yii\web\GoneHttpException;
+use yii\web\Response;
 use yii\web\UnauthorizedHttpException;
 
 final class Controller extends \yii\web\Controller
@@ -47,14 +48,24 @@ final class Controller extends \yii\web\Controller
         ]);
     }
 
-    public function actionDebug(string $key = ''): string
+    public function actionDebug(string $key = '', ?string $uid = null, ?int $list = null, ?int $nopreview = null): Response|string
     {
         if ($key !== $_ENV['DEBUG_KEY']) {
             throw new UnauthorizedHttpException();
         }
-        $models = AlphaTab::find()->orderBy('uid')->all();
+
+        if ($list) {
+            return $this->asJson(array_values(AlphaTab::find()->select('uid')->orderBy('uid')->column()));
+        }
+
+        $query = AlphaTab::find()->orderBy('uid');
+        if ($uid !== null && $uid !== '') {
+            $query->andWhere(['uid' => $uid]);
+        }
+
         return $this->render('@app/features/alphaTab/views/debug', [
-            'models' => $models,
+            'models' => $query->all(),
+            'showPreview' => !$nopreview,
         ]);
     }
 }

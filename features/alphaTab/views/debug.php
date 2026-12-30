@@ -2,6 +2,7 @@
 /**
  * @var \yii\web\View $this
  * @var app\features\alphaTab\models\AlphaTab[] $models
+ * @var bool $showPreview
  */
 ?>
 <?php $this->title = 'AlphaTab-Beispiele' ?>
@@ -9,7 +10,7 @@
 
 <?php foreach ($models as $model): ?>
     <h2 id="<?= $model->uid ?>"><?= $model->title ?> <span><?= $model->subtitle ?></span></h2>
-    <?= app\features\alphaTab\Widget::widget(['uid' => $model->uid]) ?>
+    <?= app\features\alphaTab\Widget::widget(['uid' => $model->uid, 'showPreview' => $showPreview]) ?>
 <?php endforeach ?>
 
 <?php $this->beginBlock('sidebar') ?>
