@@ -79,6 +79,9 @@ final class Controller extends \yii\web\Controller
                 $segments[] = $breadcrumb['label'];
             }
         }
+        // Die aktuelle Seite mit vollem Titel, die übergeordneten mit dem kurzen Menütitel
+        array_pop($segments);
+        $segments[] = $model->title;
         return join(' | ', array_reverse($segments));
     }
 }
