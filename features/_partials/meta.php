@@ -1,13 +1,11 @@
 <?php if ((!empty($categories) && count($categories) > 1) || !empty($tags)): ?>
 <div class="meta">
-    <?php if (!empty($categories)): ?>
+    <?php $categoryLinks = array_filter($categories ?? [], 'is_array') ?>
+    <?php if (!empty($categoryLinks)): ?>
     <div class="meta_category">Gepostet in:
         <?php
         $delim = '';
-        foreach ($categories as $category) {
-            if (is_string($category)) {
-                continue;
-            }
+        foreach ($categoryLinks as $category) {
             echo $delim;
             echo app\helpers\Html::a($category['label'], $category['url'], ['class' => 'meta__link']);
             $delim = ' &gt; ';
