@@ -12,6 +12,12 @@
 <?php $this->params['breadcrumbs'] = $breadcrumbs ?>
 <?php $this->title = $title ?>
 <?php
+// Abstract ist Markdown, die Meta-Description braucht reinen Text
+$description = html_entity_decode(strip_tags(\yii\helpers\Markdown::process((string)$model->abstract)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+$description = trim((string)preg_replace('/\s+/u', ' ', $description));
+$this->params['metaDescription'] = $description;
+?>
+<?php
 $articleJsonLd = [
     '@context' => 'https://schema.org',
     '@type' => 'Article',
@@ -20,8 +26,8 @@ $articleJsonLd = [
     'datePublished' => date('c', strtotime($model->created)),
     'dateModified' => date('c', strtotime($model->modified)),
 ];
-if (!empty($model->abstract)) {
-    $articleJsonLd['description'] = $model->abstract;
+if ($description !== '') {
+    $articleJsonLd['description'] = $description;
 }
 ?>
 <?= \app\helpers\JsonLd::script($articleJsonLd) ?>

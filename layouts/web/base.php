@@ -14,7 +14,7 @@ app\layouts\Asset::register($this);
 if (!empty($this->params['metaDescription'])) {
     $this->registerMetaTag([
         'name' => 'description',
-        'content' => Html::encode($this->params['metaDescription'])
+        'content' => $this->params['metaDescription']
     ]);
 }
 
