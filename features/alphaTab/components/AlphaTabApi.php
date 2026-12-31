@@ -12,6 +12,7 @@ final class AlphaTabApi
     const OPTION_GROUP_NONE = 'NONE';
     const OPTION_GROUP_DEFAULT = 'DEFAULT';
     const OPTION_GROUP_TAB_ONLY = 'TAB_ONLY';
+    const OPTION_GROUP_NOTES_ONLY = 'NOTES_ONLY';
 
     private string $uniqueId;
 
@@ -135,10 +136,15 @@ final class AlphaTabApi
 
         $notation = join('', $options) . ltrim($this->alphaTex);
 
-        if ($this->optionsGroup === self::OPTION_GROUP_TAB_ONLY && !str_contains($notation, '\staff')) {
-            $notation = (string)preg_replace('/(\\\\track\b[^\n]*\n)/', "$1\\staff{tabs}\n", $notation, 1, $count);
+        $staffMode = match ($this->optionsGroup) {
+            self::OPTION_GROUP_TAB_ONLY => 'tabs',
+            self::OPTION_GROUP_NOTES_ONLY => 'score',
+            default => null,
+        };
+        if ($staffMode !== null && !str_contains($notation, '\staff')) {
+            $notation = (string)preg_replace('/(\\\\track\b[^\n]*\n)/', "$1\\staff{{$staffMode}}\n", $notation, 1, $count);
             if (empty($count)) {
-                $notation = "\\staff{tabs}\n" . $notation;
+                $notation = "\\staff{{$staffMode}}\n" . $notation;
             }
         }
 
@@ -211,7 +217,7 @@ final class AlphaTabApi
             ];
         }
 
-        if ($this->optionsGroup === self::OPTION_GROUP_DEFAULT || $this->optionsGroup === self::OPTION_GROUP_TAB_ONLY) {
+        if ($this->optionsGroup === self::OPTION_GROUP_DEFAULT || $this->optionsGroup === self::OPTION_GROUP_TAB_ONLY || $this->optionsGroup === self::OPTION_GROUP_NOTES_ONLY) {
             $display = array_merge([
                 'justifyLastSystem' => true,
             ], $this->options['display'] ?? []);
