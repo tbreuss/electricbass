@@ -128,9 +128,8 @@ if (!empty($this->params['metaDescription'])) {
                     <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveKatalog ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveKatalog ? ' aria-current="true"' : '' ?>>Katalog</a>
                     <ul class="navbar-dropdown__content">
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/overview']) ?>">Übersicht</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'lehrbuecher']) ?>">Lehrbücher</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'dvds']) ?>">Lehrbücher mit DVDs</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'buecher']) ?>">Bücher zum Thema Bass</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'lehrbuecher']) ?>">Lehrbücher & Lernmedien</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'buecher']) ?>">Bücher über Bass</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'alben']) ?>">Bass-Alben</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/video/index']) ?>">Bass-Videos</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'links']) ?>">Linkverzeichnis</a></li>
@@ -247,9 +246,8 @@ if (!empty($this->params['metaDescription'])) {
             <nav class="col-12 col-md-4" aria-label="Fusszeilenmenü: Kataloge &amp; mehr">
                 <h5 class="footer__title">Kataloge & mehr</h5>
                 <ul class="footer__list">
-                    <li><?= Html::a('Lehrbücher mit CDs für E-Bass', ['/catalog/index', 'category' => 'lehrbuecher']) ?></li>
-                    <li><?= Html::a('Lehrbücher mit DVDs für E-Bass', ['/catalog/index', 'category' => 'dvds']) ?></li>
-                    <li><?= Html::a('Bücher zum Thema Bass', ['/catalog/index', 'category' => 'buecher']) ?></li>
+                    <li><?= Html::a('Lehrbücher & Lernmedien für E-Bass', ['/catalog/index', 'category' => 'lehrbuecher']) ?></li>
+                    <li><?= Html::a('Bücher über Bass & Bassisten', ['/catalog/index', 'category' => 'buecher']) ?></li>
                     <li><?= Html::a('Musikalben von E-Bassisten', ['/catalog/index', 'category' => 'alben']) ?></li>
                     <li><?= Html::a('Videos von und für E-Bassisten', ['/video/index']) ?></li>
                     <li><?= Html::a('Linkverzeichnis zum Thema E-Bass', ['/lesson/index', 'path' => 'links']) ?></li>

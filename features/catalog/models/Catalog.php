@@ -171,13 +171,15 @@ final class Catalog extends ActiveRecord
     {
         $infos = [];
 
+        $tags = mb_strtolower($this->tags ?? '');
+        $isVideo = str_contains($tags, 'dvd') || str_contains($tags, 'lehrvideo');
+
         $infos[] = [
             'key' => 'art',
             'label' => 'Art',
             'value' => match ($this->category) {
-                'buecher' => 'Buch zum Thema Bass',
-                'dvds' => 'Bass Lehrbuch (mit DVD)',
-                default => 'Bass Lehrbuch (mit CD)',
+                'buecher' => 'Buch über Bass & Musik',
+                default => $isVideo ? 'Lehrbuch / Lehrvideo' : 'Lehrbuch & Lernmedium',
             },
         ];
 

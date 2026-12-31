@@ -15,8 +15,12 @@ use yii\web\GoneHttpException;
 
 final class Controller extends \yii\web\Controller
 {
-    public function actionAll(string $category): string
+    public function actionAll(string $category): string|\yii\web\Response
     {
+        if ($category === 'dvds') {
+            return $this->redirect(['catalog/all', 'category' => 'lehrbuecher'], 301);
+        }
+
         $groupedEntries = $this->makeAtoZ(Catalog::findAllAtoZ($category));
         $latest = Catalog::findLatest($category, 10);
         $popular = Catalog::findPopular($category, 10);
@@ -65,8 +69,12 @@ final class Controller extends \yii\web\Controller
         return $groups;
     }
 
-    public function actionIndex(string $category): string
+    public function actionIndex(string $category): string|\yii\web\Response
     {
+        if ($category === 'dvds') {
+            return $this->redirect(['catalog/index', 'category' => 'lehrbuecher'], 301);
+        }
+
         if (array_diff_key(Yii::$app->request->getQueryParams(), ['category' => ''])) {
             throw new GoneHttpException();
         }
@@ -142,8 +150,12 @@ final class Controller extends \yii\web\Controller
      * @throws \yii\db\Exception
      * @throws GoneHttpException
      */
-    public function actionView($id, string $category): string
+    public function actionView($id, string $category): string|\yii\web\Response
     {
+        if ($category === 'dvds') {
+            return $this->redirect(['catalog/view', 'category' => 'lehrbuecher', 'id' => $id], 301);
+        }
+
         $model = Catalog::findOneOrNull('/katalog/' . $category . '/' . $id, $category);
 
         if (is_null($model)) {
@@ -186,9 +198,8 @@ final class Controller extends \yii\web\Controller
     protected function getListTitle(string $category): string
     {
         $categories = [
-            'lehrbuecher' => 'E-Bass Lehrbücher mit CDs',
-            'buecher' => 'Allgemeine Bücher zum Thema Bass',
-            'dvds' => 'E-Bass Lehrbücher mit DVDs'
+            'lehrbuecher' => 'Lehrbücher & Lernmedien für E-Bass',
+            'buecher' => 'Bücher über Bass & Bassisten',
         ];
         return $categories[$category] ?? 'Alle';
     }
@@ -196,9 +207,8 @@ final class Controller extends \yii\web\Controller
     protected function getListTitleForAtoZ(string $category): string
     {
         $categories = [
-            'lehrbuecher' => 'Lehrbücher für E-Bass von A-Z',
-            'buecher' => 'Bücher für Bassisten von A-Z',
-            'dvds' => 'Lehrvideos für E-Bass von A-Z'
+            'lehrbuecher' => 'Lehrbücher & Lernmedien für E-Bass von A-Z',
+            'buecher' => 'Bücher über Bass & Bassisten von A-Z',
         ];
         return $categories[$category] ?? 'Alle';
     }
@@ -206,9 +216,8 @@ final class Controller extends \yii\web\Controller
     protected function getPageTitleForAtoZ(string $category): string
     {
         $categories = [
-            'lehrbuecher' => 'Lehrbücher mit CDs zum E-Bass spielen lernen',
-            'buecher' => 'Allgemeine Bücher für Bassisten zum Thema Bass',
-            'dvds' => 'Lehrbücher und Lehrvideos mit DVDs zum E-Bass lernen',
+            'lehrbuecher' => 'Lehrbücher & Lernmedien zum E-Bass lernen',
+            'buecher' => 'Bücher über Bass, Bassisten und Musik',
         ];
         return $categories[$category] ?? 'Alle';
     }
@@ -216,9 +225,8 @@ final class Controller extends \yii\web\Controller
     protected function getMetaDescriptionForAtoZ(string $category): string
     {
         $categories = [
-            'lehrbuecher' => 'Du willst E-Bass spielen lernen? Hier findest du Lehrbücher mit CDs zum selber lernen. Mit Noten, TABs und Playalongs',
-            'buecher' => 'Allgemeine Bücher zum Thema Bass für Bassisten, E-Bassisten und Musikinteressierte',
-            'dvds' => 'Du willst E-Bass spielen lernen? Hier findest du Lehrbücher/-videos mit DVDs zum selber lernen. Mit Videos, Noten, TABs und Playalongs',
+            'lehrbuecher' => 'Du willst E-Bass lernen? Hier findest du Lehrbücher und Lernmedien – als Buch, mit CD/DVD oder Download. Mit Noten, TABs und Playalongs.',
+            'buecher' => 'Bücher über Bass und Bassisten: Biografien, Geschichte, Instrumentenkunde und Hintergründe für Musikinteressierte.',
         ];
         return $categories[$category] ?? 'Alle';
     }
@@ -233,9 +241,8 @@ final class Controller extends \yii\web\Controller
         $page = $pagination->getPage() + 1;
         $pageCount = $pagination->getPageCount();
         $categories = [
-            'lehrbuecher' => sprintf('Lehrbücher inkl. CDs zum E-Bass spielen lernen (%d/%d)', $page, $pageCount),
-            'buecher' => sprintf('Allgemeine Bücher für Bassisten zum Thema Bass (%d/%d)', $page, $pageCount),
-            'dvds' => sprintf('Lehrbücher und -videos inkl. DVDs zum E-Bass lernen (%d/%d)', $page, $pageCount),
+            'lehrbuecher' => sprintf('Lehrbücher & Lernmedien zum E-Bass lernen (%d/%d)', $page, $pageCount),
+            'buecher' => sprintf('Bücher über Bass & Bassisten (%d/%d)', $page, $pageCount),
         ];
 
         return $categories[$category] ?? '';
@@ -249,9 +256,8 @@ final class Controller extends \yii\web\Controller
         }
 
         $categories = [
-            'lehrbuecher' => sprintf('Du willst E-Bass spielen lernen? Hier findest du Lehrbücher mit CDs zum selber lernen. Mit Noten, TABs und Playalongs - Seite %d von %d', $pagination->page + 1, $pagination->pageCount),
-            'buecher' => sprintf('Allgemeine Bücher zum Thema Bass für Bassisten, E-Bassisten und Musikinteressierte - Seite %d von %d', $pagination->page + 1, $pagination->pageCount),
-            'dvds' => sprintf('Du willst E-Bass spielen lernen? Hier findest du Lehrbücher/-videos mit DVDs zum selber lernen. Mit Videos, Noten, TABs und Playalongs - Seite %d von %d', $pagination->page + 1, $pagination->pageCount)
+            'lehrbuecher' => sprintf('Du willst E-Bass lernen? Hier findest du Lehrbücher und Lernmedien – als Buch, mit CD/DVD oder Download. Mit Noten, TABs und Playalongs - Seite %d von %d', $pagination->page + 1, $pagination->pageCount),
+            'buecher' => sprintf('Bücher über Bass und Bassisten: Biografien, Geschichte, Instrumentenkunde und Hintergründe - Seite %d von %d', $pagination->page + 1, $pagination->pageCount),
         ];
         return $categories[$category] ?? '';
     }
@@ -259,9 +265,8 @@ final class Controller extends \yii\web\Controller
     protected function getSidebarTitle(string $category): string
     {
         $categories = [
-            'lehrbuecher' => 'Lehrbücher',
-            'buecher' => 'Bassbücher',
-            'dvds' => 'Lehrbücher'
+            'lehrbuecher' => 'Lernmedien',
+            'buecher' => 'Bücher',
         ];
         return $categories[$category] ?? 'Alle';
     }
@@ -273,8 +278,6 @@ final class Controller extends \yii\web\Controller
                 return 'buch';
             case 'lehrbuecher':
                 return 'lehrbuch';
-            case 'dvds':
-                return 'dvd';
         }
         return '';
     }
