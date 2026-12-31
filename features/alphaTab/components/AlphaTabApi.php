@@ -11,6 +11,7 @@ final class AlphaTabApi
     const INSTRUMENT_FOUR_STRING_BASS = 'FOUR_STRING_BASS';
     const OPTION_GROUP_NONE = 'NONE';
     const OPTION_GROUP_DEFAULT = 'DEFAULT';
+    const OPTION_GROUP_TAB_ONLY = 'TAB_ONLY';
 
     private string $uniqueId;
 
@@ -134,6 +135,13 @@ final class AlphaTabApi
 
         $notation = join('', $options) . ltrim($this->alphaTex);
 
+        if ($this->optionsGroup === self::OPTION_GROUP_TAB_ONLY && !str_contains($notation, '\staff')) {
+            $notation = (string)preg_replace('/(\\\\track\b[^\n]*\n)/', "$1\\staff{tabs}\n", $notation, 1, $count);
+            if (empty($count)) {
+                $notation = "\\staff{tabs}\n" . $notation;
+            }
+        }
+
         if ($this->drums) {
             $notation = $this->addDrumsNotation($notation, $this->drums);
         }
@@ -203,7 +211,7 @@ final class AlphaTabApi
             ];
         }
 
-        if ($this->optionsGroup === self::OPTION_GROUP_DEFAULT) {
+        if ($this->optionsGroup === self::OPTION_GROUP_DEFAULT || $this->optionsGroup === self::OPTION_GROUP_TAB_ONLY) {
             $display = array_merge([
                 'justifyLastSystem' => true,
             ], $this->options['display'] ?? []);
