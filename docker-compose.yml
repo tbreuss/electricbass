@@ -17,6 +17,7 @@ services:
       - '8000:80'
     environment:
       - PHP_ENABLE_XDEBUG=1
+      - XDEBUG_CONFIG=log_level=0
 
   db:
     image: mariadb:11
