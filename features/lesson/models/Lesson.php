@@ -69,12 +69,20 @@ final class Lesson extends ActiveRecord
         if (!empty($path)) {
             $path .= '/';
         }
-        $deleted = $preview ? '1 = 1' : 'deleted = 0';
-        return self::find()
+        if ($path !== '' && preg_match('/[^a-z0-9_\/-]/', $path)) {
+            return [];
+        }
+
+        $query = self::find()
             ->select('id, title, abstract, url, tags')
-            ->where("{$deleted} AND url REGEXP '^{$path}[a-z0-9_-]+$'")
-            ->orderBy('autosort ASC')
-            ->all();
+            ->andWhere(new \yii\db\Expression('url REGEXP :pattern', [':pattern' => '^' . $path . '[a-z0-9_-]+$']))
+            ->orderBy('autosort ASC');
+
+        if (!$preview) {
+            $query->andWhere(['deleted' => 0]);
+        }
+
+        return $query->all();
     }
 
     /**
@@ -86,18 +94,26 @@ final class Lesson extends ActiveRecord
 
         $segment = '/';
         $delim = '';
-        $conditions = [];
+        $segments = [];
         foreach ($parts as $part) {
             $segment .= $delim . $part;
-            $conditions[] = "url='{$segment}'";
+            $segments[] = $segment;
             $delim = '/';
         }
 
-        $deleted = $preview ? '1 = 1' : 'deleted = 0';
-        return self::find()
+        if (empty($segments)) {
+            return [];
+        }
+
+        $query = self::find()
             ->select('id, title, navtitle, url')
-            ->where("{$deleted} AND (" . implode(' OR ', $conditions) . ")")
-            ->all();
+            ->where(['in', 'url', $segments]);
+
+        if (!$preview) {
+            $query->andWhere(['deleted' => 0]);
+        }
+
+        return $query->all();
     }
 
     /**
