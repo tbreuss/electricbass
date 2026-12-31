@@ -12,24 +12,8 @@ final class Command extends Controller
     /** @var string[] */
     private const RUNTIME_FIELDS = ['hits', 'comments', 'ratings', 'ratingAvg'];
 
-    /** @var bool Preview changes without writing to DB */
-    public bool $dryRun = true;
-
-    public function options($actionID): array
-    {
-        $options = parent::options($actionID);
-        if ($actionID === 'import') {
-            $options[] = 'dryRun';
-        }
-        return $options;
-    }
-
-    public function optionAliases(): array
-    {
-        return array_merge(parent::optionAliases(), [
-            'n' => 'dryRun',
-        ]);
-    }
+    /** Marks the database environment an exported file comes from */
+    private const ENV_FIELD = '_env';
 
     /**
      * Export a DB table to files (editorial fields only).
@@ -38,6 +22,11 @@ final class Command extends Controller
      */
     public function actionExport(string $table, string $dir = ''): int
     {
+        if ($this->environment() === '') {
+            $this->stderr("no environment name: set CONTENT_ENV or MYSQL_HOST and MYSQL_DB in .env\n");
+            return ExitCode::CONFIG;
+        }
+
         $schema = Yii::$app->db->schema->getTableSchema($table, true);
         if ($schema === null) {
             $this->stderr("unknown table: {$table}\n");
@@ -59,6 +48,7 @@ final class Command extends Controller
             if (!is_dir($targetDir)) {
                 mkdir($targetDir, 0777, true);
             }
+            $row = [self::ENV_FIELD => $this->environment()] + $row;
             file_put_contents($file, $this->toFileContent($row, $bodyField));
             $count++;
             $this->stdout("exported: {$file}\n");
@@ -71,11 +61,19 @@ final class Command extends Controller
     /**
      * Import files into a DB table (upsert by id). Runtime fields are ignored.
      *
+     * Always shows the changes first and writes only after confirmation.
+     * All files must have been exported from the current database environment.
+     *
      * Example: php yii content/import blog
-     * Dry run:  php yii content/import blog --dryRun=1
      */
     public function actionImport(string $table, string $dir = ''): int
     {
+        $environment = $this->environment();
+        if ($environment === '') {
+            $this->stderr("no environment name: set CONTENT_ENV or MYSQL_HOST and MYSQL_DB in .env\n");
+            return ExitCode::CONFIG;
+        }
+
         $schema = Yii::$app->db->schema->getTableSchema($table, true);
         if ($schema === null) {
             $this->stderr("unknown table: {$table}\n");
@@ -96,19 +94,21 @@ final class Command extends Controller
         }
         sort($files);
 
-        $counts = ['inserted' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => 0, 'invalid' => 0];
+        $rows = [];
+        $foreign = [];
+        $invalid = 0;
         foreach ($files as $file) {
             $content = file_get_contents($file);
-            if ($content === false) {
-                $this->stderr("skip unreadable: {$file}\n");
-                $counts['invalid']++;
+            $row = $content === false ? null : $this->fromFileContent($content, $file, $table);
+            if ($row === null || !isset($row['id'])) {
+                $this->stderr("skip invalid: {$file}\n");
+                $invalid++;
                 continue;
             }
 
-            $row = $this->fromFileContent($content, $file, $table);
-            if ($row === null) {
-                $this->stderr("skip invalid: {$file}\n");
-                $counts['invalid']++;
+            $origin = (string)($row[self::ENV_FIELD] ?? '');
+            if ($origin !== $environment) {
+                $foreign[$file] = $origin === '' ? 'unknown' : $origin;
                 continue;
             }
 
@@ -118,47 +118,84 @@ final class Command extends Controller
 
             // Keep only known table columns.
             $row = array_intersect_key($row, array_flip($tableColumns));
+            $row['id'] = (int)$row['id'];
+            $rows[$file] = $row;
+        }
 
-            $id = $row['id'] ?? null;
-            if ($id === null) {
-                $this->stderr("skip missing id: {$file}\n");
-                $counts['invalid']++;
-                continue;
+        // A single file from elsewhere stops the whole import.
+        if (!empty($foreign)) {
+            $this->stderr(count($foreign) . " file(s) not exported from environment '{$environment}':\n");
+            foreach (array_slice($foreign, 0, 10, true) as $file => $origin) {
+                $this->stderr("  {$file} (from: {$origin})\n");
             }
+            $this->stderr("nothing imported. Export again: php yii content/export {$table}\n");
+            return ExitCode::DATAERR;
+        }
 
-            $id = (int)$id;
-            $row['id'] = $id;
-
-            $existing = (new \yii\db\Query())->from($table)->where(['id' => $id])->one();
+        // Dry run: collect the changes without writing.
+        $inserts = [];
+        $updates = [];
+        $unchanged = 0;
+        foreach ($rows as $file => $row) {
+            $existing = (new \yii\db\Query())->from($table)->where(['id' => $row['id']])->one();
             if ($existing === false) {
-                if ($this->dryRun) {
-                    $this->stdout("DRYRUN insert: {$id} {$file}\n");
-                } else {
-                    Yii::$app->db->createCommand()->insert($table, $row)->execute();
-                    $this->stdout("inserted: {$id} {$file}\n");
-                }
-                $counts['inserted']++;
+                $inserts[$file] = $row;
+                $this->stdout("DRYRUN insert: {$row['id']} {$file}\n");
                 continue;
             }
 
             $changes = $this->diffRow($existing, $row);
             if (empty($changes)) {
-                $counts['unchanged']++;
+                $unchanged++;
                 continue;
             }
-
-            if ($this->dryRun) {
-                $this->stdout("DRYRUN update: {$id} {$file} [" . implode(', ', array_keys($changes)) . "]\n");
-            } else {
-                Yii::$app->db->createCommand()->update($table, $changes, ['id' => $id])->execute();
-                $this->stdout("updated: {$id} {$file} [" . implode(', ', array_keys($changes)) . "]\n");
-            }
-            $counts['updated']++;
+            $updates[$file] = [$row['id'], $changes];
+            $this->stdout("DRYRUN update: {$row['id']} {$file} [" . implode(', ', array_keys($changes)) . "]\n");
         }
 
-        $mode = $this->dryRun ? 'DRYRUN ' : '';
-        $this->stdout("done: {$mode}{$counts['inserted']} inserted, {$counts['updated']} updated, {$counts['unchanged']} unchanged, {$counts['invalid']} invalid\n");
-        return $counts['invalid'] > 0 ? ExitCode::UNSPECIFIED_ERROR : ExitCode::OK;
+        $summary = count($inserts) . ' to insert, ' . count($updates) . " to update, {$unchanged} unchanged, {$invalid} invalid";
+        $this->stdout("environment '{$environment}', table {$table}: {$summary}\n");
+        $exitCode = $invalid > 0 ? ExitCode::UNSPECIFIED_ERROR : ExitCode::OK;
+
+        if (empty($inserts) && empty($updates)) {
+            return $exitCode;
+        }
+
+        // confirm() answers yes on its own in non-interactive mode.
+        if (!$this->interactive) {
+            $this->stderr("import needs a confirmation, nothing written (run without --interactive=0)\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        if (!$this->confirm("Import these changes into '{$environment}'?")) {
+            $this->stdout("nothing written\n");
+            return $exitCode;
+        }
+
+        Yii::$app->db->transaction(static function (\yii\db\Connection $db) use ($table, $inserts, $updates): void {
+            foreach ($inserts as $row) {
+                $db->createCommand()->insert($table, $row)->execute();
+            }
+            foreach ($updates as [$id, $changes]) {
+                $db->createCommand()->update($table, $changes, ['id' => $id])->execute();
+            }
+        });
+
+        $this->stdout('done: ' . count($inserts) . ' inserted, ' . count($updates) . " updated\n");
+        return $exitCode;
+    }
+
+    private function environment(): string
+    {
+        if (!empty($_ENV['CONTENT_ENV'])) {
+            return (string)$_ENV['CONTENT_ENV'];
+        }
+
+        // "host/dbname" from the DSN, no credentials
+        $dsn = (string)Yii::$app->db->dsn;
+        if (!preg_match('/host=([^;]+)/', $dsn, $host) || !preg_match('/dbname=([^;]+)/', $dsn, $name)) {
+            return '';
+        }
+        return $host[1] . '/' . $name[1];
     }
 
     /**
