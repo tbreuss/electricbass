@@ -275,21 +275,21 @@ final class Catalog extends ActiveRecord
             $infos[] = [
                 'key' => 'publisher',
                 'label' => 'Verlag',
-                'value' => Html::a($this->publisher, ['catalog/index', 'category' => $this->category, '#' => http_build_query(['publisher' => $this->publisher])])
+                'value' => Html::a($this->publisher, ['catalog/list', 'category' => $this->category, 'publisher' => $this->publisher])
             ];
         }
         if (!empty($this->autor)) {
             $infos[] = [
                 'key' => 'autor',
                 'label' => 'Autor',
-                'value' => Html::a($this->autor, ['catalog/index', 'category' => $this->category, '#' => http_build_query(['autor' => $this->autor])])
+                'value' => Html::a($this->autor, ['catalog/list', 'category' => $this->category, 'autor' => $this->autor])
             ];
         }
         if (!empty($this->series)) {
             $infos[] = [
                 'key' => 'series',
                 'label' => 'Serie',
-                'value' => Html::a($this->series, ['catalog/index', 'category' => $this->category, '#' => http_build_query(['series' => $this->series])])
+                'value' => Html::a($this->series, ['catalog/list', 'category' => $this->category, 'series' => $this->series])
             ];
         }
         if (!empty($this->info)) {
