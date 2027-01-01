@@ -153,22 +153,55 @@ final class Catalog extends ActiveRecord
     /**
      * @return Catalog[]
      */
-    public static function findLatest(string $category, int $limit, int $id = 0): array
+    public static function findLatest(string $category, int $limit, int $id = 0, array $filter = []): array
     {
-        return self::find()
+        $query = self::find()
             ->where(['deleted' => 0, 'category' => $category])
             ->andWhere(['<>', 'id', $id])
             ->orderBy('modified DESC')
-            ->limit($limit)
-            ->all();
+            ->limit($limit);
+        self::applyTopicFilter($query, $filter, '');
+        return $query->all();
+    }
+
+    /**
+     * @param array<string,mixed> $filter supports 'tag' (string|array) and 'titleLike' (array)
+     */
+    protected static function applyTopicFilter(\yii\db\ActiveQuery $query, array $filter, string $alias): void
+    {
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        if (!empty($filter['titleLike']) && is_array($filter['titleLike'])) {
+            $parts = [];
+            $params = [];
+            foreach (array_values($filter['titleLike']) as $i => $term) {
+                $key = ':flt' . $i;
+                $parts[] = 'LOWER(' . $prefix . 'title) LIKE ' . $key;
+                $params[$key] = '%' . mb_strtolower((string)$term) . '%';
+            }
+            $query->andWhere(new \yii\db\Expression('(' . implode(' OR ', $parts) . ')', $params));
+        }
+        $tag = $filter['tag'] ?? '';
+        $tags = is_array($tag) ? array_values(array_filter($tag, static fn($t) => $t !== '')) : [];
+        if ($tags !== []) {
+            $parts = [];
+            $params = [];
+            foreach ($tags as $i => $t) {
+                $key = ':ftg' . $i;
+                $parts[] = 'FIND_IN_SET(' . $key . ', REPLACE(' . $prefix . 'tags, ", ", ",")) > 0';
+                $params[$key] = $t;
+            }
+            $query->andWhere(new \yii\db\Expression('(' . implode(' OR ', $parts) . ')', $params));
+        } elseif (is_string($tag) && $tag !== '') {
+            $query->andWhere(new \yii\db\Expression('FIND_IN_SET(:ftg, REPLACE(' . $prefix . 'tags, ", ", ",")) > 0', [':ftg' => $tag]));
+        }
     }
 
     /**
      * @return Catalog[]
      */
-    public static function findPopular(string $category, int $limit, int $id = 0): array
+    public static function findPopular(string $category, int $limit, int $id = 0, array $filter = []): array
     {
-        return self::find()
+        $query = self::find()
             ->alias('t')
             ->select(['t.*', 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)', 'ratings' => 'COALESCE(cs.rating_count, 0)', 'comments' => 'COALESCE(cs.comment_count, 0)'])
             ->leftJoin('content_stat cs', "cs.content_type = 'catalog' AND cs.content_id = t.id")
@@ -176,8 +209,9 @@ final class Catalog extends ActiveRecord
             ->andWhere(['>', 'COALESCE(cs.rating_avg, 0)', 0])
             ->andWhere(['<>', 't.id', $id])
             ->orderBy(new \yii\db\Expression('COALESCE(cs.rating_avg,0) DESC, COALESCE(cs.rating_count,0) DESC, t.modified DESC'))
-            ->limit($limit)
-            ->all();
+            ->limit($limit);
+        self::applyTopicFilter($query, $filter, 't');
+        return $query->all();
     }
 
     /**

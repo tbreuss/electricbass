@@ -566,3 +566,30 @@
   margin-right: .5rem;
 }
 .catalog-topic-links a { font-weight: 600; }
+
+/* List pages: full width toolbar + contextual more-section */
+.catalog-list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  margin: -.25rem 0 1rem;
+  font-size: .92rem;
+  color: #8a857e;
+}
+.catalog-list-toolbar a {
+  font-weight: 600;
+}
+.catalog-list-more {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem 2.5rem;
+  margin: 2.25rem 0 1rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid #e8e3dc;
+}
+@media (min-width: 768px) {
+  .catalog-list-more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

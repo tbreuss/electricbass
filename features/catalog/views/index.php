@@ -16,10 +16,87 @@ $this->params['breadcrumbs'][] = $title;
 $this->params['pageTitle'] = $pageTitle;
 $this->params['metaDescription'] = $metaDescription;
 
+if ($category !== 'lehrbuecher') {
+    /** @var app\features\catalog\models\Catalog[] $picks */
+    ?>
+    <div class="catalog-hub">
+
+        <section class="catalog-topic-hero">
+            <p class="catalog-topic-hero__eyebrow">Katalog · Bücher</p>
+            <h1 class="catalog-topic-hero__title"><?= Html::encode($title) ?></h1>
+            <p class="catalog-topic-hero__lead">Biografien, Geschichte, Instrumentenkunde und Hintergrundwissen rund um E-Bass, Kontrabass und die Welt der tiefen Töne.</p>
+            <div class="catalog-topic-hero__actions">
+                <a class="catalog-hero__button catalog-hero__button--primary" href="<?= Url::to(['catalog/list', 'category' => $category]) ?>">Alle Titel durchsuchen</a>
+                <a class="catalog-hero__button" href="<?= Url::to(['catalog/all', 'category' => $category]) ?>">Übersicht von A-Z</a>
+            </div>
+        </section>
+
+        <div class="catalog-topic-bullets">
+            <div class="catalog-topic-bullet">
+                <strong>Biografien &amp; Porträts</strong>
+                Bassisten, ihre Geschichten und was sie geprägt hat.
+            </div>
+            <div class="catalog-topic-bullet">
+                <strong>Geschichte &amp; Instrumentenkunde</strong>
+                Von den Anfängen bis zu modernen Bässen und Marken.
+            </div>
+            <div class="catalog-topic-bullet">
+                <strong>Hintergrund &amp; Inspiration</strong>
+                Wissen und Geschichten für alle, die tiefer eintauchen wollen.
+            </div>
+        </div>
+
+        <?php if (!empty($picks)): ?>
+            <section class="catalog-picks">
+                <div class="catalog-picks__head">
+                    <div>
+                        <p class="catalog-section__eyebrow">Ausgewählte Titel</p>
+                        <h2 class="catalog-picks__title">Beliebte Bücher über Bass &amp; Bassisten</h2>
+                        <p class="catalog-picks__text">Ein guter Einstieg – danach findest du in der kompletten Liste noch mehr passende Titel.</p>
+                    </div>
+                </div>
+                <div class="catalog-picks__grid">
+                    <?php foreach ($picks as $pick): ?>
+                        <a class="catalog-pick" href="<?= $pick->url ?>">
+                            <div class="catalog-pick__cover">
+                                <?php if ($pick->hasDefaultImage()): ?>
+                                    <?= Html::resizeImage($pick->getDefaultImage(), 400, 800, ["class" => "img-fluid", "alt" => $pick->title, "loading" => "lazy"]) ?>
+                                <?php else: ?>
+                                    <img class="img-fluid" src="<?= Yii::getAlias('@web') ?>/media/katalog/placeholder.svg" alt="<?= Html::encode($pick->title) ?>" loading="lazy" width="290" height="387">
+                                <?php endif; ?>
+                            </div>
+                            <div class="catalog-pick__body">
+                                <h3 class="catalog-pick__title"><?= Html::encode($pick->title) ?></h3>
+                                <div class="catalog-pick__meta">Details ansehen →</div>
+                            </div>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
+
+        <section class="catalog-cta">
+            <div>
+                <p class="catalog-cta__eyebrow">Komplette Auswahl</p>
+                <h2 class="catalog-cta__title">Alle Bücher auf einen Blick</h2>
+                <p class="catalog-cta__text">Stöbere durch alle Titel – mit Filter, Sortierung und A–Z-Ansicht.</p>
+            </div>
+            <div class="catalog-cta__action">
+                <a class="catalog-hero__button catalog-hero__button--primary" href="<?= Url::to(['catalog/list', 'category' => $category]) ?>">Alle Titel anzeigen</a>
+            </div>
+        </section>
+
+    </div>
+    <?php
+    return;
+}
+
 // Roter Faden (Bonedo-Gliederung): 6 Hauptgruppen.
 // Gruppe 2 ist eine flache, beliebig erweiterbare Liste (Genres / Techniken / Themen).
 $specificTopics = [
-    ['slug' => 'rock-pop-blues', 'eyebrow' => 'Genre', 'title' => 'Rock, Pop & Blues', 'text' => 'Grooves, Riffs und stiltypische Linien für Band und Jam.'],
+    ['slug' => 'rock-pop', 'eyebrow' => 'Genre', 'title' => 'Rock & Pop', 'text' => 'Grooves, Riffs und stiltypische Linien für Band und Jam.'],
+    ['slug' => 'blues', 'eyebrow' => 'Genre', 'title' => 'Blues', 'text' => '12-Takt, Shuffle-Grooves und Turnarounds.'],
+    ['slug' => 'jazz', 'eyebrow' => 'Genre', 'title' => 'Jazz', 'text' => 'Standards, Linien und sichere Begleitung.'],
     ['slug' => 'funk-groove', 'eyebrow' => 'Genre', 'title' => 'Funk, Soul & Groove', 'text' => 'Timing, Ghost Notes und tragende Basslines.'],
     ['slug' => 'jazz-walking-bass', 'eyebrow' => 'Genre', 'title' => 'Jazz & Walking Bass', 'text' => 'Walking Lines, Akkordtöne und Standards.'],
     ['slug' => 'slap-technik', 'eyebrow' => 'Spieltechnik', 'title' => 'Slap & Technik', 'text' => 'Thumb, Pop, Fingertechnik und gezielte Kontrolle.'],

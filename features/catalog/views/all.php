@@ -22,7 +22,8 @@ use app\helpers\Html;
 
 <?php $this->beginBlock('sidebar') ?>
 
-<h3 class="sidebarWidget__title"><?= Html::a('Normale Ansicht anzeigen', ['/catalog/index', 'category' => $category]) ?></h3>
+<h3 class="sidebarWidget__title"><?= Html::a('Alle Titel als Liste anzeigen', ['/catalog/list', 'category' => $category]) ?></h3>
+<h3 class="sidebarWidget__title"><?= Html::a('Themen-Übersicht anzeigen', ['/catalog/index', 'category' => $category]) ?></h3>
 
 <?= $this->render('_sidebar_articles', ['title' => 'Aktuelle ' . $sidebarTitle, 'models' => $latest]) ?>
 

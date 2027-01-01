@@ -52,14 +52,13 @@ if ($isTopicPage) {
 CanonicalLink::widget(['isPaginated' => true, 'keepParams' => $keepParams]);
 ?>
 
+<div class="content-wrap">
 <div class="content">
 
     <?php if ($isTopicPage): ?>
         <h1><?= Html::encode($topic['title']) ?> – alle Titel</h1>
-        <p><a href="<?= Url::to(['catalog/topic', 'topic' => $topic['slug']]) ?>">Zur Themenübersicht</a> · <a href="<?= Url::to(['catalog/list', 'category' => $category]) ?>">Alle Lernmedien</a></p>
     <?php else: ?>
         <h1><?= Html::encode($title) ?> – alle Titel<?= ($activeTag !== '') ? ': ' . Html::encode($activeTag) : '' ?></h1>
-        <p><a href="<?= Url::to(['catalog/index', 'category' => $category]) ?>">Zur Übersicht</a></p>
     <?php endif; ?>
 
     <?php $filterLabels = ['tag' => 'Tag', 'autor' => 'Autor', 'publisher' => 'Verlag', 'series' => 'Serie']; ?>
@@ -70,10 +69,20 @@ CanonicalLink::widget(['isPaginated' => true, 'keepParams' => $keepParams]);
 
     <?= ListSummary::widget(['pagination' => $pagination, 'sort' => $sort]) ?>
 
+    <div class="catalog-list-toolbar">
+        <?= Html::a('Übersicht von A-Z', ['catalog/all', 'category' => $category]) ?>
+        <span aria-hidden="true">·</span>
+        <?= Html::a('Themen-Übersicht', ['catalog/index', 'category' => $category]) ?>
+        <?php if ($isTopicPage): ?>
+            <span aria-hidden="true">·</span>
+            <?= Html::a('Alle Lernmedien', ['catalog/list', 'category' => $category]) ?>
+        <?php endif; ?>
+    </div>
+
     <div class="row cataloglist">
         <?php foreach ($models as $i => $model): ?>
             <?php $emptyClass = $model->hasDefaultImage() ? '' : 'cataloglist__link--empty' ?>
-            <div class="col-6 col-sm-4 col-md-6 col-lg-4 col-xl-3 cataloglist__cell">
+            <div class="col-6 col-sm-4 col-md-3 col-xl-2 cataloglist__cell">
                 <a href="<?= $model->url ?>" class="cataloglist__link <?= $emptyClass ?>">
                     <?php if ($model->hasDefaultImage()): ?>
                         <?= Html::resizeImage($model->getDefaultImage(), 290, 580, ["class" => "img-fluid cataloglist__cover", "alt" => $model->title, "loading" => "lazy"]) ?>
@@ -95,13 +104,12 @@ CanonicalLink::widget(['isPaginated' => true, 'keepParams' => $keepParams]);
 
 <?= $this->render('@app/features/_partials/faceted-navigation', ['applied' => $urlFragments['applied'], 'defaults' => $urlFragments['defaults']]) ?>
 
-<?php $this->beginBlock('sidebar') ?>
+<?php $scopeLabel = $isTopicPage ? ' zu diesem Thema' : ' in dieser Kategorie'; ?>
+<?php if (!empty($latest) || !empty($popular)): ?>
+    <div class="catalog-list-more">
+        <?= $this->render('_sidebar_articles', ['title' => 'Aktuelle Titel' . $scopeLabel, 'models' => $latest]) ?>
+        <?= $this->render('_sidebar_articles', ['title' => 'Beliebte Titel' . $scopeLabel, 'models' => $popular]) ?>
+    </div>
+<?php endif; ?>
 
-<h3 class="sidebarWidget__title"><?= Html::a('Übersicht von A-Z anzeigen', ['/catalog/all', 'category' => $category]) ?></h3>
-<h3 class="sidebarWidget__title"><?= Html::a('Themen-Übersicht', ['/catalog/index', 'category' => $category]) ?></h3>
-
-<?= $this->render('_sidebar_articles', ['title' => 'Aktuelle ' . $sidebarTitle, 'models' => $latest]) ?>
-
-<?= $this->render('_sidebar_articles', ['title' => 'Beliebte ' . $sidebarTitle, 'models' => $popular]) ?>
-
-<?php $this->endBlock() ?>
+</div>

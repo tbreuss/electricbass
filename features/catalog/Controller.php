@@ -76,11 +76,17 @@ final class Controller extends \yii\web\Controller
         }
 
         $this->layout = 'empty';
+        $picks = [];
+        if ($category !== 'lehrbuecher') {
+            $pickProvider = Catalog::getActiveDataProvider(page: 1, sort: '-rating', category: $category, filter: []);
+            $picks = array_slice($pickProvider->getModels(), 0, 8);
+        }
         return $this->render('@app/features/catalog/views/index', [
             'title' => $this->getListTitle($category),
             'category' => $category,
             'pageTitle' => $this->getHubPageTitle($category),
             'metaDescription' => $this->getHubMetaDescription($category),
+            'picks' => $picks,
         ]);
     }
 
@@ -147,8 +153,10 @@ final class Controller extends \yii\web\Controller
             throw new GoneHttpException();
         }
 
-        $latest = Catalog::findLatest($category, 10);
-        $popular = Catalog::findPopular($category, 10);
+        $this->layout = 'empty';
+        $scopeFilter = $topicDef !== null ? $this->topicFilter($topicDef) : (!empty($filter['tag']) ? ['tag' => $filter['tag']] : []);
+        $latest = Catalog::findLatest($category, 5, 0, $scopeFilter);
+        $popular = Catalog::findPopular($category, 5, 0, $scopeFilter);
 
         return $this->render('@app/features/catalog/views/list', [
             'models' => $provider->getModels(),
@@ -219,6 +227,22 @@ final class Controller extends \yii\web\Controller
         return $this->render('@app/features/catalog/views/overview');
     }
 
+    public function actionTopicListRedirect(string $topic): \yii\web\Response
+    {
+        if ($topic === 'rock-pop-blues') {
+            $topic = 'rock-pop';
+        }
+        return $this->redirect(['catalog/list', 'category' => 'lehrbuecher', 'topic' => $topic], 301);
+    }
+
+    public function actionLegacyTopicRedirect(string $topic, string $target = 'topic'): \yii\web\Response
+    {
+        if ($target === 'list') {
+            return $this->redirect(['catalog/list', 'category' => 'lehrbuecher', 'topic' => $topic], 301);
+        }
+        return $this->redirect(['catalog/topic', 'topic' => $topic], 301);
+    }
+
     public function actionTopic(string $topic): string|\yii\web\Response
     {
         $topicDef = $this->getTopicDefinition($topic);
@@ -274,18 +298,46 @@ final class Controller extends \yii\web\Controller
                 'lessonLinks' => [['label' => 'Lernpfad: Grundlagen', 'url' => '/lektionen/grundlagen']],
             ],
             // 2) Spezifische Themen (flache Liste: Genres / Techniken / Themen)
-            'rock-pop-blues' => [
-                'slug' => 'rock-pop-blues',
-                'tag' => ['Rock', 'Pop', 'Blues'],
-                'title' => 'Rock, Pop & Blues',
-                'metaTitle' => 'Rock, Pop & Blues Bass – Lehrbücher zu spezifischen Themen',
-                'metaDescription' => 'Bass-Lehrbücher zu Rock, Pop und Blues: Grooves, Riffs und stiltypische Linien für Band und Jam.',
-                'intro' => 'Spezifisches Thema Rock, Pop & Blues: Hier findest du Lernmaterial mit den typischen Grooves, Riffs und Linien dieser Stilrichtungen.',
+            'rock-pop' => [
+                'slug' => 'rock-pop',
+                'tag' => ['Rock', 'Pop'],
+                'title' => 'Rock & Pop',
+                'metaTitle' => 'Rock & Pop Bass – Lehrbücher zu spezifischen Themen',
+                'metaDescription' => 'Bass-Lehrbücher zu Rock und Pop: Grooves, Riffs und stiltypische Linien für Band und Jam.',
+                'intro' => 'Spezifisches Thema Rock & Pop: Hier findest du Lernmaterial mit den typischen Grooves, Riffs und Linien dieser Stilrichtungen. Für Blues findest du hier eine eigene Rubrik.',
                 'bullets' => ['Stiltypische Grooves und Basslinien', 'Lernen mit Songs statt nur Übungen', 'Für Band, Jam und Repertoire'],
                 'faq' => [
                     ['q' => 'Für welches Level sind Rock-/Pop-Bücher?', 'a' => 'Sehr unterschiedlich. Achte auf Angaben zu Niveau, Sprache und ob TABs/Play-Alongs enthalten sind.'],
                 ],
-                'lessonLinks' => [['label' => 'Lektionen: Rock & Pop', 'url' => '/lektionen/rock-pop'], ['label' => 'Lektionen: Blues', 'url' => '/lektionen/blues']],
+                'lessonLinks' => [['label' => 'Lektionen: Rock & Pop', 'url' => '/lektionen/rock-pop']],
+            ],
+            'blues' => [
+                'slug' => 'blues',
+                'tag' => ['Blues'],
+                'title' => 'Blues Bass',
+                'metaTitle' => 'Blues Bass lernen – spezifische Themen: 12-Takt, Shuffle und Grooves',
+                'metaDescription' => 'Blues-Bass lernen: Lehrbücher und Lernmedien für 12-Takt-Blues, Shuffle, Turnarounds und treibende Blues-Grooves.',
+                'intro' => 'Spezifisches Thema Blues: der 12-Taktige, Shuffle-Grooves und Turnarounds – die Basis für Blues, Rock und viele Songs.',
+                'bullets' => ['12-Takt-Blues und Turnarounds verstehen', 'Shuffle- und Swing-Grooves üben', 'Einfache bis fortgeschrittene Blues-Linien'],
+                'faq' => [
+                    ['q' => 'Was brauche ich für Blues-Bass?', 'a' => 'Ein Gespür für Shuffle und das Bluesschema. Viele Bücher führen dich Schritt für Schritt durch den 12-Takt.'],
+                    ['q' => 'Ist Blues auch für Anfänger geeignet?', 'a' => 'Ja. Das Bluesschema ist überschaubar und eignet sich ideal, um Timing und Groove zu trainieren.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Blues', 'url' => '/lektionen/blues'], ['label' => 'Lektionen: Rhythmus', 'url' => '/lektionen/rhythmik']],
+            ],
+            'jazz' => [
+                'slug' => 'jazz',
+                'tag' => ['Jazz'],
+                'title' => 'Jazz Bass',
+                'metaTitle' => 'Jazz Bass lernen – spezifische Themen: Standards, Linien und Begleitung',
+                'metaDescription' => 'Jazz-Bass lernen: Lehrbücher und Lernmedien für Jazz-Standards, Linien, Begleitung und Improvisation.',
+                'intro' => 'Spezifisches Thema Jazz: Standards spielen, Linien aufbauen und sicher begleiten – vom Einstieg bis zu fortgeschrittenen Themen.',
+                'bullets' => ['Jazz-Standards und typische Linien', 'Begleitung und Walking-Ansätze', 'Harmonie und Gehör weiterentwickeln'],
+                'faq' => [
+                    ['q' => 'Brauche ich Theorie für Jazz-Bass?', 'a' => 'Grundlagen in Akkordtönen und Skalen helfen sehr. Gute Lehrbücher führen dich aber Schritt für Schritt heran.'],
+                    ['q' => 'Was ist der Unterschied zu Jazz & Walking Bass?', 'a' => 'Diese Rubrik sammelt Jazz-Material allgemein. Walking Bass vertieft speziell die Begleit- und Linien-Technik.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Arpeggios', 'url' => '/lektionen/arpeggio'], ['label' => 'Lektionen: Harmonielehre', 'url' => '/lektionen/harmonielehre']],
             ],
             'funk-groove' => [
                 'slug' => 'funk-groove',
