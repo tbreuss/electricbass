@@ -406,7 +406,7 @@ final class Controller extends \yii\web\Controller
             ],
             'play-alongs' => [
                 'slug' => 'play-alongs',
-                'tag' => ['Bass Play-Along', 'Play Along'],
+                'tag' => ['Play-Along'],
                 'title' => 'Üben mit Play-Alongs',
                 'metaTitle' => 'Play-Alongs als spezifisches Thema – mit Begleitung üben',
                 'metaDescription' => 'Play-Alongs für E-Bass: mit Begleitung üben, Timing und Sicherheit im musikalischen Kontext verbessern.',
