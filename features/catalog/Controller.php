@@ -83,6 +83,7 @@ final class Controller extends \yii\web\Controller
         }
         return $this->render('@app/features/catalog/views/index', [
             'title' => $this->getListTitle($category),
+            'sidebarTitle' => $this->getSidebarTitle($category),
             'category' => $category,
             'pageTitle' => $this->getHubPageTitle($category),
             'metaDescription' => $this->getHubMetaDescription($category),
