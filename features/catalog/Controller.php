@@ -208,7 +208,7 @@ final class Controller extends \yii\web\Controller
 
         Url::rememberReferrer(['catalog/index', 'category' => $category], 'catalog' . $category);
 
-        #$model->increaseHits();
+        $model->increaseHits();
 
         $amazonProductDetail = null; // $this->getAmazonDetail($model->asin);
 

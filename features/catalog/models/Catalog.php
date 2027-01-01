@@ -38,8 +38,8 @@ final class Catalog extends ActiveRecord
         $sort = new Sort([
             'attributes' => [
                 'rating' => [
-                    'asc' => ['ratingAvg' => SORT_ASC, 'ratings' => SORT_DESC],
-                    'desc' => ['ratingAvg' => SORT_DESC, 'ratings' => SORT_DESC],
+                    'asc' => ['ratingAvg' => SORT_ASC, 'ratings' => SORT_DESC, 'hits' => SORT_DESC, 't.modified' => SORT_DESC],
+                    'desc' => ['ratingAvg' => SORT_DESC, 'ratings' => SORT_DESC, 'hits' => SORT_DESC, 't.modified' => SORT_DESC],
                     'default' => SORT_DESC,
                     'label' => 'Bewertung',
                 ],
@@ -73,6 +73,12 @@ final class Catalog extends ActiveRecord
                     'default' => SORT_DESC,
                     'label' => 'Kommentare',
                 ],
+                'hits' => [
+                    'asc' => ['hits' => SORT_ASC],
+                    'desc' => ['hits' => SORT_DESC],
+                    'default' => SORT_DESC,
+                    'label' => 'Aufrufe',
+                ],
             ],
             'defaultOrder' => str_starts_with($sort, '-') ? [substr($sort, 1) => SORT_DESC] : [$sort => SORT_ASC],
         ]);
@@ -91,6 +97,7 @@ final class Catalog extends ActiveRecord
                 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)',
                 'ratings' => 'COALESCE(cs.rating_count, 0)',
                 'comments' => 'COALESCE(cs.comment_count, 0)',
+                'hits' => 'COALESCE(cs.hits, 0)',
             ])
             ->leftJoin('content_stat cs', "cs.content_type = 'catalog' AND cs.content_id = t.id")
             ->where($where)
