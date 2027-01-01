@@ -73,7 +73,7 @@ if (!empty($topic['faq'])) {
             <a class="catalog-hero__button catalog-hero__button--primary" href="<?= Url::to(['catalog/list', 'category' => $category, 'topic' => $topic['slug']]) ?>">Alle Titel zu diesem Thema</a>
             <a class="catalog-hero__button" href="<?= Url::to(['catalog/index', 'category' => $category]) ?>">Alle Themen</a>
         </div>
-        <p class="text-muted"><small>Kuratierte Auswahl zur Orientierung. Preis und Verfügbarkeit findest du beim jeweiligen Anbieter (Amazon).</small></p>
+        <p class="text-muted mt-3 mb-0"><small>Kuratierte Auswahl zur Orientierung. Preis und Verfügbarkeit findest du beim jeweiligen Anbieter (Amazon).</small></p>
     </section>
 
     <?php if (!empty($topic['bullets'])): ?>

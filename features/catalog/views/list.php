@@ -102,7 +102,7 @@ $breadcrumbJsonLd = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbL
             <?= Html::a('Alle Lernmedien', ['catalog/list', 'category' => $category]) ?>
         <?php endif; ?>
     </div>
-    <p class="text-muted"><small>Kuratierte Auswahl zur Orientierung. Preis und Verfügbarkeit findest du bei Amazon.</small></p>
+    <p class="text-muted mt-2 mb-3"><small>Kuratierte Auswahl zur Orientierung. Preis und Verfügbarkeit findest du bei Amazon.</small></p>
 
     <div class="row cataloglist">
         <?php foreach ($models as $i => $model): ?>
