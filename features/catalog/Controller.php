@@ -162,7 +162,7 @@ final class Controller extends \yii\web\Controller
             'models' => $provider->getModels(),
             'pagination' => $provider->getPagination(),
             'sort' => $provider->getSort(),
-            'title' => $topicDef ? $topicDef['title'] : $this->getListTitle($category),
+            'title' => $this->getListTitle($category),
             'sidebarTitle' => $this->getSidebarTitle($category),
             'pageTitle' => $topicDef ? ($topicDef['metaTitle'] . ' – Alle Titel') : $this->getPageTitle($category, $provider),
             'metaDescription' => $topicDef ? $topicDef['metaDescription'] : $this->getMetaDescription($category, $provider),
@@ -214,6 +214,7 @@ final class Controller extends \yii\web\Controller
 
         return $this->render('@app/features/catalog/views/view', [
             'title' => $this->getListTitle($category),
+            'sidebarTitle' => $this->getSidebarTitle($category),
             'model' => $model,
             'amazonProductDetail' => $amazonProductDetail,
             'similars' => $similars,

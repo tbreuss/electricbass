@@ -3,6 +3,7 @@
 /**
  * @var yii\web\View $this
  * @var string $title
+ * @var string $sidebarTitle
  * @var string $category
  * @var string $pageTitle
  * @var string $metaDescription
@@ -12,7 +13,7 @@ use app\helpers\Html;
 use app\helpers\Url;
 
 $this->params['breadcrumbs'][] = ['label' => 'Katalog', 'url' => ['catalog/overview']];
-$this->params['breadcrumbs'][] = $title;
+$this->params['breadcrumbs'][] = $sidebarTitle;
 $this->params['pageTitle'] = $pageTitle;
 $this->params['metaDescription'] = $metaDescription;
 

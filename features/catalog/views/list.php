@@ -32,7 +32,7 @@ $activeTag = $filter['tag'] ?? '';
 $isTopicPage = is_array($topic ?? null);
 $this->title = $isTopicPage ? $topic['title'] . ' – Alle Titel | Katalog' : ($title . ($activeTag !== '' ? ' – ' . $activeTag : '') . ' | Katalog');
 $this->params['breadcrumbs'][] = ['label' => 'Katalog', 'url' => ['catalog/overview']];
-$this->params['breadcrumbs'][] = ['label' => $title, 'url' => ['catalog/index', 'category' => $category]];
+$this->params['breadcrumbs'][] = ['label' => $sidebarTitle, 'url' => ['catalog/index', 'category' => $category]];
 if ($isTopicPage) {
     $this->params['breadcrumbs'][] = ['label' => $topic['title'], 'url' => ['catalog/topic', 'topic' => $topic['slug']]];
     $this->params['breadcrumbs'][] = 'Alle Titel';

@@ -5,6 +5,7 @@
  * @var app\features\catalog\models\Catalog $model
  * @var app\components\AmazonProductDetail|null $amazonProductDetail
  * @var string $title
+ * @var string $sidebarTitle
  */
 
 use app\features\rating\RatingShare;
@@ -16,7 +17,7 @@ use yii\helpers\Markdown;
 
 $this->title = $model->title . ' | ' . $title . ' | Katalog';
 $this->params['breadcrumbs'][] = ['label' => 'Katalog', 'url' => Url::to(['catalog/overview'])];
-$this->params['breadcrumbs'][] = ['label' => $title, 'url' => Url::previous('catalog' . $model->category)];
+$this->params['breadcrumbs'][] = ['label' => $sidebarTitle, 'url' => Url::previous('catalog' . $model->category)];
 $this->params['breadcrumbs'][] = $model->title;
 
 $bookJsonLd = [
@@ -129,7 +130,7 @@ if (!empty($model->asin)) {
     <?= $this->render('@app/features/_partials/meta', [
             'categories' => [
                     ['label' => 'Katalog', 'url' => ['/catalog/overview']],
-                    ['label' => $title, 'url' => Url::previous('catalog' . $model->category)]
+                    ['label' => $sidebarTitle, 'url' => Url::previous('catalog' . $model->category)]
             ],
             'tags' => $model->tags,
     ]); ?>

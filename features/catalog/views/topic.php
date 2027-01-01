@@ -21,7 +21,7 @@ use app\helpers\Url;
 
 $this->title = $topic['title'] . ' | Katalog';
 $this->params['breadcrumbs'][] = ['label' => 'Katalog', 'url' => ['catalog/overview']];
-$this->params['breadcrumbs'][] = ['label' => $title, 'url' => ['catalog/index', 'category' => $category]];
+$this->params['breadcrumbs'][] = ['label' => $sidebarTitle, 'url' => ['catalog/index', 'category' => $category]];
 $this->params['breadcrumbs'][] = $topic['title'];
 $this->params['pageTitle'] = $topic['metaTitle'];
 $this->params['metaDescription'] = $topic['metaDescription'];
