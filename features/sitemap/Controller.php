@@ -27,8 +27,26 @@ final class Controller extends \yii\web\Controller
         $query = Search::getQueryObject();
         return $this->renderPartial('@app/features/sitemap/views/pages', [
             'query' => $query,
-            'staticPages' => $this->getStaticPages()
+            'staticPages' => array_merge($this->getStaticPages(), $this->getCatalogPages())
         ]);
+    }
+
+    /**
+     * @phpstan-return array<int, array{string, string}>
+     */
+    private function getCatalogPages(): array
+    {
+        $lastmod = date(\DateTime::ATOM, strtotime('2026-12-31 00:00'));
+        $pages = [];
+        foreach ([['catalog/overview'], ['catalog/index', 'category' => 'lehrbuecher'], ['catalog/list', 'category' => 'lehrbuecher'], ['catalog/all', 'category' => 'lehrbuecher'], ['catalog/index', 'category' => 'buecher'], ['catalog/list', 'category' => 'buecher'], ['catalog/all', 'category' => 'buecher']] as $route) {
+            $pages[] = [Url::to($route, true), $lastmod];
+        }
+        $topics = ['bass-schulen','rock-pop','blues','jazz','funk-groove','walking-bass','slap-bass','technik-fingeruebungen','metal-hard-rock','latin','play-alongs','songbooks-bands-alben','bass-compilations','artist-songbooks','allgemeine-musik-lehrbuecher'];
+        foreach ($topics as $topic) {
+            $pages[] = [Url::to(['catalog/topic', 'topic' => $topic], true), $lastmod];
+            $pages[] = [Url::to(['catalog/list', 'category' => 'lehrbuecher', 'topic' => $topic], true), $lastmod];
+        }
+        return $pages;
     }
 
     /**

@@ -10,9 +10,36 @@
  * @var app\features\catalog\models\Catalog[] $popular
  */
 
+use app\features\widgets\CanonicalLink;
 use app\helpers\Html;
+use app\helpers\JsonLd;
+use app\helpers\Url;
+
+$this->title = $title . ' | Katalog';
+$this->params['breadcrumbs'][] = ['label' => 'Katalog', 'url' => ['catalog/overview']];
+$this->params['breadcrumbs'][] = ['label' => $sidebarTitle, 'url' => ['catalog/index', 'category' => $category]];
+$this->params['breadcrumbs'][] = 'A–Z';
+CanonicalLink::widget(['isPaginated' => false, 'keepParams' => ['category']]);
+
+Yii::$app->view->registerMetaTag(['property' => 'og:type', 'content' => 'website'], 'og:type');
+Yii::$app->view->registerMetaTag(['property' => 'og:title', 'content' => $this->params['pageTitle']], 'og:title');
+Yii::$app->view->registerMetaTag(['property' => 'og:description', 'content' => $this->params['metaDescription']], 'og:description');
+Yii::$app->view->registerMetaTag(['property' => 'og:url', 'content' => Yii::$app->request->absoluteUrl], 'og:url');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:card', 'content' => 'summary'], 'twitter:card');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:title', 'content' => $this->params['pageTitle']], 'twitter:title');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:description', 'content' => $this->params['metaDescription']], 'twitter:description');
+$breadcrumbJsonLd = [
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Katalog', 'item' => Url::to(['catalog/overview'], true)],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => $sidebarTitle, 'item' => Url::to(['catalog/index', 'category' => $category], true)],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => 'A–Z', 'item' => Yii::$app->request->absoluteUrl],
+    ],
+];
 
 ?>
+<?= JsonLd::script($breadcrumbJsonLd) ?>
 <div class="content catalog-all">
     <h1><?= $title ?></h1>
     <div class="row">

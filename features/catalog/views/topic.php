@@ -17,6 +17,7 @@
 
 use app\features\widgets\CanonicalLink;
 use app\helpers\Html;
+use app\helpers\JsonLd;
 use app\helpers\Url;
 
 $this->title = $topic['title'] . ' | Katalog';
@@ -26,7 +27,41 @@ $this->params['breadcrumbs'][] = $topic['title'];
 $this->params['pageTitle'] = $topic['metaTitle'];
 $this->params['metaDescription'] = $topic['metaDescription'];
 CanonicalLink::widget(['isPaginated' => false, 'keepParams' => ['category', 'topic']]);
+
+Yii::$app->view->registerMetaTag(['property' => 'og:type', 'content' => 'website'], 'og:type');
+Yii::$app->view->registerMetaTag(['property' => 'og:title', 'content' => $this->params['pageTitle']], 'og:title');
+Yii::$app->view->registerMetaTag(['property' => 'og:description', 'content' => $this->params['metaDescription']], 'og:description');
+Yii::$app->view->registerMetaTag(['property' => 'og:url', 'content' => Yii::$app->request->absoluteUrl], 'og:url');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:card', 'content' => 'summary'], 'twitter:card');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:title', 'content' => $this->params['pageTitle']], 'twitter:title');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:description', 'content' => $this->params['metaDescription']], 'twitter:description');
+
+$breadcrumbJsonLd = [
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Katalog', 'item' => Url::to(['catalog/overview'], true)],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => $sidebarTitle, 'item' => Url::to(['catalog/index', 'category' => $category], true)],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $topic['title'], 'item' => Yii::$app->request->absoluteUrl],
+    ],
+];
+
+$faqJsonLd = null;
+if (!empty($topic['faq'])) {
+    $faqJsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => array_map(static fn(array $faq): array => [
+            '@type' => 'Question',
+            'name' => $faq['q'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['a']],
+        ], $topic['faq']),
+    ];
+}
 ?>
+
+<?= JsonLd::script($breadcrumbJsonLd) ?>
+<?php if ($faqJsonLd !== null): ?><?= JsonLd::script($faqJsonLd) ?><?php endif; ?>
 
 <div class="catalog-hub">
 
@@ -38,6 +73,7 @@ CanonicalLink::widget(['isPaginated' => false, 'keepParams' => ['category', 'top
             <a class="catalog-hero__button catalog-hero__button--primary" href="<?= Url::to(['catalog/list', 'category' => $category, 'topic' => $topic['slug']]) ?>">Alle Titel zu diesem Thema</a>
             <a class="catalog-hero__button" href="<?= Url::to(['catalog/index', 'category' => $category]) ?>">Alle Themen</a>
         </div>
+        <p class="text-muted"><small>Kuratierte Auswahl zur Orientierung. Preis und Verfügbarkeit findest du beim jeweiligen Anbieter (Amazon).</small></p>
     </section>
 
     <?php if (!empty($topic['bullets'])): ?>

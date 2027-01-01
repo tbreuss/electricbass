@@ -22,6 +22,7 @@ use app\features\widgets\CanonicalLink;
 use app\features\widgets\LinkPager;
 use app\features\widgets\ListSummary;
 use app\helpers\Html;
+use app\helpers\JsonLd;
 use app\helpers\Url;
 
 ?>
@@ -50,7 +51,30 @@ if ($isTopicPage) {
     $keepParams[] = 'tag';
 }
 CanonicalLink::widget(['isPaginated' => true, 'keepParams' => $keepParams]);
+
+Yii::$app->view->registerMetaTag(['property' => 'og:type', 'content' => 'website'], 'og:type');
+Yii::$app->view->registerMetaTag(['property' => 'og:title', 'content' => $this->params['pageTitle']], 'og:title');
+Yii::$app->view->registerMetaTag(['property' => 'og:description', 'content' => $this->params['metaDescription']], 'og:description');
+Yii::$app->view->registerMetaTag(['property' => 'og:url', 'content' => Yii::$app->request->absoluteUrl], 'og:url');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:card', 'content' => 'summary'], 'twitter:card');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:title', 'content' => $this->params['pageTitle']], 'twitter:title');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:description', 'content' => $this->params['metaDescription']], 'twitter:description');
+
+$breadcrumbItems = [
+    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Katalog', 'item' => Url::to(['catalog/overview'], true)],
+    ['@type' => 'ListItem', 'position' => 2, 'name' => $sidebarTitle, 'item' => Url::to(['catalog/index', 'category' => $category], true)],
+];
+$pos = 3;
+if ($isTopicPage) {
+    $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => $pos++, 'name' => $topic['title'], 'item' => Url::to(['catalog/topic', 'topic' => $topic['slug']], true)];
+    $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => $pos, 'name' => 'Alle Titel', 'item' => Yii::$app->request->absoluteUrl];
+} else {
+    $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => $pos, 'name' => 'Alle Titel', 'item' => Yii::$app->request->absoluteUrl];
+}
+$breadcrumbJsonLd = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $breadcrumbItems];
 ?>
+
+<?= JsonLd::script($breadcrumbJsonLd) ?>
 
 <div class="content-wrap">
 <div class="content">
@@ -70,7 +94,7 @@ CanonicalLink::widget(['isPaginated' => true, 'keepParams' => $keepParams]);
     <?= ListSummary::widget(['pagination' => $pagination, 'sort' => $sort]) ?>
 
     <div class="catalog-list-toolbar">
-        <?= Html::a('Übersicht von A-Z', ['catalog/all', 'category' => $category]) ?>
+        <?= Html::a('Übersicht von A–Z', ['catalog/all', 'category' => $category]) ?>
         <span aria-hidden="true">·</span>
         <?= Html::a('Themen-Übersicht', ['catalog/index', 'category' => $category]) ?>
         <?php if ($isTopicPage): ?>
@@ -78,6 +102,7 @@ CanonicalLink::widget(['isPaginated' => true, 'keepParams' => $keepParams]);
             <?= Html::a('Alle Lernmedien', ['catalog/list', 'category' => $category]) ?>
         <?php endif; ?>
     </div>
+    <p class="text-muted"><small>Kuratierte Auswahl zur Orientierung. Preis und Verfügbarkeit findest du bei Amazon.</small></p>
 
     <div class="row cataloglist">
         <?php foreach ($models as $i => $model): ?>
@@ -92,7 +117,7 @@ CanonicalLink::widget(['isPaginated' => true, 'keepParams' => $keepParams]);
                     <div class="cataloglist__title"><?= $model->title ?></div>
                 </a>
                 <?php if (!empty($model->asin)): ?>
-                    <a class="cataloglist__buy" href="<?= Url::to(['/affiliate/index', 'type' => 'catalog', 'id' => $model->id, 'placement' => 'listing']) ?>" target="_blank" rel="nofollow sponsored noopener">Bei Amazon kaufen<svg class="cataloglist__buyIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></a>
+                    <a class="cataloglist__buy" href="<?= Url::to(['/affiliate/index', 'type' => 'catalog', 'id' => $model->id, 'placement' => 'listing']) ?>" target="_blank" rel="nofollow sponsored noopener">Bei Amazon ansehen<svg class="cataloglist__buyIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></a>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>

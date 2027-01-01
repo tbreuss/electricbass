@@ -9,26 +9,46 @@
  * @var string $metaDescription
  */
 
+use app\features\widgets\CanonicalLink;
 use app\helpers\Html;
+use app\helpers\JsonLd;
 use app\helpers\Url;
 
 $this->params['breadcrumbs'][] = ['label' => 'Katalog', 'url' => ['catalog/overview']];
 $this->params['breadcrumbs'][] = $sidebarTitle;
 $this->params['pageTitle'] = $pageTitle;
 $this->params['metaDescription'] = $metaDescription;
+CanonicalLink::widget(['isPaginated' => false, 'keepParams' => ['category']]);
+
+Yii::$app->view->registerMetaTag(['property' => 'og:type', 'content' => 'website'], 'og:type');
+Yii::$app->view->registerMetaTag(['property' => 'og:title', 'content' => $this->params['pageTitle']], 'og:title');
+Yii::$app->view->registerMetaTag(['property' => 'og:description', 'content' => $this->params['metaDescription']], 'og:description');
+Yii::$app->view->registerMetaTag(['property' => 'og:url', 'content' => Yii::$app->request->absoluteUrl], 'og:url');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:card', 'content' => 'summary'], 'twitter:card');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:title', 'content' => $this->params['pageTitle']], 'twitter:title');
+Yii::$app->view->registerMetaTag(['name' => 'twitter:description', 'content' => $this->params['metaDescription']], 'twitter:description');
+$breadcrumbJsonLd = [
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Katalog', 'item' => Url::to(['catalog/overview'], true)],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => $sidebarTitle, 'item' => Yii::$app->request->absoluteUrl],
+    ],
+];
 
 if ($category !== 'lehrbuecher') {
     /** @var app\features\catalog\models\Catalog[] $picks */
     ?>
+    <?= JsonLd::script($breadcrumbJsonLd) ?>
     <div class="catalog-hub">
 
         <section class="catalog-topic-hero">
             <p class="catalog-topic-hero__eyebrow">Katalog · Bücher</p>
             <h1 class="catalog-topic-hero__title"><?= Html::encode($title) ?></h1>
-            <p class="catalog-topic-hero__lead">Biografien, Geschichte, Instrumentenkunde und Hintergrundwissen rund um E-Bass, Kontrabass und die Welt der tiefen Töne.</p>
+            <p class="catalog-topic-hero__lead">Kuratierter Überblick über Biografien, Geschichte und Instrumentenkunde rund um E-Bass und Kontrabass. Preis und Verfügbarkeit findest du jeweils bei Amazon.</p>
             <div class="catalog-topic-hero__actions">
                 <a class="catalog-hero__button catalog-hero__button--primary" href="<?= Url::to(['catalog/list', 'category' => $category]) ?>">Alle Titel durchsuchen</a>
-                <a class="catalog-hero__button" href="<?= Url::to(['catalog/all', 'category' => $category]) ?>">Übersicht von A-Z</a>
+                <a class="catalog-hero__button" href="<?= Url::to(['catalog/all', 'category' => $category]) ?>">Übersicht von A–Z</a>
             </div>
         </section>
 
@@ -92,7 +112,7 @@ if ($category !== 'lehrbuecher') {
     return;
 }
 
-// Roter Faden (Bonedo-Gliederung): 6 Hauptgruppen.
+// Roter Faden (Bonedo-Gliederung): 6 Bereiche.
 // Gruppe 2 ist eine flache, beliebig erweiterbare Liste (Genres / Techniken / Themen).
 $specificTopics = [
     ['slug' => 'rock-pop', 'eyebrow' => 'Genre', 'title' => 'Rock & Pop', 'text' => 'Grooves, Riffs und stiltypische Linien für Band und Jam.'],
@@ -114,19 +134,21 @@ $bookTypeTopics = [
 ];
 ?>
 
+<?= JsonLd::script($breadcrumbJsonLd) ?>
+
 <div class="catalog-hub">
 
     <section class="catalog-hero">
         <p class="catalog-hero__eyebrow">Katalog</p>
-        <h1 class="catalog-hero__title">Finde das Lernmaterial,<br>das dich wirklich weiterbringt.</h1>
-        <p class="catalog-hero__lead">Lehrbücher für E-Bass, geordnet wie in guten Fachartikeln: Bass-Schulen, spezifische Themen, Songbooks, Compilations und allgemeine Musik-Lehrbücher.</p>
+        <h1 class="catalog-hero__title">Finde das Lernmaterial,<br>das zu dir passt.</h1>
+        <p class="catalog-hero__lead">Kuratierter Überblick über Lehrbücher für E-Bass: nach Themen geordnet, damit du schneller das passende Material findest. Preis und Verfügbarkeit siehst du jeweils bei Amazon.</p>
         <div class="catalog-hero__actions">
             <a class="catalog-hero__button catalog-hero__button--primary" href="<?= Url::to(['catalog/topic', 'topic' => 'bass-schulen']) ?>">Allgemeine Bass-Schulen</a>
             <a class="catalog-hero__button" href="<?= Url::to(['catalog/list', 'category' => $category]) ?>">Alle Titel durchsuchen</a>
         </div>
         <div class="catalog-hero__stats">
             <span class="catalog-hero__stat"><strong>500+</strong> Lernmedien</span>
-            <span class="catalog-hero__stat"><strong>6</strong> Hauptgruppen</span>
+            <span class="catalog-hero__stat"><strong>6</strong> Bereiche</span>
             <span class="catalog-hero__stat"><strong>1</strong> Ziel: besser Bass spielen</span>
         </div>
     </section>

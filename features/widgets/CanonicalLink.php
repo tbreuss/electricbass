@@ -30,12 +30,10 @@ class CanonicalLink extends Widget
             $url['page'] = $queryParams['page'];
         }
 
-        if (Yii::$app->request->url !== Url::to($url)) {
-            $absUrl = str_replace(['https://', 'http://', 'www.'], '', Url::to($url, 'https'));
-            Yii::$app->view->registerLinkTag([
-                'rel' => 'canonical',
-                'href' => 'https://www.' . $absUrl,
-            ]);
-        }
+        $absUrl = str_replace(['https://', 'http://', 'www.'], '', Url::to($url, 'https'));
+        Yii::$app->view->registerLinkTag([
+            'rel' => 'canonical',
+            'href' => 'https://www.' . $absUrl,
+        ]);
     }
 }

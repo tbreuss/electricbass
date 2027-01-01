@@ -159,14 +159,38 @@ final class Controller extends \yii\web\Controller
         $latest = Catalog::findLatest($category, 5, 0, $scopeFilter);
         $popular = Catalog::findPopular($category, 5, 0, $scopeFilter);
 
+        $pageTitle = $this->getPageTitle($category, $provider);
+        $metaDescription = $this->getMetaDescription($category, $provider);
+        if ($topicDef) {
+            $pageTitle = $topicDef['metaTitle'] . ' – Alle Titel';
+            $metaDescription = $topicDef['metaDescription'] . ' Alle passenden Titel im Überblick.';
+        } else {
+            $activeFilterLabel = '';
+            foreach (['tag' => $tag, 'autor' => $autor, 'publisher' => $publisher, 'series' => $series] as $k => $v) {
+                if ($v !== '') { $activeFilterLabel = $v; break; }
+            }
+            if ($activeFilterLabel !== '') {
+                $base = $this->getListTitle($category);
+                $pageTitle = $base . ' – ' . $activeFilterLabel;
+                $suffix = $category === 'buecher'
+                    ? 'Finde passende Bücher über Bass und Bassisten.'
+                    : 'Finde passende Lehrbücher und Lernmedien für E-Bass.';
+                $metaDescription = $base . ' gefiltert nach ' . $activeFilterLabel . '. ' . $suffix;
+            }
+        }
+
+        if (!$topicDef && (!empty($autor) || !empty($publisher) || !empty($series) || !empty($tag))) {
+            Yii::$app->view->registerMetaTag(['name' => 'robots', 'content' => 'noindex,follow'], 'robots');
+        }
+
         return $this->render('@app/features/catalog/views/list', [
             'models' => $provider->getModels(),
             'pagination' => $provider->getPagination(),
             'sort' => $provider->getSort(),
             'title' => $this->getListTitle($category),
             'sidebarTitle' => $this->getSidebarTitle($category),
-            'pageTitle' => $topicDef ? ($topicDef['metaTitle'] . ' – Alle Titel') : $this->getPageTitle($category, $provider),
-            'metaDescription' => $topicDef ? $topicDef['metaDescription'] : $this->getMetaDescription($category, $provider),
+            'pageTitle' => $pageTitle,
+            'metaDescription' => $metaDescription,
             'filter' => $filter,
             'category' => $category,
             'context' => $this->getContext($category),
@@ -545,8 +569,8 @@ final class Controller extends \yii\web\Controller
     protected function getListTitleForAtoZ(string $category): string
     {
         $categories = [
-            'lehrbuecher' => 'Lehrbücher & Lernmedien für E-Bass von A-Z',
-            'buecher' => 'Bücher über Bass & Bassisten von A-Z',
+            'lehrbuecher' => 'Lehrbücher & Lernmedien für E-Bass von A–Z',
+            'buecher' => 'Bücher über Bass & Bassisten von A–Z',
         ];
         return $categories[$category] ?? 'Alle';
     }
@@ -554,8 +578,8 @@ final class Controller extends \yii\web\Controller
     protected function getPageTitleForAtoZ(string $category): string
     {
         $categories = [
-            'lehrbuecher' => 'Lehrbücher & Lernmedien zum E-Bass lernen',
-            'buecher' => 'Bücher über Bass, Bassisten und Musik',
+            'lehrbuecher' => 'Lehrbücher & Lernmedien für E-Bass von A–Z',
+            'buecher' => 'Bücher über Bass & Bassisten von A–Z',
         ];
         return $categories[$category] ?? 'Alle';
     }
@@ -563,8 +587,8 @@ final class Controller extends \yii\web\Controller
     protected function getMetaDescriptionForAtoZ(string $category): string
     {
         $categories = [
-            'lehrbuecher' => 'Du willst E-Bass lernen? Hier findest du Lehrbücher und Lernmedien – als Buch, mit CD/DVD oder Download. Mit Noten, TABs und Playalongs.',
-            'buecher' => 'Bücher über Bass und Bassisten: Biografien, Geschichte, Instrumentenkunde und Hintergründe für Musikinteressierte.',
+            'lehrbuecher' => 'Alle Lehrbücher und Lernmedien für E-Bass im Überblick: alphabetisches A–Z-Verzeichnis mit Bass-Schulen, Songbooks und mehr.',
+            'buecher' => 'Alle Bücher über Bass und Bassisten im Überblick: alphabetisches A–Z-Verzeichnis mit Biografien, Geschichte und Instrumentenkunde.',
         ];
         return $categories[$category] ?? 'Alle';
     }
