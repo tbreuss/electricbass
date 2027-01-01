@@ -99,17 +99,18 @@ $specificTopics = [
     ['slug' => 'blues', 'eyebrow' => 'Genre', 'title' => 'Blues', 'text' => '12-Takt, Shuffle-Grooves und Turnarounds.'],
     ['slug' => 'jazz', 'eyebrow' => 'Genre', 'title' => 'Jazz', 'text' => 'Standards, Linien und sichere Begleitung.'],
     ['slug' => 'funk-groove', 'eyebrow' => 'Genre', 'title' => 'Funk, Soul & Groove', 'text' => 'Timing, Ghost Notes und tragende Basslines.'],
-    ['slug' => 'jazz-walking-bass', 'eyebrow' => 'Genre', 'title' => 'Jazz & Walking Bass', 'text' => 'Walking Lines, Akkordtöne und Standards.'],
-    ['slug' => 'slap-technik', 'eyebrow' => 'Spieltechnik', 'title' => 'Slap & Technik', 'text' => 'Thumb, Pop, Fingertechnik und gezielte Kontrolle.'],
+    ['slug' => 'walking-bass', 'eyebrow' => 'Thema', 'title' => 'Walking Bass', 'text' => 'Walking Lines, Akkordtöne und sichere Begleitung.'],
+    ['slug' => 'slap-bass', 'eyebrow' => 'Spieltechnik', 'title' => 'Slap-Bass', 'text' => 'Thumb, Pop und groovige Slap-Linien.'],
+    ['slug' => 'technik-fingeruebungen', 'eyebrow' => 'Spieltechnik', 'title' => 'Technik & Fingerübungen', 'text' => 'Fingerfitness, Koordination und saubere Ausführung.'],
     ['slug' => 'metal-hard-rock', 'eyebrow' => 'Genre', 'title' => 'Metal & Hard Rock', 'text' => 'Harte Riffs und treibende Linien mit Druck.'],
     ['slug' => 'latin', 'eyebrow' => 'Genre', 'title' => 'Latin, Bossa & Samba', 'text' => 'Clave, Tumbao und leichte, perkussive Grooves.'],
     ['slug' => 'play-alongs', 'eyebrow' => 'Thema', 'title' => 'Üben mit Play-Alongs', 'text' => 'Mit Begleitung üben und musikalisch besser werden.'],
 ];
 $bookTypeTopics = [
-    ['slug' => 'songbooks-bands-alben', 'eyebrow' => 'Gruppe 3', 'title' => 'Songbooks von Bands, Artists & Alben', 'text' => 'Exakte Transkriptionen zu Band, Artist oder Album.'],
-    ['slug' => 'bass-compilations', 'eyebrow' => 'Gruppe 4', 'title' => 'Compilations & Sampler', 'text' => 'Thematische Sampler (Genre/Technik) mit Songs verschiedener Künstler.'],
-    ['slug' => 'artist-songbooks', 'eyebrow' => 'Gruppe 5', 'title' => 'Songbooks von Bassisten & Bassistinnen', 'text' => 'Stil und Linien einzelner Bassisten – von Jaco Pastorius bis Flea.'],
-    ['slug' => 'allgemeine-musik-lehrbuecher', 'eyebrow' => 'Gruppe 6', 'title' => 'Allgemeine Musik-Lehrbücher', 'text' => 'Instrumentunabhängig: Harmonielehre, Rhythmik, Improvisation.'],
+    ['slug' => 'songbooks-bands-alben', 'eyebrow' => 'Songbooks', 'title' => 'Songbooks von Bands, Artists & Alben', 'text' => 'Exakte Transkriptionen zu Band, Artist oder Album.'],
+    ['slug' => 'bass-compilations', 'eyebrow' => 'Sampler', 'title' => 'Compilations & Sampler', 'text' => 'Thematische Sampler (Genre/Technik) mit Songs verschiedener Künstler.'],
+    ['slug' => 'artist-songbooks', 'eyebrow' => 'Artist-Songbooks', 'title' => 'Songbooks von Bassisten & Bassistinnen', 'text' => 'Stil und Linien einzelner Bassisten – von Jaco Pastorius bis Flea.'],
+    ['slug' => 'allgemeine-musik-lehrbuecher', 'eyebrow' => 'Musiklehre', 'title' => 'Allgemeine Musik-Lehrbücher', 'text' => 'Instrumentunabhängig: Harmonielehre, Rhythmik, Improvisation.'],
 ];
 ?>
 
@@ -132,7 +133,7 @@ $bookTypeTopics = [
 
     <section class="catalog-section">
         <div class="catalog-section__head">
-            <p class="catalog-section__eyebrow">Gruppe 1 · Allgemeine Bass-Schulen</p>
+            <p class="catalog-section__eyebrow">Einstieg</p>
             <h2 class="catalog-section__title">Der Einstieg ins Bassspielen</h2>
             <p class="catalog-section__text">Der strukturierte Einstieg und die solide Basis für alles Weitere.</p>
         </div>
@@ -152,7 +153,7 @@ $bookTypeTopics = [
 
     <section class="catalog-section">
         <div class="catalog-section__head">
-            <p class="catalog-section__eyebrow">Gruppe 2 · Spezifische Themen</p>
+            <p class="catalog-section__eyebrow">Spezifische Themen</p>
             <h2 class="catalog-section__title">Bass-Lehrbücher zu Genre &amp; Spieltechnik</h2>
             <p class="catalog-section__text">Flache Liste nach Spieltechnik, Genre und Thema – wähle dein aktuelles Lernziel.</p>
         </div>
@@ -170,7 +171,7 @@ $bookTypeTopics = [
 
     <section class="catalog-section">
         <div class="catalog-section__head">
-            <p class="catalog-section__eyebrow">Gruppen 3–6 · Nach Art des Buchs</p>
+            <p class="catalog-section__eyebrow">Nach Art des Buchs</p>
             <h2 class="catalog-section__title">Songbooks, Sampler &amp; Musik-Lehrbücher</h2>
             <p class="catalog-section__text">Vom Album-Songbook bis zur allgemeinen Musiktheorie – je nachdem, wie du lernen willst.</p>
         </div>
