@@ -22,6 +22,13 @@ return [
     'katalog/alben/<id>' => 'album/view',
     'katalog/alben' => 'album/index',
     'katalog/<category>/index' => 'catalog/all',
+    [
+        'pattern' => 'katalog/lehrbuecher/alle/<topic:bass-schulen|rock-pop-blues|funk-groove|jazz-walking-bass|slap-technik|metal-hard-rock|latin|play-alongs|songbooks-bands-alben|bass-compilations|artist-songbooks|allgemeine-musik-lehrbuecher>',
+        'route' => 'catalog/list',
+        'defaults' => ['category' => 'lehrbuecher'],
+    ],
+    'katalog/<category>/alle' => 'catalog/list',
+    'katalog/lehrbuecher/<topic:bass-schulen|rock-pop-blues|funk-groove|jazz-walking-bass|slap-technik|metal-hard-rock|latin|play-alongs|songbooks-bands-alben|bass-compilations|artist-songbooks|allgemeine-musik-lehrbuecher>' => 'catalog/topic',
     'katalog/<category>/<id>' => 'catalog/view',
     'katalog/<category>' => 'catalog/index',
     'katalog' => 'catalog/overview',

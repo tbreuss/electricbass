@@ -75,8 +75,27 @@ final class Controller extends \yii\web\Controller
             return $this->redirect(['catalog/index', 'category' => 'lehrbuecher'], 301);
         }
 
-        if (array_diff_key(Yii::$app->request->getQueryParams(), ['category' => ''])) {
-            throw new GoneHttpException();
+        $this->layout = 'empty';
+        return $this->render('@app/features/catalog/views/index', [
+            'title' => $this->getListTitle($category),
+            'category' => $category,
+            'pageTitle' => $this->getHubPageTitle($category),
+            'metaDescription' => $this->getHubMetaDescription($category),
+        ]);
+    }
+
+    public function actionList(string $category, ?string $topic = null): string|\yii\web\Response
+    {
+        if ($category === 'dvds') {
+            return $this->redirect($topic ? ['catalog/list', 'category' => 'lehrbuecher', 'topic' => $topic] : ['catalog/list', 'category' => 'lehrbuecher'], 301);
+        }
+
+        $topicDef = null;
+        if ($topic !== null) {
+            $topicDef = $this->getTopicDefinition($topic);
+            if ($topicDef === null || $category !== 'lehrbuecher') {
+                throw new GoneHttpException();
+            }
         }
 
         $defaults = [
@@ -85,13 +104,19 @@ final class Controller extends \yii\web\Controller
             'autor' => '',
             'publisher' => '',
             'series' => '',
+            'tag' => '',
         ];
 
-        $page = (int)Yii::$app->request->getBodyParam('page', $defaults['page']);
-        $sort = Yii::$app->request->getBodyParam('sort', $defaults['sort']);
-        $autor = Yii::$app->request->getBodyParam('autor', $defaults['autor']);
-        $publisher = Yii::$app->request->getBodyParam('publisher', $defaults['publisher']);
-        $series = Yii::$app->request->getBodyParam('series', $defaults['series']);
+        if (array_diff_key(Yii::$app->request->getQueryParams(), array_merge(['category' => '', 'topic' => ''], $defaults))) {
+            throw new GoneHttpException();
+        }
+
+        $page = (int)Yii::$app->request->getBodyParam('page', Yii::$app->request->getQueryParam('page', $defaults['page']));
+        $sort = (string)Yii::$app->request->getBodyParam('sort', Yii::$app->request->getQueryParam('sort', $defaults['sort']));
+        $autor = (string)Yii::$app->request->getBodyParam('autor', Yii::$app->request->getQueryParam('autor', $defaults['autor']));
+        $publisher = (string)Yii::$app->request->getBodyParam('publisher', Yii::$app->request->getQueryParam('publisher', $defaults['publisher']));
+        $series = (string)Yii::$app->request->getBodyParam('series', Yii::$app->request->getQueryParam('series', $defaults['series']));
+        $tag = (string)Yii::$app->request->getBodyParam('tag', Yii::$app->request->getQueryParam('tag', $defaults['tag']));
 
         $filter = [];
 
@@ -103,6 +128,12 @@ final class Controller extends \yii\web\Controller
         }
         if (!empty($series)) {
             $filter['series'] = $series;
+        }
+        if ($topicDef !== null) {
+            $filter = array_merge($filter, $this->topicFilter($topicDef));
+            $tag = is_array($topicDef['tag'] ?? null) ? implode(',', $topicDef['tag']) : (string)($topicDef['tag'] ?? '');
+        } elseif (!empty($tag)) {
+            $filter['tag'] = $tag;
         }
 
         $provider = Catalog::getActiveDataProvider(
@@ -119,19 +150,21 @@ final class Controller extends \yii\web\Controller
         $latest = Catalog::findLatest($category, 10);
         $popular = Catalog::findPopular($category, 10);
 
-        return $this->render('@app/features/catalog/views/index', [
+        return $this->render('@app/features/catalog/views/list', [
             'models' => $provider->getModels(),
             'pagination' => $provider->getPagination(),
             'sort' => $provider->getSort(),
-            'title' => $this->getListTitle($category),
+            'title' => $topicDef ? $topicDef['title'] : $this->getListTitle($category),
             'sidebarTitle' => $this->getSidebarTitle($category),
-            'pageTitle' => $this->getPageTitle($category, $provider),
-            'metaDescription' => $this->getMetaDescription($category, $provider),
+            'pageTitle' => $topicDef ? ($topicDef['metaTitle'] . ' – Alle Titel') : $this->getPageTitle($category, $provider),
+            'metaDescription' => $topicDef ? $topicDef['metaDescription'] : $this->getMetaDescription($category, $provider),
             'filter' => $filter,
             'category' => $category,
             'context' => $this->getContext($category),
             'latest' => $latest,
             'popular' => $popular,
+            'picks' => [],
+            'topic' => $topicDef,
             'urlFragments' => [
                 'applied' => [
                     'page' => $page,
@@ -139,6 +172,7 @@ final class Controller extends \yii\web\Controller
                     'autor' => $autor,
                     'publisher' => $publisher,
                     'series' => $series,
+                    'tag' => $tag,
                 ],
                 'defaults' => $defaults,
             ],
@@ -179,20 +213,234 @@ final class Controller extends \yii\web\Controller
         ]);
     }
 
-    private function getAmazonDetail(string $asin): ?AmazonProductDetail
-    {
-        try {
-            return AmazonProductDetail::createByAsin($asin);
-        } catch (ApiException $e) {
-        } catch (Throwable $e) {
-        }
-        return null;
-    }
-
     public function actionOverview(): string
     {
         $this->layout = 'onecol';
         return $this->render('@app/features/catalog/views/overview');
+    }
+
+    public function actionTopic(string $topic): string|\yii\web\Response
+    {
+        $topicDef = $this->getTopicDefinition($topic);
+        if ($topicDef === null) {
+            throw new GoneHttpException();
+        }
+
+        $category = 'lehrbuecher';
+        $this->layout = 'empty';
+
+        $latest = Catalog::findLatest($category, 10);
+        $popular = Catalog::findPopular($category, 10);
+        $pickProvider = Catalog::getActiveDataProvider(page: 1, sort: '-rating', category: $category, filter: $this->topicFilter($topicDef));
+        $picks = array_slice($pickProvider->getModels(), 0, 8);
+
+        return $this->render('@app/features/catalog/views/topic', [
+            'title' => $this->getListTitle($category),
+            'sidebarTitle' => $this->getSidebarTitle($category),
+            'pageTitle' => $topicDef['metaTitle'],
+            'metaDescription' => $topicDef['metaDescription'],
+            'filter' => $this->topicFilter($topicDef),
+            'category' => $category,
+            'context' => $this->getContext($category),
+            'latest' => $latest,
+            'popular' => $popular,
+            'picks' => $picks,
+            'topic' => $topicDef,
+        ]);
+    }
+
+    /**
+     * @return array{slug:string,tag:string,title:string,metaTitle:string,metaDescription:string,intro:string}|null
+     */
+    protected function getTopicDefinition(string $topic): ?array
+    {
+        // Roter Faden: Bonedo-Gliederung (6 Hauptgruppen).
+        // Gruppe 2 "Spezifische Themen" ist bewusst eine flache, beliebig erweiterbare Liste
+        // (Genres / Spieltechniken / Themen) - neue Themen hier einfach als Eintrag ergänzen.
+        $topics = [
+            // 1) Allgemeine Bass-Schulen
+            'bass-schulen' => [
+                'slug' => 'bass-schulen',
+                'tag' => ['Anfänger', 'Grundlagen'],
+                'title' => 'Allgemeine Bass-Schulen',
+                'metaTitle' => 'Allgemeine Bass-Schulen – E-Bass lernen von Grund auf',
+                'metaDescription' => 'Allgemeine Bass-Schulen für E-Bass: strukturierter Einstieg mit Grundlagen, Technik, Grooves und Übungen.',
+                'intro' => 'Eine gute Bass-Schule bringt dich Schritt für Schritt weiter: Technik, Timing, Rhythmus und erste Songs in sauberer Reihenfolge.',
+                'bullets' => ['Strukturierter Aufbau statt Zufallsübungen', 'Technik, Timing und erste Grooves', 'Oft mit Noten, TABs und Play-Alongs'],
+                'faq' => [
+                    ['q' => 'Brauche ich Notenkenntnisse für den Start?', 'a' => 'Nein. Viele Bass-Schulen arbeiten mit TABs und Begleitaufnahmen. Noten sind hilfreich, aber kein Muss.'],
+                    ['q' => 'Wie lange brauche ich für eine Bass-Schule?', 'a' => 'Das hängt vom Tempo ab. Plane lieber regelmässig kurze Einheiten als selten lange.'],
+                ],
+                'lessonLinks' => [['label' => 'Lernpfad: Grundlagen', 'url' => '/lektionen/grundlagen']],
+            ],
+            // 2) Spezifische Themen (flache Liste: Genres / Techniken / Themen)
+            'rock-pop-blues' => [
+                'slug' => 'rock-pop-blues',
+                'tag' => ['Rock', 'Pop', 'Blues'],
+                'title' => 'Rock, Pop & Blues',
+                'metaTitle' => 'Rock, Pop & Blues Bass – Lehrbücher zu spezifischen Themen',
+                'metaDescription' => 'Bass-Lehrbücher zu Rock, Pop und Blues: Grooves, Riffs und stiltypische Linien für Band und Jam.',
+                'intro' => 'Spezifisches Thema Rock, Pop & Blues: Hier findest du Lernmaterial mit den typischen Grooves, Riffs und Linien dieser Stilrichtungen.',
+                'bullets' => ['Stiltypische Grooves und Basslinien', 'Lernen mit Songs statt nur Übungen', 'Für Band, Jam und Repertoire'],
+                'faq' => [
+                    ['q' => 'Für welches Level sind Rock-/Pop-Bücher?', 'a' => 'Sehr unterschiedlich. Achte auf Angaben zu Niveau, Sprache und ob TABs/Play-Alongs enthalten sind.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Rock & Pop', 'url' => '/lektionen/rock-pop'], ['label' => 'Lektionen: Blues', 'url' => '/lektionen/blues']],
+            ],
+            'funk-groove' => [
+                'slug' => 'funk-groove',
+                'tag' => ['Funk', 'Groove', 'Motown'],
+                'title' => 'Funk, Soul & Groove',
+                'metaTitle' => 'Funk & Groove Bass – spezifische Themen: Timing und Feel',
+                'metaDescription' => 'Funk-, Soul- und Groove-Bass: Lehrbücher für Timing, Ghost Notes und tragende Basslines.',
+                'intro' => 'Spezifisches Thema Funk & Groove: Timing, Dämpfung und Feel – die Zutaten für lockere, treibende Basslines.',
+                'bullets' => ['Ghost Notes und rhythmische Präzision', 'Funk-, Soul- und Motown-Grooves', 'Besseres Zusammenspiel mit Drums'],
+                'faq' => [
+                    ['q' => 'Was zählt bei Funk am meisten?', 'a' => 'Timing und Dämpfung. Die Noten sind das eine – dein Anschlag macht den Groove.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Rhythmus', 'url' => '/lektionen/rhythmik']],
+            ],
+            'jazz-walking-bass' => [
+                'slug' => 'jazz-walking-bass',
+                'tag' => ['Jazz', 'Walking Bass'],
+                'title' => 'Jazz & Walking Bass',
+                'metaTitle' => 'Jazz & Walking Bass – spezifische Themen für E-Bass',
+                'metaDescription' => 'Walking Bass und Jazz: Lehrbücher für Akkordtöne, Linienbau, Standards und sicheres Begleiten.',
+                'intro' => 'Spezifisches Thema Jazz & Walking Bass: Akordtöne, Durchgangstöne und Linien, die tragen – von Standards bis Blues.',
+                'bullets' => ['Walking Lines Schritt für Schritt aufbauen', 'Akkordtöne und Harmonieverständnis', 'Auch für Blues und Swing hilfreich'],
+                'faq' => [
+                    ['q' => 'Brauche ich Jazz-Theorie?', 'a' => 'Grundlagen helfen sehr. Gute Lehrbücher führen dich aber über Akkordtöne und Formen heran.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Blues', 'url' => '/lektionen/blues'], ['label' => 'Lektionen: Arpeggios', 'url' => '/lektionen/arpeggio']],
+            ],
+            'slap-technik' => [
+                'slug' => 'slap-technik',
+                'tag' => ['Slaptechnik', 'Fingerübung'],
+                'title' => 'Slap & Technik',
+                'metaTitle' => 'Slap & Technik – spezifische Themen: Slap, Pop und Übungen',
+                'metaDescription' => 'Slap- und Technik-Lehrbücher: Thumb, Pop, Fingerübungen und saubere Kontrolle auf dem E-Bass.',
+                'intro' => 'Spezifisches Thema Technik: von Slap und Pop bis zu Fingerübungen für Sauberkeit, Tempo und Kontrolle.',
+                'bullets' => ['Thumb/Slap und Pop sauber aufbauen', 'Fingerübungen für Kontrolle', 'Technik gezielt verbessern'],
+                'faq' => [
+                    ['q' => 'Kann ich Slap als Anfänger lernen?', 'a' => 'Die Basics ja. Ein stabiles Timing hilft, damit die Technik nicht verkrampft wird.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Spieltechniken', 'url' => '/lektionen/spieltechniken'], ['label' => 'Lektionen: Fingerübungen', 'url' => '/lektionen/fitness']],
+            ],
+            'metal-hard-rock' => [
+                'slug' => 'metal-hard-rock',
+                'tag' => ['Metal', 'Hard Rock'],
+                'title' => 'Metal & Hard Rock',
+                'metaTitle' => 'Metal & Hard Rock Bass – spezifische Themen',
+                'metaDescription' => 'Metal- und Hard-Rock-Bass: Lehrbücher und Songmaterial für harte Riffs und treibende Linien.',
+                'intro' => 'Spezifisches Thema Metal & Hard Rock: kraftvolle Riffs, tightes Timing und Linien mit Druck.',
+                'bullets' => ['Harte Riffs und treibende Achtel', 'Für Metal- und Rock-Repertoire', 'Timing mit schnellen Drums trainieren'],
+                'faq' => [
+                    ['q' => 'Ist Metal-Bass nur für Fortgeschrittene?', 'a' => 'Nein, es gibt auch einfache Metal-/Rock-Grooves. Tempo und Präzision sind die Herausforderung.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Rock & Pop', 'url' => '/lektionen/rock-pop']],
+            ],
+            'latin' => [
+                'slug' => 'latin',
+                'tag' => ['Latin'],
+                'title' => 'Latin, Bossa & Samba',
+                'metaTitle' => 'Latin Bass – Bossa, Samba und Tumbao lernen',
+                'metaDescription' => 'Latin-Bass lernen: Lehrbücher für Bossa Nova, Samba, Tumbao und Clave-basierte Grooves.',
+                'intro' => 'Spezifisches Thema Latin: Clavegefühl, Tumbao und die leichten, perkussiven Grooves von Bossa Nova und Samba.',
+                'bullets' => ['Clave und Tumbao verstehen', 'Bossa- und Samba-Grooves', 'Leichter Anschlag, klarer Rhythmus'],
+                'faq' => [
+                    ['q' => 'Was brauche ich für Latin-Bass?', 'a' => 'Vor allem Rhythmusgefühl und ein Gespür für die Clave. Technik darf dabei bewusst leicht bleiben.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Rhythmus', 'url' => '/lektionen/rhythmik']],
+            ],
+            'play-alongs' => [
+                'slug' => 'play-alongs',
+                'tag' => ['Bass Play-Along', 'Play Along'],
+                'title' => 'Üben mit Play-Alongs',
+                'metaTitle' => 'Play-Alongs als spezifisches Thema – mit Begleitung üben',
+                'metaDescription' => 'Play-Alongs für E-Bass: mit Begleitung üben, Timing und Sicherheit im musikalischen Kontext verbessern.',
+                'intro' => 'Spezifisches Thema Play-Alongs: Üben im musikalischen Kontext statt isolierter Übungen.',
+                'bullets' => ['Mit Begleitung spielen lernen', 'Timing und Sicherheit verbessern', 'Ideal als Ergänzung zu Lehrbuch/Unterricht'],
+                'faq' => [
+                    ['q' => 'Ersetzt ein Play-Along ein Lehrbuch?', 'a' => 'Meist nicht. Die Kombi aus Lehrbuch (Technik) und Play-Along (Anwendung) ist am effektivsten.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Üben', 'url' => '/lektionen/ueben']],
+            ],
+            // 3) Songbooks von Bands/Artists, Alben
+            'songbooks-bands-alben' => [
+                'slug' => 'songbooks-bands-alben',
+                'tag' => ['Bass Recorded Versions'],
+                'title' => 'Songbooks von Bands, Artists & Alben',
+                'metaTitle' => 'E-Bass Songbooks von Bands & Alben – Bass Recorded Versions',
+                'metaDescription' => 'E-Bass-Songbooks von Bands, Artists und Alben: Original-Basslines und bekannte Songs nachspielen.',
+                'intro' => 'Songbooks mit Original-Transkriptionen: Lerne bekannte Songs und echte Basslines von Band und Album.',
+                'bullets' => ['Songs von Bands und Artists', 'Original-Basslines statt vereinfachte Übungen', 'Repertoire für Band und zu Hause'],
+                'faq' => [
+                    ['q' => 'Sind Noten oder TABs enthalten?', 'a' => 'Viele Songbooks enthalten Noten und/oder TABs. Prüfe die Details beim jeweiligen Titel.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Bass-Riffs', 'url' => '/lektionen/bassriff']],
+            ],
+            // 4) Bass Compilations (Titelmuster: Best of / Collection / Compilation)
+            'bass-compilations' => [
+                'slug' => 'bass-compilations',
+                'tag' => [],
+                'titleLike' => ['Best of', 'Collection', 'Compilation'],
+                'title' => 'Bass Compilations',
+                'metaTitle' => 'Bass Compilations – Best-of- und Collection-Bücher für E-Bass',
+                'metaDescription' => 'Bass Compilations: Best-of-Songbooks und Collections mit vielen Songs eines Artists oder einer Band.',
+                'intro' => 'Compilations sammeln viele Stücke eines Artists oder einer Band in einem Buch – ideal zum Repertoire aufbauen und Vergleichen.',
+                'bullets' => ['Viele Songs in einem Buch', 'Best-of- und Collection-Ausgaben', 'Gut zum Nachspielen und Vergleichen'],
+                'faq' => [
+                    ['q' => 'Was ist der Unterschied zu Songbooks?', 'a' => 'Songbooks bilden oft ein Album/Artist-Programm ab, Compilations sind Sammlungen über mehrere Alben hinweg. In der Praxis überlappen sie sich.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Bass-Riffs', 'url' => '/lektionen/bassriff']],
+            ],
+            // 5) Songbooks eines bestimmten Bassisten / einer bestimmten Bassistin
+            'artist-songbooks' => [
+                'slug' => 'artist-songbooks',
+                'tag' => ['Jaco Pastorius', 'Flea', 'Jack Bruce', 'Victor Wooten', 'Marcus Miller', 'Stanley Clarke', 'Sting'],
+                'title' => 'Songbooks von Bassisten & Bassistinnen',
+                'metaTitle' => 'Songbooks von Bassisten – Jaco, Flea & Co. für E-Bass',
+                'metaDescription' => 'Songbooks und Transkriptionen einzelner Bassisten und Bassistinnen: Stil, Linien und Signature-Sounds lernen.',
+                'intro' => 'Wenn dich ein bestimmter Bassist oder eine bestimmte Bassistin inspiriert: Hier findest du Songbooks und Material zu ihrem Spiel.',
+                'bullets' => ['Stil und Linien einzelner Bassisten', 'Von Jaco Pastorius bis Flea', 'Signature-Techniken direkt am Song lernen'],
+                'faq' => [
+                    ['q' => 'Für welches Level sind Artist-Songbooks?', 'a' => 'Das variiert je Artist stark. Prüfe die Schwierigkeit beim jeweiligen Titel.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Bass-Riffs', 'url' => '/lektionen/bassriff']],
+            ],
+            // 6) Allgemeine Musik-Lehrbücher
+            'allgemeine-musik-lehrbuecher' => [
+                'slug' => 'allgemeine-musik-lehrbuecher',
+                'tag' => ['Musiktheorie', 'Harmonielehre', 'Notenlesen', 'Skalen'],
+                'title' => 'Allgemeine Musik-Lehrbücher',
+                'metaTitle' => 'Allgemeine Musik-Lehrbücher – Theorie, Noten und Skalen',
+                'metaDescription' => 'Allgemeine Musik-Lehrbücher für Bassisten: Musiktheorie, Harmonielehre, Notenlesen und Skalen verstehen.',
+                'intro' => 'Nicht nur Bass, sondern Musik verstehen: Theorie, Harmonielehre, Notenlesen und Skalen für freies Spiel und bessere Linien.',
+                'bullets' => ['Musiktheorie und Harmonielehre', 'Notenlesen und Skalen', 'Grundlage für Improvisation und Gehör'],
+                'faq' => [
+                    ['q' => 'Brauche ich Theorie zum Bassspielen?', 'a' => 'Nein, aber sie macht vieles leichter: Akkorde, Tonarten und Linien werden verständlicher.'],
+                ],
+                'lessonLinks' => [['label' => 'Lektionen: Harmonielehre', 'url' => '/lektionen/harmonielehre'], ['label' => 'Lektionen: Tonleitern', 'url' => '/lektionen/tonleiter']],
+            ],
+        ];
+
+        return $topics[$topic] ?? null;
+    }
+
+    /**
+     * @param array{tag?:mixed,titleLike?:mixed} $topic
+     * @return array<string,mixed>
+     */
+    protected function topicFilter(array $topic): array
+    {
+        $filter = [];
+        if (!empty($topic['tag'])) {
+            $filter['tag'] = $topic['tag'];
+        }
+        if (!empty($topic['titleLike'])) {
+            $filter['titleLike'] = $topic['titleLike'];
+        }
+        return $filter;
     }
 
     protected function getListTitle(string $category): string
@@ -202,6 +450,24 @@ final class Controller extends \yii\web\Controller
             'buecher' => 'Bücher über Bass & Bassisten',
         ];
         return $categories[$category] ?? 'Alle';
+    }
+
+    protected function getHubPageTitle(string $category): string
+    {
+        $categories = [
+            'lehrbuecher' => 'Lehrbücher & Lernmedien für E-Bass – Empfehlungen & Themen',
+            'buecher' => 'Bücher über Bass & Bassisten',
+        ];
+        return $categories[$category] ?? $this->getListTitle($category);
+    }
+
+    protected function getHubMetaDescription(string $category): string
+    {
+        $categories = [
+            'lehrbuecher' => 'E-Bass Lernmedien finden: Empfehlungen, Themen-Einstiege und kuratierte Lehrbücher für Anfänger, Slap, Walking Bass, Funk, Play-Alongs und mehr.',
+            'buecher' => 'Bücher über Bass und Bassisten: Biografien, Geschichte, Instrumentenkunde und Hintergründe.',
+        ];
+        return $categories[$category] ?? '';
     }
 
     protected function getListTitleForAtoZ(string $category): string

@@ -77,6 +77,11 @@ final class Catalog extends ActiveRecord
             'defaultOrder' => str_starts_with($sort, '-') ? [substr($sort, 1) => SORT_DESC] : [$sort => SORT_ASC],
         ]);
 
+        $tag = $filter['tag'] ?? '';
+        unset($filter['tag']);
+        $titleLike = $filter['titleLike'] ?? [];
+        unset($filter['titleLike']);
+
         $where = array_merge(['t.deleted' => 0, 't.category' => $category], $filter);
 
         $query = self::find()
@@ -90,6 +95,34 @@ final class Catalog extends ActiveRecord
             ->leftJoin('content_stat cs', "cs.content_type = 'catalog' AND cs.content_id = t.id")
             ->where($where)
             ->orderBy($sort->orders);
+
+        if (is_array($titleLike) && $titleLike !== []) {
+            $parts = [];
+            $params = [];
+            foreach (array_values($titleLike) as $i => $term) {
+                $key = ':tpl' . $i;
+                $parts[] = 'LOWER(t.title) LIKE ' . $key;
+                $params[$key] = '%' . mb_strtolower((string)$term) . '%';
+            }
+            $query->andWhere(new \yii\db\Expression('(' . implode(' OR ', $parts) . ')', $params));
+        }
+
+        if (is_array($tag)) {
+            $tag = array_values(array_filter($tag, static fn($t) => $t !== ''));
+        }
+
+        if (is_array($tag) && $tag !== []) {
+            $parts = [];
+            $params = [];
+            foreach ($tag as $i => $t) {
+                $key = ':tag' . $i;
+                $parts[] = 'FIND_IN_SET(' . $key . ', REPLACE(t.tags, ", ", ",")) > 0';
+                $params[$key] = $t;
+            }
+            $query->andWhere(new \yii\db\Expression('(' . implode(' OR ', $parts) . ')', $params));
+        } elseif (is_string($tag) && $tag !== '') {
+            $query->andWhere(new \yii\db\Expression('FIND_IN_SET(:tag, REPLACE(t.tags, ", ", ",")) > 0', [':tag' => $tag]));
+        }
 
         return new ActiveDataProvider([
             'query' => $query,
