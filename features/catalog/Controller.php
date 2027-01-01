@@ -422,29 +422,31 @@ final class Controller extends \yii\web\Controller
             // 3) Songbooks von Bands/Artists, Alben
             'songbooks-bands-alben' => [
                 'slug' => 'songbooks-bands-alben',
-                'tag' => ['Bass Recorded Versions'],
+                'series' => 'Bass Recorded Versions',
                 'title' => 'Songbooks von Bands, Artists & Alben',
-                'metaTitle' => 'E-Bass Songbooks von Bands & Alben – Bass Recorded Versions',
-                'metaDescription' => 'E-Bass-Songbooks von Bands, Artists und Alben: Original-Basslines und bekannte Songs nachspielen.',
-                'intro' => 'Songbooks mit Original-Transkriptionen: Lerne bekannte Songs und echte Basslines von Band und Album.',
-                'bullets' => ['Songs von Bands und Artists', 'Original-Basslines statt vereinfachte Übungen', 'Repertoire für Band und zu Hause'],
+                'metaTitle' => 'E-Bass Songbooks: Transkriptionen von Bands & Alben',
+                'metaDescription' => 'E-Bass-Songbooks mit exakten Transkriptionen (Noten/TAB) zu Band, Artist oder Album – Songs 1:1 nachspielen.',
+                'intro' => 'Songbooks sind exakte Transkriptionen in Noten und Tabulatur – zu einer bestimmten Band, einem Artist oder einem Album. Ideal, wenn du deine Lieblingssongs 1:1 nachspielen willst.',
+                'bullets' => ['Exakte Transkriptionen (Noten & TAB)', 'Pro Band, Artist oder Album', 'Lieblingssongs 1:1 nachspielen'],
                 'faq' => [
-                    ['q' => 'Sind Noten oder TABs enthalten?', 'a' => 'Viele Songbooks enthalten Noten und/oder TABs. Prüfe die Details beim jeweiligen Titel.'],
+                    ['q' => 'Für wen eignen sich Songbooks?', 'a' => 'Wenn du die ersten Schritte am Instrument schon gemacht hast und Basiswissen zu Technik und Rhythmus mitbringst.'],
+                    ['q' => 'Was ist der Unterschied zu Compilations?', 'a' => 'Songbooks beziehen sich auf eine Band/einen Artist/ein Album. Compilations sind thematische Sampler (Genre/Technik) mit Songs verschiedener Künstler.'],
                 ],
                 'lessonLinks' => [['label' => 'Lektionen: Bass-Riffs', 'url' => '/lektionen/bassriff']],
             ],
-            // 4) Bass Compilations (Titelmuster: Best of / Collection / Compilation)
+            // 4) Compilations / Sampler (Titelmuster: Best of / Collection / Compilation) – einfache, handhabbare Regel
             'bass-compilations' => [
                 'slug' => 'bass-compilations',
                 'tag' => [],
                 'titleLike' => ['Best of', 'Collection', 'Compilation'],
-                'title' => 'Bass Compilations',
-                'metaTitle' => 'Bass Compilations – Best-of- und Collection-Bücher für E-Bass',
-                'metaDescription' => 'Bass Compilations: Best-of-Songbooks und Collections mit vielen Songs eines Artists oder einer Band.',
-                'intro' => 'Compilations sammeln viele Stücke eines Artists oder einer Band in einem Buch – ideal zum Repertoire aufbauen und Vergleichen.',
-                'bullets' => ['Viele Songs in einem Buch', 'Best-of- und Collection-Ausgaben', 'Gut zum Nachspielen und Vergleichen'],
+                'title' => 'Compilations & Sampler',
+                'metaTitle' => 'Bass-Compilations & Sampler – Genre- und Technik-Songbooks',
+                'metaDescription' => 'Bass-Compilations und Sampler: thematische Songbooks (Genre oder Technik) mit Stücken verschiedener Künstler.',
+                'intro' => 'Compilations sind Songbook-Sampler zu einem Thema – etwa einem Genre (Rock, Metal, Soul) oder einer Spieltechnik (Slap, Tapping) – und bündeln bekannte Songs verschiedener Künstler in einem Buch.',
+                'bullets' => ['Themen-Sampler: Genre oder Spieltechnik', 'Songs verschiedener Künstler in einem Buch', 'Gut zum Entdecken und Repertoire aufbauen'],
                 'faq' => [
-                    ['q' => 'Was ist der Unterschied zu Songbooks?', 'a' => 'Songbooks bilden oft ein Album/Artist-Programm ab, Compilations sind Sammlungen über mehrere Alben hinweg. In der Praxis überlappen sie sich.'],
+                    ['q' => 'Wie ordnen wir Compilations ein?', 'a' => 'Einfach per Titel: Bücher mit „Best of“, „Collection“ oder „Compilation“ im Titel landen hier. So bleibt die Zuordnung für uns handhabbar.'],
+                    ['q' => 'Was ist der Unterschied zu Songbooks?', 'a' => 'Songbooks transkribieren eine Band/einen Artist/ein Album. Compilations/Sampler mischen Songs verschiedener Künstler zu einem Thema.'],
                 ],
                 'lessonLinks' => [['label' => 'Lektionen: Bass-Riffs', 'url' => '/lektionen/bassriff']],
             ],
@@ -462,19 +464,19 @@ final class Controller extends \yii\web\Controller
                 ],
                 'lessonLinks' => [['label' => 'Lektionen: Bass-Riffs', 'url' => '/lektionen/bassriff']],
             ],
-            // 6) Allgemeine Musik-Lehrbücher
+            // 6) Allgemeine Musik-Lehrbücher (instrumentunabhängig)
             'allgemeine-musik-lehrbuecher' => [
                 'slug' => 'allgemeine-musik-lehrbuecher',
-                'tag' => ['Musiktheorie', 'Harmonielehre', 'Notenlesen', 'Skalen'],
+                'tag' => ['Musiktheorie', 'Harmonielehre', 'Notenlesen', 'Skalen', 'Gehörbildung'],
                 'title' => 'Allgemeine Musik-Lehrbücher',
-                'metaTitle' => 'Allgemeine Musik-Lehrbücher – Theorie, Noten und Skalen',
-                'metaDescription' => 'Allgemeine Musik-Lehrbücher für Bassisten: Musiktheorie, Harmonielehre, Notenlesen und Skalen verstehen.',
-                'intro' => 'Nicht nur Bass, sondern Musik verstehen: Theorie, Harmonielehre, Notenlesen und Skalen für freies Spiel und bessere Linien.',
-                'bullets' => ['Musiktheorie und Harmonielehre', 'Notenlesen und Skalen', 'Grundlage für Improvisation und Gehör'],
+                'metaTitle' => 'Allgemeine Musik-Lehrbücher – Harmonielehre, Rhythmik, Improvisation',
+                'metaDescription' => 'Allgemeine Musik-Lehrbücher unabhängig vom Instrument: Harmonielehre, Rhythmik, Improvisation, Gehörbildung und mehr.',
+                'intro' => 'Bücher, die Wissen unabhängig vom Instrument vermitteln – vor allem Harmonielehre, Rhythmik, Improvisation, Notenlesen und Gehörbildung.',
+                'bullets' => ['Unabhängig vom Instrument', 'Harmonielehre, Rhythmik, Improvisation', 'Grundlagen für freies Spiel und Zusammenspiel'],
                 'faq' => [
-                    ['q' => 'Brauche ich Theorie zum Bassspielen?', 'a' => 'Nein, aber sie macht vieles leichter: Akkorde, Tonarten und Linien werden verständlicher.'],
+                    ['q' => 'Brauche ich das als Bassist?', 'a' => 'Nein, aber es macht vieles leichter: Akkorde, Taktgefühl und Zusammenhänge werden verständlicher – auf jedem Instrument.'],
                 ],
-                'lessonLinks' => [['label' => 'Lektionen: Harmonielehre', 'url' => '/lektionen/harmonielehre'], ['label' => 'Lektionen: Tonleitern', 'url' => '/lektionen/tonleiter']],
+                'lessonLinks' => [['label' => 'Lektionen: Harmonielehre', 'url' => '/lektionen/harmonielehre'], ['label' => 'Lektionen: Rhythmus', 'url' => '/lektionen/rhythmik']],
             ],
         ];
 
@@ -482,7 +484,7 @@ final class Controller extends \yii\web\Controller
     }
 
     /**
-     * @param array{tag?:mixed,titleLike?:mixed} $topic
+     * @param array{tag?:mixed,titleLike?:mixed,series?:mixed} $topic
      * @return array<string,mixed>
      */
     protected function topicFilter(array $topic): array
@@ -493,6 +495,9 @@ final class Controller extends \yii\web\Controller
         }
         if (!empty($topic['titleLike'])) {
             $filter['titleLike'] = $topic['titleLike'];
+        }
+        if (!empty($topic['series'])) {
+            $filter['series'] = $topic['series'];
         }
         return $filter;
     }

@@ -172,7 +172,7 @@ final class Catalog extends ActiveRecord
     }
 
     /**
-     * @param array<string,mixed> $filter supports 'tag' (string|array) and 'titleLike' (array)
+     * @param array<string,mixed> $filter supports 'tag' (string|array), 'titleLike' (array) and 'series' (string|array)
      */
     protected static function applyTopicFilter(\yii\db\ActiveQuery $query, array $filter, string $alias): void
     {
@@ -186,6 +186,20 @@ final class Catalog extends ActiveRecord
                 $params[$key] = '%' . mb_strtolower((string)$term) . '%';
             }
             $query->andWhere(new \yii\db\Expression('(' . implode(' OR ', $parts) . ')', $params));
+        }
+        $series = $filter['series'] ?? '';
+        $seriesList = is_array($series) ? array_values(array_filter($series, static fn($s) => $s !== '')) : [];
+        if ($seriesList !== []) {
+            $parts = [];
+            $params = [];
+            foreach ($seriesList as $i => $s) {
+                $key = ':fse' . $i;
+                $parts[] = $prefix . 'series = ' . $key;
+                $params[$key] = $s;
+            }
+            $query->andWhere(new \yii\db\Expression('(' . implode(' OR ', $parts) . ')', $params));
+        } elseif (is_string($series) && $series !== '') {
+            $query->andWhere([$prefix . 'series' => $series]);
         }
         $tag = $filter['tag'] ?? '';
         $tags = is_array($tag) ? array_values(array_filter($tag, static fn($t) => $t !== '')) : [];
