@@ -336,7 +336,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Allgemeine Bass-Schulen – E-Bass lernen von Grund auf',
                 'metaDescription' => 'Allgemeine Bass-Schulen für E-Bass: strukturierter Einstieg mit Grundlagen, Technik, Grooves und Übungen.',
                 'intro' => 'Eine gute Bass-Schule bringt dich Schritt für Schritt weiter: Technik, Timing, Rhythmus und erste Songs in sauberer Reihenfolge.',
-                'bullets' => ['Strukturierter Aufbau statt Zufallsübungen', 'Technik, Timing und erste Grooves', 'Oft mit Noten, TABs und Play-Alongs'],
+                'bullets' => ['Noten/TAB lesen, Fingersatz und Timing von Grund auf', 'Vom ersten Groove bis zum spielbaren Song', 'Für Einsteiger und Wiedereinsteiger – oft mit Play-Alongs'],
                 'faq' => [
                     ['q' => 'Brauche ich Notenkenntnisse für den Start?', 'a' => 'Nein. Viele Bass-Schulen arbeiten mit TABs und Begleitaufnahmen. Noten sind hilfreich, aber kein Muss.'],
                     ['q' => 'Wie lange brauche ich für eine Bass-Schule?', 'a' => 'Das hängt vom Tempo ab. Plane lieber regelmässig kurze Einheiten als selten lange.'],
@@ -352,7 +352,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Rock & Pop Bass – Lehrbücher zu spezifischen Themen',
                 'metaDescription' => 'Bass-Lehrbücher zu Rock und Pop: Grooves, Riffs und stiltypische Linien für Band und Jam.',
                 'intro' => 'Spezifisches Thema Rock & Pop: Hier findest du Lernmaterial mit den typischen Grooves, Riffs und Linien dieser Stilrichtungen. Für Blues findest du hier eine eigene Rubrik.',
-                'bullets' => ['Stiltypische Grooves und Basslinien', 'Lernen mit Songs statt nur Übungen', 'Für Band, Jam und Repertoire'],
+                'bullets' => ['Achtel-Grooves, Root-Notes und songdienliche Basslines', 'Bekannte Songs im Band-Kontext nachspielen lernen', 'Für Band, Jam und Repertoire – oft mit Noten, TABs oder Play-Alongs'],
                 'faq' => [
                     ['q' => 'Für welches Level sind Rock-/Pop-Bücher?', 'a' => 'Sehr unterschiedlich. Achte auf Angaben zu Niveau, Sprache und ob TABs/Play-Alongs enthalten sind.'],
                 ],
@@ -366,7 +366,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Blues Bass lernen – spezifische Themen: 12-Takt, Shuffle und Grooves',
                 'metaDescription' => 'Blues-Bass lernen: Lehrbücher und Lernmedien für 12-Takt-Blues, Shuffle, Turnarounds und treibende Blues-Grooves.',
                 'intro' => 'Spezifisches Thema Blues: der 12-Taktige, Shuffle-Grooves und Turnarounds – die Basis für Blues, Rock und viele Songs.',
-                'bullets' => ['12-Takt-Blues und Turnarounds verstehen', 'Shuffle- und Swing-Grooves üben', 'Einfache bis fortgeschrittene Blues-Linien'],
+                'bullets' => ['12-Takt-Form, Shuffle-Feel und Turnarounds verstehen', 'Sicher durch Blues-Standards und Jam-Situationen begleiten', 'Gute Basis für Rock, Soul und Blues-Jams – vom Einstieg bis Fortgeschritten'],
                 'faq' => [
                     ['q' => 'Was brauche ich für Blues-Bass?', 'a' => 'Ein Gespür für Shuffle und das Bluesschema. Viele Bücher führen dich Schritt für Schritt durch den 12-Takt.'],
                     ['q' => 'Ist Blues auch für Anfänger geeignet?', 'a' => 'Ja. Das Bluesschema ist überschaubar und eignet sich ideal, um Timing und Groove zu trainieren.'],
@@ -381,7 +381,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Jazz Bass lernen – spezifische Themen: Standards, Linien und Begleitung',
                 'metaDescription' => 'Jazz-Bass lernen: Lehrbücher und Lernmedien für Jazz-Standards, Linien, Begleitung und Improvisation.',
                 'intro' => 'Spezifisches Thema Jazz: Standards spielen, Linien aufbauen und sicher begleiten – vom Einstieg bis zu fortgeschrittenen Themen.',
-                'bullets' => ['Jazz-Standards und typische Linien', 'Begleitung und Walking-Ansätze', 'Harmonie und Gehör weiterentwickeln'],
+                'bullets' => ['Akkordtöne, Walking-Ansätze und typische Jazz-Linien', 'Standards sicher begleiten statt nur Tonleitern üben', 'Für Jazz-Einstieg bis Fortgeschrittene – Theorie-Grundlagen helfen'],
                 'faq' => [
                     ['q' => 'Brauche ich Theorie für Jazz-Bass?', 'a' => 'Grundlagen in Akkordtönen und Skalen helfen sehr. Gute Lehrbücher führen dich aber Schritt für Schritt heran.'],
                     ['q' => 'Was ist der Unterschied zu Jazz & Walking Bass?', 'a' => 'Diese Rubrik sammelt Jazz-Material allgemein. Walking Bass vertieft speziell die Begleit- und Linien-Technik.'],
@@ -391,12 +391,12 @@ final class Controller extends \yii\web\Controller
             'funk-groove' => [
                 'slug' => 'funk-groove',
                 'pickIds' => [12667, 13033, 12804, 1987],
-                'tag' => ['Funk', 'Groove', 'Motown'],
+                'tag' => ['Funk', 'Groove', 'Motown', 'Soul', 'R&B/Soul'],
                 'title' => 'Funk, Soul & Groove',
                 'metaTitle' => 'Funk & Groove Bass – spezifische Themen: Timing und Feel',
                 'metaDescription' => 'Funk-, Soul- und Groove-Bass: Lehrbücher für Timing, Ghost Notes und tragende Basslines.',
                 'intro' => 'Spezifisches Thema Funk & Groove: Timing, Dämpfung und Feel – die Zutaten für lockere, treibende Basslines.',
-                'bullets' => ['Ghost Notes und rhythmische Präzision', 'Funk-, Soul- und Motown-Grooves', 'Besseres Zusammenspiel mit Drums'],
+                'bullets' => ['Ghost Notes, Dämpfung und Sechzehntel-Feel', 'Tightes Timing im Lock mit der Drums entwickeln', 'Funk-, Soul- und Motown-Grooves für Band und Jam'],
                 'faq' => [
                     ['q' => 'Was zählt bei Funk am meisten?', 'a' => 'Timing und Dämpfung. Die Noten sind das eine – dein Anschlag macht den Groove.'],
                 ],
@@ -410,7 +410,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Walking Bass lernen – Lehrbücher für E-Bass',
                 'metaDescription' => 'Walking-Bass-Lehrbücher: lerne Akkordtöne, Linienbau und sichere Begleitung für Jazz, Blues und Standards.',
                 'intro' => 'Spezifisches Thema Walking Bass: Akkordtöne, Durchgangstöne und Linien, die tragen – von Blues bis Jazz.',
-                'bullets' => ['Walking Lines Schritt für Schritt aufbauen', 'Akkordtöne und Harmonieverständnis', 'Sicher begleiten in Blues, Swing und Jazz'],
+                'bullets' => ['Viertel-Linien aus Akkordtönen, Skalen und Chromatik aufbauen', 'Swing-, Blues- und Jazz-Standards durchgehend begleiten', 'Ideal mit Grundkenntnissen in Akkorden/Harmonie'],
                 'faq' => [
                     ['q' => 'Brauche ich Jazz-Theorie?', 'a' => 'Grundlagen helfen sehr. Gute Lehrbücher führen dich aber über Akkordtöne und Formen heran.'],
                 ],
@@ -424,7 +424,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Slap-Bass lernen – Lehrbücher für Slap, Thumb & Pop',
                 'metaDescription' => 'Slap-Bass lernen: Lehrbücher für Slap, Thumb, Pop und groovige Basslinien.',
                 'intro' => 'Spezifisches Thema Slap-Bass: von den ersten Slap-Pattern bis zu sauberen, groovenden Linien.',
-                'bullets' => ['Thumb/Slap und Pop sauber aufbauen', 'Ghost Notes und Groove', 'Übungen, die wirklich groove-orientiert sind'],
+                'bullets' => ['Thumb, Pop, Ghost Notes und grundlegende Slap-Pattern', 'Sauberer, groovender Slap-Sound statt nur Geschwindigkeit', 'Am besten mit stabilem Timing – viele Titel mit Noten/TAB'],
                 'faq' => [
                     ['q' => 'Kann ich Slap als Anfänger lernen?', 'a' => 'Die Basics ja. Ein stabiles Timing hilft, damit die Technik nicht verkrampft wird.'],
                 ],
@@ -438,7 +438,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Bass-Technik & Fingerübungen – Fitness für die Greifhand',
                 'metaDescription' => 'Technik- und Fingerübungsbücher für E-Bass: Fingerfitness, Koordination und saubere Ausführung aufbauen.',
                 'intro' => 'Spezifisches Thema Technik & Fingerübungen: gezielte Übungen für Fingerfitness, Koordination und saubere Ausführung.',
-                'bullets' => ['Fingerfitness und Koordination aufbauen', 'Gezielte Übungen statt planloses Spielen', 'Saubere Ausführung als Grundlage für jedes Genre'],
+                'bullets' => ['Wechselschlag, Greifhand-Koordination und Fingerunabhängigkeit', 'Gezielte Kurz-Übungen für saubere, entspannte Ausführung', 'Als tägliche Ergänzung zu Songs/Grooves – für jedes Level'],
                 'faq' => [
                     ['q' => 'Für wen sind Fingerübungen sinnvoll?', 'a' => 'Für Einsteiger und Fortgeschrittene – als kurzer Trainingsblock neben Songs und Grooves.'],
                 ],
@@ -452,7 +452,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Metal & Hard Rock Bass – spezifische Themen',
                 'metaDescription' => 'Metal- und Hard-Rock-Bass: Lehrbücher und Songmaterial für harte Riffs und treibende Linien.',
                 'intro' => 'Spezifisches Thema Metal & Hard Rock: kraftvolle Riffs, tightes Timing und Linien mit Druck.',
-                'bullets' => ['Harte Riffs und treibende Achtel', 'Für Metal- und Rock-Repertoire', 'Timing mit schnellen Drums trainieren'],
+                'bullets' => ['Treibende Achtel, Palm-Mute und druckvolle Riff-Figuren', 'Präzises Timing bei hohem Tempo und verzerrtem Sound', 'Für Metal-/Hard-Rock-Repertoire, oft song-orientiert mit TAB'],
                 'faq' => [
                     ['q' => 'Ist Metal-Bass nur für Fortgeschrittene?', 'a' => 'Nein, es gibt auch einfache Metal-/Rock-Grooves. Tempo und Präzision sind die Herausforderung.'],
                 ],
@@ -466,7 +466,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Latin Bass – Bossa, Samba und Tumbao lernen',
                 'metaDescription' => 'Latin-Bass lernen: Lehrbücher für Bossa Nova, Samba, Tumbao und Clave-basierte Grooves.',
                 'intro' => 'Spezifisches Thema Latin: Clavegefühl, Tumbao und die leichten, perkussiven Grooves von Bossa Nova und Samba.',
-                'bullets' => ['Clave und Tumbao verstehen', 'Bossa- und Samba-Grooves', 'Leichter Anschlag, klarer Rhythmus'],
+                'bullets' => ['Tumbao, Clave-Bezug und synkopierte Bassfiguren verstehen', 'Bossa-Nova- und Samba-Grooves authentisch begleiten', 'Rhythmusgefühl und Leichtigkeit wichtiger als Geschwindigkeit'],
                 'faq' => [
                     ['q' => 'Was brauche ich für Latin-Bass?', 'a' => 'Vor allem Rhythmusgefühl und ein Gespür für die Clave. Technik darf dabei bewusst leicht bleiben.'],
                 ],
@@ -480,7 +480,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Play-Alongs als spezifisches Thema – mit Begleitung üben',
                 'metaDescription' => 'Play-Alongs für E-Bass: mit Begleitung üben, Timing und Sicherheit im musikalischen Kontext verbessern.',
                 'intro' => 'Spezifisches Thema Play-Alongs: Üben im musikalischen Kontext statt isolierter Übungen.',
-                'bullets' => ['Mit Begleitung spielen lernen', 'Timing und Sicherheit verbessern', 'Ideal als Ergänzung zu Lehrbuch/Unterricht'],
+                'bullets' => ['Zum Track spielen statt nur trocken zu üben', 'Timing, Phrasing und Sicherheit im echten Songkontext', 'Am besten als Ergänzung zu einer Schule oder Technikbuch'],
                 'faq' => [
                     ['q' => 'Ersetzt ein Play-Along ein Lehrbuch?', 'a' => 'Meist nicht. Die Kombi aus Lehrbuch (Technik) und Play-Along (Anwendung) ist am effektivsten.'],
                 ],
@@ -495,7 +495,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'E-Bass Songbooks: Transkriptionen von Bands & Alben',
                 'metaDescription' => 'E-Bass-Songbooks mit exakten Transkriptionen (Noten/TAB) zu Band, Artist oder Album – Songs 1:1 nachspielen.',
                 'intro' => 'Songbooks sind exakte Transkriptionen in Noten und Tabulatur – zu einer bestimmten Band, einem Artist oder einem Album. Ideal, wenn du deine Lieblingssongs 1:1 nachspielen willst.',
-                'bullets' => ['Exakte Transkriptionen (Noten & TAB)', 'Pro Band, Artist oder Album', 'Lieblingssongs 1:1 nachspielen'],
+                'bullets' => ['Note-für-Note-Transkriptionen mit Noten und TAB', 'Original-Linien einer bestimmten Band, eines Artists oder Albums', 'Ab Grundkenntnissen sinnvoll – Schwierigkeit je Titel prüfen'],
                 'faq' => [
                     ['q' => 'Für wen eignen sich Songbooks?', 'a' => 'Wenn du die ersten Schritte am Instrument schon gemacht hast und Basiswissen zu Technik und Rhythmus mitbringst.'],
                     ['q' => 'Was ist der Unterschied zu Compilations?', 'a' => 'Songbooks beziehen sich auf eine Band/einen Artist/ein Album. Compilations sind thematische Sampler (Genre/Technik) mit Songs verschiedener Künstler.'],
@@ -512,7 +512,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Bass-Compilations & Sampler – Genre- und Technik-Songbooks',
                 'metaDescription' => 'Bass-Compilations und Sampler: thematische Songbooks (Genre oder Technik) mit Stücken verschiedener Künstler.',
                 'intro' => 'Compilations sind Songbook-Sampler zu einem Thema – etwa einem Genre (Rock, Metal, Soul) oder einer Spieltechnik (Slap, Tapping) – und bündeln bekannte Songs verschiedener Künstler in einem Buch.',
-                'bullets' => ['Themen-Sampler: Genre oder Spieltechnik', 'Songs verschiedener Künstler in einem Buch', 'Gut zum Entdecken und Repertoire aufbauen'],
+                'bullets' => ['Song-Sampler zu einem Genre oder einer Spieltechnik', 'Verschiedene Künstler/Styles in einem Band vergleichen', 'Gut zum Repertoire-Aufbau und Entdecken neuer Linien'],
                 'faq' => [
                     ['q' => 'Wie ordnen wir Compilations ein?', 'a' => 'Einfach per Titel: Bücher mit „Best of“, „Collection“ oder „Compilation“ im Titel landen hier. So bleibt die Zuordnung für uns handhabbar.'],
                     ['q' => 'Was ist der Unterschied zu Songbooks?', 'a' => 'Songbooks transkribieren eine Band/einen Artist/ein Album. Compilations/Sampler mischen Songs verschiedener Künstler zu einem Thema.'],
@@ -528,7 +528,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Songbooks von Bassisten – Jaco, Flea & Co. für E-Bass',
                 'metaDescription' => 'Songbooks und Transkriptionen einzelner Bassisten und Bassistinnen: Stil, Linien und Signature-Sounds lernen.',
                 'intro' => 'Wenn dich ein bestimmter Bassist oder eine bestimmte Bassistin inspiriert: Hier findest du Songbooks und Material zu ihrem Spiel.',
-                'bullets' => ['Stil und Linien einzelner Bassisten', 'Von Jaco Pastorius bis Flea', 'Signature-Techniken direkt am Song lernen'],
+                'bullets' => ['Original-Lines und Signature-Phrasen einzelner Bass-Ikonen', 'Stil, Tonwahl und Phrasierung am echten Material nachvollziehen', 'Niveau stark unterschiedlich – vom Einsteiger bis Profi'],
                 'faq' => [
                     ['q' => 'Für welches Level sind Artist-Songbooks?', 'a' => 'Das variiert je Artist stark. Prüfe die Schwierigkeit beim jeweiligen Titel.'],
                 ],
@@ -543,7 +543,7 @@ final class Controller extends \yii\web\Controller
                 'metaTitle' => 'Allgemeine Musik-Lehrbücher – Harmonielehre, Rhythmik, Improvisation',
                 'metaDescription' => 'Allgemeine Musik-Lehrbücher unabhängig vom Instrument: Harmonielehre, Rhythmik, Improvisation, Gehörbildung und mehr.',
                 'intro' => 'Bücher, die Wissen unabhängig vom Instrument vermitteln – vor allem Harmonielehre, Rhythmik, Improvisation, Notenlesen und Gehörbildung.',
-                'bullets' => ['Unabhängig vom Instrument', 'Harmonielehre, Rhythmik, Improvisation', 'Grundlagen für freies Spiel und Zusammenspiel'],
+                'bullets' => ['Harmonielehre, Rhythmik, Notenlesen oder Gehörbildung', 'Musikalische Zusammenhänge unabhängig vom Instrument verstehen', 'Ideal als Ergänzung zum Bass-Unterricht, kein Griffbrett-Lehrbuch'],
                 'faq' => [
                     ['q' => 'Brauche ich das als Bassist?', 'a' => 'Nein, aber es macht vieles leichter: Akkorde, Taktgefühl und Zusammenhänge werden verständlicher – auf jedem Instrument.'],
                 ],

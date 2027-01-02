@@ -120,7 +120,7 @@ if (!empty($topic['faq'])) {
         <div>
             <p class="catalog-cta__eyebrow">Komplette Auswahl</p>
             <h2 class="catalog-cta__title">Alle Titel zu diesem Thema</h2>
-            <p class="catalog-cta__text">Stöbere durch alle passenden Lehrbücher und Lernmedien – mit Filter, Sortierung und A–Z-Ansicht.</p>
+            <p class="catalog-cta__text">Stöbere durch alle passenden Lehrbücher und Lernmedien – mit Sortierung und A–Z-Ansicht.</p>
         </div>
         <div class="catalog-cta__action">
             <a class="catalog-hero__button catalog-hero__button--primary" href="<?= Url::to(['catalog/list', 'category' => $category, 'topic' => $topic['slug']]) ?>">Alle Titel anzeigen</a>

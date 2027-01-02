@@ -100,7 +100,7 @@ if ($category !== 'lehrbuecher') {
             <div>
                 <p class="catalog-cta__eyebrow">Komplette Auswahl</p>
                 <h2 class="catalog-cta__title">Alle Bücher auf einen Blick</h2>
-                <p class="catalog-cta__text">Stöbere durch alle Titel – mit Filter, Sortierung und A–Z-Ansicht.</p>
+                <p class="catalog-cta__text">Stöbere durch alle Titel – mit Sortierung und A–Z-Ansicht.</p>
             </div>
             <div class="catalog-cta__action">
                 <a class="catalog-hero__button catalog-hero__button--primary" href="<?= Url::to(['catalog/list', 'category' => $category]) ?>">Alle Titel anzeigen</a>
