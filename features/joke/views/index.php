@@ -3,7 +3,7 @@
 /**
  * @var yii\web\View $this
  * @var yii\data\Pagination $pagination
- * @var string $sort
+ * @var yii\data\Sort $sort
  * @var \Joke[] $models
  * @var array{applied: array<string, mixed>, defaults: array<string, mixed>} $urlFragments
  */

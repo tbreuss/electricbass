@@ -3,7 +3,7 @@
 /**
  * @var yii\data\Pagination $pagination
  * @var yii\web\View $this
- * @var string $sort
+ * @var yii\data\Sort $sort
  * @var app\features\blog\models\Blog[] $blogs
  * @var app\features\blog\models\Blog[] $latest
  * @var app\features\blog\models\Blog[] $popular

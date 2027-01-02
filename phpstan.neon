@@ -1,13 +1,10 @@
+includes:
+	- vendor/mspirkov/yii2-phpstan/extension.neon
+
 parameters:
 	level: 1
 	bootstrapFiles:
-	    - .phpstan/constants.php
-	scanFiles:
-	    - vendor/yiisoft/yii2/Yii.php
-	    - vendor/yiisoft/yii2/base/Widget.php
-	    - vendor/yiisoft/yii2/base/ViewContextInterface.php
-	stubFiles:
-	    - .phpstan/stubs/View.stub
+		- .phpstan/bootstrap.php
 	paths:
 		- components
 		- config
@@ -22,6 +19,47 @@ parameters:
 	excludePaths:
 	    analyse:
 	        - features/links/Command.php
-	        - components/AmazonProductDetail.php
-	        - components/Shortcode.php
-	        - components/Template.php
+	mspirkovYii2:
+		enableAllRules: false
+		enableValidationRules: true
+		aliases:
+			'@app': .
+		applicationConfigs:
+			-
+				paths:
+					- components
+					- features
+					- helpers
+					- layouts
+					- modules
+					- features/*/models
+				files:
+					- config/web.php
+			-
+				paths:
+					- features/*/Command.php
+					- features/*/models
+					- migrations
+				files:
+					- config/console.php
+		yiiAppTypes:
+			-
+				paths:
+					- components
+					- features
+					- helpers
+					- layouts
+					- modules
+				type: yii\web\Application<app\components\User>
+				nullable: false
+			-
+				paths:
+					- features/*/Command.php
+					- migrations
+				type: yii\console\Application
+				nullable: false
+			-
+				paths:
+					- features/*/models
+				type: yii\console\Application|yii\web\Application<app\components\User>
+				nullable: false

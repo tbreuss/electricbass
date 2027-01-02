@@ -8,6 +8,9 @@ use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
 /**
+ * @property int $id
+ * @property string $tableName
+ * @property int $tableId
  * @property int $value
  * @property string $created
  * @property string $modified

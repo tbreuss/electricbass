@@ -13,7 +13,7 @@ final class Widget extends \yii\base\Widget
     public array $frets = [];
     public ?string $root = null;
     public ?int $position = null;
-    public bool $expandPosition = false;
+    public int $expandPosition = \tebe\tonal\fretboard\EXPAND_NO;
 
     public function init(): void
     {

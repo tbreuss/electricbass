@@ -18,7 +18,10 @@ use Yii;
  * @property string $subtitle
  * @property string $abstract
  * @property string|null $text
+ * @property string|null $pageTitle
+ * @property string|null $metaDescription
  * @property string $tags
+ * @property string|null $changes
  * @property string $renderer
  * @property string $fotoCopyright
  * @property int $hideFoto

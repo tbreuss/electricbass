@@ -7,6 +7,7 @@ use yii\db\ActiveRecord;
 use yii\db\Expression;
 
 /**
+ * @property int $id
  * @property string $term
  * @property int $results
  * @property int|Expression $frequency
