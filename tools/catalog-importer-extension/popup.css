@@ -1,0 +1,113 @@
+:root {
+  --bg: #f6f4ef;
+  --card: #fffdf9;
+  --ink: #1f1d1a;
+  --muted: #6a665f;
+  --line: #d8d2c8;
+  --accent: #1f5f4a;
+  --accent-ink: #f7fbf9;
+  --radius: 8px;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 12px;
+  width: 440px;
+  background: var(--bg);
+  font-size: 12px;
+}
+header h1 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.2px;
+}
+.sub {
+  margin: 2px 0 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.status {
+  padding: 8px 10px;
+  background: #ece8df;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+.status.ok { background: #e8f2ec; color: #1f5f4a; border-color: #b9d7c8; }
+.status.error { background: #f8ecea; color: #8a2e22; border-color: #e4c2bc; }
+
+section { margin-bottom: 10px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row { display: flex; flex-direction: column; gap: 3px; }
+.row.half { min-width: 0; }
+.grid .row:not(.half) { grid-column: 1 / -1; }
+.meta .row { margin-bottom: 6px; }
+
+label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+input, textarea {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+textarea { resize: vertical; min-height: 64px; }
+input[readonly] { background: #f2efe9; color: #55524d; }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+button {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { filter: brightness(0.98); }
+button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button.secondary { background: #fffdf9; }
+
+details {
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fffdf9;
+  padding: 6px 8px;
+}
+summary { cursor: pointer; color: var(--muted); font-size: 11px; }
+pre {
+  margin: 8px 0 0;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #444;
+}
+.import { border-top: 1px solid var(--line); padding-top: 10px; }
+.hint { margin: 6px 0 0; color: var(--muted); font-size: 10px; }
+code { font-size: 10px; }

@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "ElectricBass Catalog Importer",
+  "description": "Liest Produktdaten von Amazon/Thomann-Seiten aus und mappt sie auf das ch.electricbass Catalog-Format.",
+  "version": "0.1.0",
+  "action": {
+    "default_title": "Catalog Importer",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab", "clipboardWrite", "scripting", "storage"],
+  "host_permissions": [
+    "https://www.amazon.de/*",
+    "https://www.amazon.com/*",
+    "https://www.amazon.co.uk/*",
+    "https://www.amazon.fr/*",
+    "https://www.amazon.it/*",
+    "https://www.amazon.es/*",
+    "https://www.thomann.de/*",
+    "https://www.thomannmusic.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.de/*",
+        "https://www.amazon.com/*",
+        "https://www.amazon.co.uk/*",
+        "https://www.amazon.fr/*",
+        "https://www.amazon.it/*",
+        "https://www.amazon.es/*",
+        "https://www.thomann.de/*",
+        "https://www.thomannmusic.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

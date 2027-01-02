@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catalog Importer</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Catalog Importer</h1>
+      <p class="sub">Amazon / Thomann → ch.electricbass Catalog</p>
+    </header>
+
+    <div id="status" class="status">Lade Daten…</div>
+
+    <section class="meta">
+      <div class="row">
+        <label>Quelle</label>
+        <input id="source" type="text" readonly />
+      </div>
+      <div class="row">
+        <label>URL</label>
+        <input id="url_source" type="text" readonly />
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="row">
+        <label for="title">Titel</label>
+        <input id="title" type="text" />
+      </div>
+      <div class="row">
+        <label for="subtitle">Untertitel</label>
+        <input id="subtitle" type="text" />
+      </div>
+      <div class="row">
+        <label for="autor">Autor / Hersteller</label>
+        <input id="autor" type="text" />
+      </div>
+      <div class="row">
+        <label for="publisher">Verlag / Marke</label>
+        <input id="publisher" type="text" />
+      </div>
+      <div class="row half">
+        <label for="publication">Datum (YYYY-MM-DD)</label>
+        <input id="publication" type="text" placeholder="2021-08-15" />
+      </div>
+      <div class="row half">
+        <label for="language">Sprache</label>
+        <input id="language" type="text" placeholder="DE / EN" />
+      </div>
+      <div class="row half">
+        <label for="asin">ASIN</label>
+        <input id="asin" type="text" />
+      </div>
+      <div class="row half">
+        <label for="isbn">ISBN</label>
+        <input id="isbn" type="text" />
+      </div>
+      <div class="row half">
+        <label for="ean">EAN</label>
+        <input id="ean" type="text" />
+      </div>
+      <div class="row half">
+        <label for="category">Kategorie</label>
+        <input id="category" type="text" placeholder="lehrbuecher" />
+      </div>
+      <div class="row">
+        <label for="abstract">Abstract / Kurztext</label>
+        <textarea id="abstract" rows="4"></textarea>
+      </div>
+      <div class="row">
+        <label for="image">Bild-URL</label>
+        <input id="image" type="text" />
+      </div>
+    </section>
+
+    <details>
+      <summary>Rohdaten (JSON)</summary>
+      <pre id="raw"></pre>
+    </details>
+
+    <section class="actions">
+      <button id="btn-scrape" class="secondary">Neu lesen</button>
+      <button id="btn-copy-json" class="secondary">JSON kopieren</button>
+      <button id="btn-copy-md" class="primary">Markdown kopieren</button>
+    </section>
+
+    <section class="import">
+      <div class="row">
+        <label for="server">Lokaler Importer</label>
+        <input id="server" type="text" value="http://127.0.0.1:4317" />
+      </div>
+      <div class="actions">
+        <button id="btn-send" class="secondary">An Importer senden (neu/ergänzen)</button>
+      </div>
+      <p class="hint">Importer starten: <code>node tools/catalog-importer-server.mjs</code></p>
+    </section>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
