@@ -224,12 +224,11 @@ final class Catalog extends ActiveRecord
     {
         $query = self::find()
             ->alias('t')
-            ->select(['t.*', 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)', 'ratings' => 'COALESCE(cs.rating_count, 0)', 'comments' => 'COALESCE(cs.comment_count, 0)'])
+            ->select(['t.*', 'ratingAvg' => 'COALESCE(cs.rating_avg, 0)', 'ratings' => 'COALESCE(cs.rating_count, 0)', 'comments' => 'COALESCE(cs.comment_count, 0)', 'hits' => 'COALESCE(cs.hits, 0)'])
             ->leftJoin('content_stat cs', "cs.content_type = 'catalog' AND cs.content_id = t.id")
             ->where(['t.deleted' => 0, 't.category' => $category])
-            ->andWhere(['>', 'COALESCE(cs.rating_avg, 0)', 0])
             ->andWhere(['<>', 't.id', $id])
-            ->orderBy(new \yii\db\Expression('COALESCE(cs.rating_avg,0) DESC, COALESCE(cs.rating_count,0) DESC, t.modified DESC'))
+            ->orderBy(new \yii\db\Expression('COALESCE(cs.rating_avg,0) DESC, COALESCE(cs.rating_count,0) DESC, COALESCE(cs.hits,0) DESC, t.modified DESC'))
             ->limit($limit);
         self::applyTopicFilter($query, $filter, 't');
         return $query->all();

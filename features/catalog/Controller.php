@@ -78,8 +78,7 @@ final class Controller extends \yii\web\Controller
         $this->layout = 'empty';
         $picks = [];
         if ($category !== 'lehrbuecher') {
-            $pickProvider = Catalog::getActiveDataProvider(page: 1, sort: '-rating', category: $category, filter: []);
-            $picks = array_slice($pickProvider->getModels(), 0, 8);
+            $picks = $this->getPickedModels($category, [12666, 12968, 12728, 12658, 12519, 12509, 12726, 12523], []);
         }
         return $this->render('@app/features/catalog/views/index', [
             'title' => $this->getListTitle($category),
@@ -279,24 +278,44 @@ final class Controller extends \yii\web\Controller
         $category = 'lehrbuecher';
         $this->layout = 'empty';
 
-        $latest = Catalog::findLatest($category, 10);
-        $popular = Catalog::findPopular($category, 10);
-        $pickProvider = Catalog::getActiveDataProvider(page: 1, sort: '-rating', category: $category, filter: $this->topicFilter($topicDef));
-        $picks = array_slice($pickProvider->getModels(), 0, 8);
+        $filter = $this->topicFilter($topicDef);
+        $picks = $this->getPickedModels($category, $topicDef['pickIds'] ?? null, $filter);
 
         return $this->render('@app/features/catalog/views/topic', [
             'title' => $this->getListTitle($category),
             'sidebarTitle' => $this->getSidebarTitle($category),
             'pageTitle' => $topicDef['metaTitle'],
             'metaDescription' => $topicDef['metaDescription'],
-            'filter' => $this->topicFilter($topicDef),
+            'filter' => $filter,
             'category' => $category,
             'context' => $this->getContext($category),
-            'latest' => $latest,
-            'popular' => $popular,
             'picks' => $picks,
             'topic' => $topicDef,
         ]);
+    }
+
+    /**
+     * @param int[]|null $pickIds
+     * @param array<string,mixed> $filter
+     * @return Catalog[]
+     */
+    private function getPickedModels(string $category, ?array $pickIds, array $filter): array
+    {
+        if (is_array($pickIds) && $pickIds !== []) {
+            $models = Catalog::find()
+                ->where(['deleted' => 0, 'category' => $category, 'id' => $pickIds])
+                ->indexBy('id')
+                ->all();
+            $ordered = [];
+            foreach ($pickIds as $id) {
+                if (isset($models[$id])) {
+                    $ordered[] = $models[$id];
+                }
+            }
+            return $ordered;
+        }
+        $provider = Catalog::getActiveDataProvider(page: 1, sort: '-rating', category: $category, filter: $filter);
+        return array_slice($provider->getModels(), 0, 8);
     }
 
     /**
@@ -311,6 +330,7 @@ final class Controller extends \yii\web\Controller
             // 1) Allgemeine Bass-Schulen
             'bass-schulen' => [
                 'slug' => 'bass-schulen',
+                'pickIds' => [1840, 12606, 2278, 2272],
                 'tag' => ['Anfänger', 'Grundlagen'],
                 'title' => 'Allgemeine Bass-Schulen',
                 'metaTitle' => 'Allgemeine Bass-Schulen – E-Bass lernen von Grund auf',
@@ -326,6 +346,7 @@ final class Controller extends \yii\web\Controller
             // 2) Spezifische Themen (flache Liste: Genres / Techniken / Themen)
             'rock-pop' => [
                 'slug' => 'rock-pop',
+                'pickIds' => [12475, 2072, 1987, 2228],
                 'tag' => ['Rock', 'Pop'],
                 'title' => 'Rock & Pop',
                 'metaTitle' => 'Rock & Pop Bass – Lehrbücher zu spezifischen Themen',
@@ -339,6 +360,7 @@ final class Controller extends \yii\web\Controller
             ],
             'blues' => [
                 'slug' => 'blues',
+                'pickIds' => [12474, 13029, 2267, 1918],
                 'tag' => ['Blues'],
                 'title' => 'Blues Bass',
                 'metaTitle' => 'Blues Bass lernen – spezifische Themen: 12-Takt, Shuffle und Grooves',
@@ -353,6 +375,7 @@ final class Controller extends \yii\web\Controller
             ],
             'jazz' => [
                 'slug' => 'jazz',
+                'pickIds' => [13029, 12847, 12954, 12729],
                 'tag' => ['Jazz'],
                 'title' => 'Jazz Bass',
                 'metaTitle' => 'Jazz Bass lernen – spezifische Themen: Standards, Linien und Begleitung',
@@ -367,6 +390,7 @@ final class Controller extends \yii\web\Controller
             ],
             'funk-groove' => [
                 'slug' => 'funk-groove',
+                'pickIds' => [12667, 13033, 12804, 1987],
                 'tag' => ['Funk', 'Groove', 'Motown'],
                 'title' => 'Funk, Soul & Groove',
                 'metaTitle' => 'Funk & Groove Bass – spezifische Themen: Timing und Feel',
@@ -380,6 +404,7 @@ final class Controller extends \yii\web\Controller
             ],
             'walking-bass' => [
                 'slug' => 'walking-bass',
+                'pickIds' => [13029, 12517, 1914, 12918],
                 'tag' => ['Walking Bass'],
                 'title' => 'Walking Bass',
                 'metaTitle' => 'Walking Bass lernen – Lehrbücher für E-Bass',
@@ -393,6 +418,7 @@ final class Controller extends \yii\web\Controller
             ],
             'slap-bass' => [
                 'slug' => 'slap-bass',
+                'pickIds' => [12477, 12903, 1837, 1844],
                 'tag' => ['Slaptechnik'],
                 'title' => 'Slap-Bass',
                 'metaTitle' => 'Slap-Bass lernen – Lehrbücher für Slap, Thumb & Pop',
@@ -406,6 +432,7 @@ final class Controller extends \yii\web\Controller
             ],
             'technik-fingeruebungen' => [
                 'slug' => 'technik-fingeruebungen',
+                'pickIds' => [12578, 1844, 12914, 1842],
                 'tag' => ['Fingerübung'],
                 'title' => 'Technik & Fingerübungen',
                 'metaTitle' => 'Bass-Technik & Fingerübungen – Fitness für die Greifhand',
@@ -419,6 +446,7 @@ final class Controller extends \yii\web\Controller
             ],
             'metal-hard-rock' => [
                 'slug' => 'metal-hard-rock',
+                'pickIds' => [12574, 12515, 2050, 1966],
                 'tag' => ['Metal', 'Hard Rock'],
                 'title' => 'Metal & Hard Rock',
                 'metaTitle' => 'Metal & Hard Rock Bass – spezifische Themen',
@@ -432,6 +460,7 @@ final class Controller extends \yii\web\Controller
             ],
             'latin' => [
                 'slug' => 'latin',
+                'pickIds' => [12511, 1965, 12635, 12476],
                 'tag' => ['Latin'],
                 'title' => 'Latin, Bossa & Samba',
                 'metaTitle' => 'Latin Bass – Bossa, Samba und Tumbao lernen',
@@ -445,6 +474,7 @@ final class Controller extends \yii\web\Controller
             ],
             'play-alongs' => [
                 'slug' => 'play-alongs',
+                'pickIds' => [2152, 1840, 2192, 12574],
                 'tag' => ['Play-Along'],
                 'title' => 'Üben mit Play-Alongs',
                 'metaTitle' => 'Play-Alongs als spezifisches Thema – mit Begleitung üben',
@@ -459,6 +489,7 @@ final class Controller extends \yii\web\Controller
             // 3) Songbooks von Bands/Artists, Alben
             'songbooks-bands-alben' => [
                 'slug' => 'songbooks-bands-alben',
+                'pickIds' => [2224, 1882, 2267, 2228],
                 'series' => 'Bass Recorded Versions',
                 'title' => 'Songbooks von Bands, Artists & Alben',
                 'metaTitle' => 'E-Bass Songbooks: Transkriptionen von Bands & Alben',
@@ -474,6 +505,7 @@ final class Controller extends \yii\web\Controller
             // 4) Compilations / Sampler (Titelmuster: Best of / Collection / Compilation) – einfache, handhabbare Regel
             'bass-compilations' => [
                 'slug' => 'bass-compilations',
+                'pickIds' => [1882, 12977, 2264, 12640],
                 'tag' => [],
                 'titleLike' => ['Best of', 'Collection', 'Compilation'],
                 'title' => 'Compilations & Sampler',
@@ -490,6 +522,7 @@ final class Controller extends \yii\web\Controller
             // 5) Songbooks eines bestimmten Bassisten / einer bestimmten Bassistin
             'artist-songbooks' => [
                 'slug' => 'artist-songbooks',
+                'pickIds' => [2091, 12977, 2152, 12729],
                 'tag' => ['Jaco Pastorius', 'Flea', 'Jack Bruce', 'Victor Wooten', 'Marcus Miller', 'Stanley Clarke', 'Sting'],
                 'title' => 'Songbooks von Bassisten & Bassistinnen',
                 'metaTitle' => 'Songbooks von Bassisten – Jaco, Flea & Co. für E-Bass',
@@ -504,6 +537,7 @@ final class Controller extends \yii\web\Controller
             // 6) Allgemeine Musik-Lehrbücher (instrumentunabhängig)
             'allgemeine-musik-lehrbuecher' => [
                 'slug' => 'allgemeine-musik-lehrbuecher',
+                'pickIds' => [12705, 1840, 12703, 12913],
                 'tag' => ['Musiktheorie', 'Harmonielehre', 'Notenlesen', 'Skalen', 'Gehörbildung'],
                 'title' => 'Allgemeine Musik-Lehrbücher',
                 'metaTitle' => 'Allgemeine Musik-Lehrbücher – Harmonielehre, Rhythmik, Improvisation',
