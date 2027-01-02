@@ -17,9 +17,8 @@ final class VideoSearch extends Video
     public function rules(): array
     {
         return [
-            [['id', 'oid', 'width', 'height', 'comments', 'ratings', 'hits'], 'integer'],
+            [['id', 'oid', 'width', 'height'], 'integer'],
             [['eid', 'countryCode', 'language', 'platform', 'key', 'title', 'url', 'abstract', 'text', 'tags', 'deleted', 'created', 'modified'], 'safe'],
-            [['ratingAvg'], 'number'],
         ];
     }
 
@@ -60,10 +59,6 @@ final class VideoSearch extends Video
             'oid' => $this->oid,
             'width' => $this->width,
             'height' => $this->height,
-            'comments' => $this->comments,
-            'ratings' => $this->ratings,
-            'ratingAvg' => $this->ratingAvg,
-            'hits' => $this->hits,
             'deleted' => $this->deleted,
             'created' => $this->created,
             'modified' => $this->modified,

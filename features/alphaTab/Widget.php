@@ -11,6 +11,8 @@ final class Widget extends \yii\base\Widget
     public int $id = 0;
     public string $uid = '';
     public string $content = '';
+    public ?array $options = null;
+    public bool $playable = false;
 
     public function __construct(
         private AlphaTab $model,
@@ -31,9 +33,11 @@ final class Widget extends \yii\base\Widget
                 'alphaTab' => new AlphaTabApi(
                     alphaTex: $this->content,
                     optionsGroup: AlphaTabApi::OPTION_GROUP_DEFAULT,
+                    options: $this->options,
                     instrument: AlphaTabApi::INSTRUMENT_FOUR_STRING_BASS,
                     debug: $isDebug,
                 ),
+                'playable' => $this->playable,
             ]);
         }
 
@@ -49,18 +53,34 @@ final class Widget extends \yii\base\Widget
             return;
         }
 
+        [$tsNumerator, $tsDenominator] = $model->timeSignature();
+
+        $options = $model->options;
+        if (is_string($options)) {
+            $decoded = json_decode($options, true);
+            if (is_string($decoded)) {
+                $decoded = json_decode($decoded, true);
+            }
+            $options = is_array($decoded) ? $decoded : null;
+        }
+
         return $this->render('widget', [
             'alphaTab' => new AlphaTabApi(
                 alphaTex: $model->alpha_tex,
                 optionsGroup: $model->options_group,
-                options: $model->options,
+                options: $options,
                 instrument: $model->instrument,
                 uid: $model->uid,
+                timeSignatureNumerator: $tsNumerator,
+                timeSignatureDenominator: $tsDenominator,
+                barCount: $model->bar_count,
+                drums: $model->drums,
                 previewImagePath: (string)Yii::getAlias('@webroot/media/scores'),
                 previewImageUrl: (string)Yii::getAlias('@web/media/scores'),
                 previewImageAltText: $model->title,
                 debug: $isDebug,
             ),
+            'playable' => $this->playable,
         ]);
     }
 }

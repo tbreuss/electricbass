@@ -13,15 +13,22 @@ final class Controller extends \yii\web\Controller
     public function actionIndex(string $category = ''): string
     {
         $models = [];
+        $counts = [
+            'arpeggio' => count(Fingering::findAllByCategory('arpeggio')),
+            'intervall' => count(Fingering::findAllByCategory('intervall')),
+            'tonleiter' => count(Fingering::findAllByCategory('tonleiter')),
+        ];
 
         if ($category !== '') {
             $models = Fingering::findAllByCategory($category);
         }
 
         return $this->render('@app/features/fingering/views/index', [
-            'category' => ucfirst($category),
+            'category' => $category,
+            'categoryLabel' => ucfirst($category),
             'categoryPlural' => $this->categoryPlural($category),
             'models' => $models,
+            'counts' => $counts,
         ]);
     }
 

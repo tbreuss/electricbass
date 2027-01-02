@@ -6,6 +6,7 @@
  */
 
 use app\helpers\Html;
+use app\helpers\Icon;
 
 $this->title = 'Inserat löschen';
 $this->params['breadcrumbs'][] = ['label' => 'Bassmarkt', 'url' => ['advertisement/index']];
@@ -21,8 +22,8 @@ $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex']);
     <?php echo ($model->date) ?><br />
     <?php echo $model->getShortenedText(300) ?></p>
 
-    <p>
-        <a class="button button--primary" href="<?php echo $model->createDeleteUrl(1) ?>">Inserat löschen</a>
-        <?= Html::a('Abbrechen', ['/advertisement/index'], ['class' => 'button button--secondary']) ?>
+    <p class="d-flex flex-wrap" style="gap:0.5rem">
+        <a class="button button--primary" href="<?php echo $model->createDeleteUrl(1) ?>"><?= Icon::show('trash') ?> Inserat löschen</a>
+        <?= Html::a(Icon::show('x-lg') . ' Abbrechen', ['/advertisement/index'], ['class' => 'button button--secondary', 'encode' => false]) ?>
     </p>
 </div>

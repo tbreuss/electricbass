@@ -16,6 +16,11 @@ $dotenv->load();
 defined('YII_DEBUG') or define('YII_DEBUG', ($_ENV['YII_DEBUG'] ?? '') === 'true');
 defined('YII_ENV') or define('YII_ENV', ($_ENV['YII_ENV'] ?? ''));
 
+// SwiftMailer (legacy) triggers deprecations on newer PHP; don't abort dev requests.
+if (YII_ENV === 'dev') {
+    error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+}
+
 require(__DIR__ . '/../vendor/yiisoft/yii2/Yii.php');
 
 $config = require(__DIR__ . '/../config/web.php');

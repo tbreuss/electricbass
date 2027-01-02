@@ -1,5 +1,5 @@
 .breadcrumbs {
-  color: #c2c2c2;
+  color: #b9b6b0;
   display: flex;
   flex-wrap: wrap;
   padding: 0 0;
@@ -21,7 +21,7 @@
 .breadcrumbs__item {
 
   a {
-    color: #c2c2c2;
+    color: #b9b6b0;
     text-decoration: none;
     transition: color 0.2s;
   }
@@ -43,7 +43,7 @@ up-modal .breadcumbList {
 }
 
 .breadcumbList__home {
-  color: #c2c2c2;
+  color: #b9b6b0;
 }
 
 .breadcumbList__home img {
@@ -53,7 +53,7 @@ up-modal .breadcumbList {
 }
 
 .breadcumbList__home:hover {
-  color: #7f7f7f;
+  color: #7f7d78;
 }
 
 .breadcumbList__home:hover img {
@@ -68,7 +68,7 @@ ol[typeof=BreadcrumbList] {
   display: inline;
   list-style-type: none;
   padding:0;
-  color: #c2c2c2;
+  color: #b9b6b0;
 }
 
 li[typeof=ListItem] {
@@ -84,9 +84,9 @@ li:last-child[typeof=ListItem]::after {
 }
 
 li[typeof=ListItem] a {
-  color: #c2c2c2;
+  color: #b9b6b0;
 }
 
 li[typeof=ListItem] a:hover {
-  color: #7f7f7f;
+  color: #7f7d78;
 }

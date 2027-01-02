@@ -19,10 +19,6 @@ use Yii;
  * @property string $renderer
  * @property string|null $fotos
  * @property int $hideFoto
- * @property int $comments
- * @property int $ratings
- * @property float $ratingAvg
- * @property int $hits
  * @property int $featured
  * @property int $deleted
  * @property string $created
@@ -46,12 +42,11 @@ class Lesson extends \yii\db\ActiveRecord
         return [
             [['autosort'], 'default', 'value' => 0],
             [['deleted', 'created', 'modified'], 'required'],
-            //[['autosort', 'hideFoto', 'comments', 'ratings', 'hits', 'featured', 'deleted'], 'integer'],
+            //[['autosort', 'hideFoto', 'featured', 'deleted'], 'integer'],
             [['abstract', 'text', /*'fotos'*/], 'string'],
-            [['ratingAvg'], 'number'],
             [['created', 'modified'], 'safe'],
             //[['path', 'url', 'tags'], 'string', 'max' => 255],
-            [['navtitle'], 'string', 'max' => 20],
+            [['navtitle'], 'string', 'max' => 40],
             [['title'], 'string', 'max' => 100],
             //[['renderer'], 'string', 'max' => 16],
             [['url'], 'unique', 'skipOnEmpty' => false],
@@ -77,10 +72,6 @@ class Lesson extends \yii\db\ActiveRecord
             'renderer' => 'Renderer',
             //'fotos' => 'Fotos',
             //'hideFoto' => 'Foto verstecken',
-            'comments' => 'Kommentare',
-            'ratings' => 'Bewertungen Anzahl',
-            'ratingAvg' => 'Bewertungen Durchschnitt',
-            'hits' => 'Aufrufe',
             //'featured' => 'Featured',
             'deleted' => 'Gelöscht',
             'created' => 'Erstellt am',

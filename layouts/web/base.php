@@ -14,7 +14,7 @@ app\layouts\Asset::register($this);
 if (!empty($this->params['metaDescription'])) {
     $this->registerMetaTag([
         'name' => 'description',
-        'content' => Html::encode($this->params['metaDescription'])
+        'content' => $this->params['metaDescription']
     ]);
 }
 
@@ -34,11 +34,13 @@ if (!empty($this->params['metaDescription'])) {
     <?php else: ?>
         <title><?= Html::encode($this->title) ?> | Electricbass.ch</title>
     <?php endif; ?>
+    <script type="module" src="/js/altcha.min.js" defer></script>
     <?php $this->head() ?>
 </head>
 <body class="controller-<?= Yii::$app->controller->id ?> action-<?= Yii::$app->controller->id ?>-<?= isset(Yii::$app->controller->action) ? Yii::$app->controller->action->id : 'nil' ?>" itemscope itemtype="http://schema.org/WebPage">
 <?php $this->beginBody() ?>
-<main role="main">
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<main id="main-content" role="main">
     <?php if (YII_ENV_DEV): ?>
         <div class="sizer">
             <div class="d-sm-none">X-SMALL</div>
@@ -49,57 +51,102 @@ if (!empty($this->params['metaDescription'])) {
             <div class="d-none d-xxl-block">EXTRA EXTRA LARGE</div>
         </div>
     <?php endif; ?>
+    <?php
+    $controllerId = Yii::$app->controller->id;
+    $lessonPath = (string)Yii::$app->request->get('path', '');
+    $isActiveBlog = $controllerId === 'blog';
+    $isActiveRatgeber = $controllerId === 'lesson' && str_starts_with($lessonPath, 'ratgeber');
+    $isActiveLernen = $controllerId === 'lesson' && str_starts_with($lessonPath, 'lektionen');
+    $isActiveWerkzeuge = in_array($controllerId, ['fingering', 'fretboard', 'tuner', 'metronome', 'music-paper', 'amp-simulator'], true)
+        || ($controllerId === 'lesson' && $lessonPath === 'tools');
+    $isActiveKatalog = in_array($controllerId, ['catalog', 'album', 'video', 'quote', 'joke', 'glossary'], true)
+        || ($controllerId === 'lesson' && $lessonPath === 'links');
+    $isActiveKleinanzeigen = $controllerId === 'advertisement';
+    ?>
     <nav class="navbar" aria-label="Hauptmenü">
         <div class="container-fluid">
             <a class="navbar__logo" href="<?= Yii::$app->homeUrl ?>">
-                <img src="/img/logo.png" alt="Logo" width="21" height="21">
+                <img src="/img/logo.png" alt="Logo" width="32" height="32">
                 <span>ELECTRICBASS</span>
             </a>
-            <ul class="navbar__menu">
+            <button class="navbar__toggle" type="button" aria-controls="navbarMenu" aria-expanded="false" aria-label="Menü öffnen">
+                <span class="navbar__toggle-bar"></span>
+                <span class="navbar__toggle-bar"></span>
+                <span class="navbar__toggle-bar"></span>
+            </button>
+            <ul class="navbar__menu" id="navbarMenu">
                 <li class="navbar__menu-item">
-                    <a class="navbar__menu-link" href="<?= Url::to(['/blog/index']) ?>">Blog</a>
+                    <a class="navbar__menu-link<?= $isActiveBlog ? ' navbar__menu-link--active' : '' ?>" href="<?= Url::to(['/blog/index']) ?>"<?= $isActiveBlog ? ' aria-current="page"' : '' ?>>Blog</a>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
-                    <a class="navbar__menu-link navbar-dropdown__button" href="#">Lernen</a>
+                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveRatgeber ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveRatgeber ? ' aria-current="true"' : '' ?>>Ratgeber</a>
                     <ul class="navbar-dropdown__content">
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/fitness']) ?>">Fingerübungen</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/tonleiter']) ?>">Tonleitern</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/bassriff']) ?>">Bass-Riffs</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/rhythmik']) ?>">Rhythmus</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/arpeggio']) ?>">Arpeggios</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/blues']) ?>">Blues</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/harmonielehre']) ?>">Harmonielehre</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/walking-bass']) ?>">Walking Bass</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber']) ?>">Übersicht</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/bass']) ?>">Bass</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/verstaerker']) ?>">Verstärker</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/zubehoer']) ?>">Zubehör</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/saiten']) ?>">Saiten</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/neu-gebraucht-miete']) ?>">Kauf und Miete</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/fuer-eltern']) ?>">Für Eltern</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/besondere-bassarten']) ?>">Besondere Bässe</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'ratgeber/faq']) ?>">FAQ</a></li>
                     </ul>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
-                    <a class="navbar__menu-link navbar-dropdown__button" href="#">Werkzeuge</a>
+                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveLernen ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveLernen ? ' aria-current="true"' : '' ?>>Lernen</a>
                     <ul class="navbar-dropdown__content">
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen']) ?>">Übersicht</a></li>
+                        <li class="navbar-dropdown__heading">Grundlagen &amp; Aufbau</li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/grundlagen']) ?>">Grundlagen</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/spieltechniken']) ?>">Spieltechniken</a></li>
+                        <li class="navbar-dropdown__heading">Lernpfade</li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/rock-pop']) ?>">Rock &amp; Pop</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/blues']) ?>">Blues</a></li>
+                        <li class="navbar-dropdown__heading">Werkzeugkasten</li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/fitness']) ?>">Fingerübungen</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/rhythmik']) ?>">Rhythmus</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/tonleiter']) ?>">Tonleitern</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/arpeggio']) ?>">Arpeggios</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/bassriff']) ?>">Bass-Riffs</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/harmonielehre']) ?>">Harmonielehre</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'lektionen/ueben']) ?>">Üben</a></li>
+                    </ul>
+                </li>
+                <li class="navbar__menu-item navbar-dropdown">
+                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveWerkzeuge ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveWerkzeuge ? ' aria-current="true"' : '' ?>>Werkzeuge</a>
+                    <ul class="navbar-dropdown__content">
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'tools']) ?>">Übersicht</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/fingering/index']) ?>">Fingersätze</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/fretboard/index']) ?>">Griffbrett</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/tuner/index']) ?>">Stimmgerät</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/metronome/index']) ?>">Metronom</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/amp-simulator/index']) ?>">Amp-Simulator</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/music-paper/index']) ?>">Notenpapier</a></li>
                     </ul>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
-                    <a class="navbar__menu-link navbar-dropdown__button" href="#">Katalog</a>
+                    <a class="navbar__menu-link navbar-dropdown__button<?= $isActiveKatalog ? ' navbar__menu-link--active' : '' ?>" href="#" aria-haspopup="true" aria-expanded="false"<?= $isActiveKatalog ? ' aria-current="true"' : '' ?>>Katalog</a>
                     <ul class="navbar-dropdown__content">
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'lehrbuecher']) ?>">Lehrbücher</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'dvds']) ?>">Lehrbücher mit DVDs</a></li>
-                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'buecher']) ?>">Bücher zum Thema Bass</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/overview']) ?>">Übersicht</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'lehrbuecher']) ?>">Lehrbücher & Lernmedien</a></li>
+                        <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'buecher']) ?>">Bücher über Bass</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/catalog/index', 'category' => 'alben']) ?>">Bass-Alben</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/video/index']) ?>">Bass-Videos</a></li>
                         <li class="navbar-dropdown-item"><a href="<?= Url::to(['/lesson/index', 'path' => 'links']) ?>">Linkverzeichnis</a></li>
                     </ul>
                 </li>
                 <li class="navbar__menu-item">
-                    <a class="navbar__menu-link" href="<?= Url::to(['/advertisement/index']) ?>">Kleinanzeigen</a>
+                    <a class="navbar__menu-link<?= $isActiveKleinanzeigen ? ' navbar__menu-link--active' : '' ?>" href="<?= Url::to(['/advertisement/index']) ?>"<?= $isActiveKleinanzeigen ? ' aria-current="page"' : '' ?>>Kleinanzeigen</a>
                 </li>
                 <li class="navbar__menu-item navbar-dropdown">
-                    <a class="navbar__menu-link" href="#"><img class="navbar-dropdown__button" src="/img/search.png" alt="Suchen" height="21"></a>
+                    <a class="navbar__menu-link navbar-dropdown__button navbar__searchTrigger" href="#" aria-label="Suche öffnen" aria-expanded="false" aria-haspopup="true">
+                        <img class="navbar__searchIcon" src="/img/search.png" alt="" width="21" height="21">
+                        <span class="navbar__searchLabel">Suche</span>
+                    </a>
                     <ul class="navbar-dropdown__content">
                         <li class="navbar-dropdown-item">
-                            <form class="search" action="<?= Url::toRoute('/search/index') ?>" method="get">
-                                <input class="search__input navbar-dropdown__search" type="text" name="term" placeholder="Suchen nach...">
+                            <form class="search" action="<?= Url::toRoute('/search/index') ?>" method="get" role="search">
+                                <input class="search__input navbar-dropdown__search" type="search" name="term" placeholder="Suchen nach..." aria-label="Suchbegriff">
                                 <input class="search__submit" type="submit" value="Suchen">
                             </form>
                         </li>
@@ -110,6 +157,16 @@ if (!empty($this->params['metaDescription'])) {
     </nav>
 
     <div class="container-fluid navbar-border-bottom"><div class="border"></div></div>
+
+    <?php if ($controllerId === 'lesson' && \app\features\lesson\models\Lesson::isPreview()): ?>
+        <?php $previewExitUrl = explode('?', Yii::$app->request->getUrl())[0] . '?preview=0' ?>
+        <div class="container-fluid">
+            <div class="flash flash--warning" role="status">
+                Vorschau-Modus aktiv: Entwürfe werden angezeigt.
+                <a href="<?= Html::encode($previewExitUrl) ?>">Vorschau beenden</a>
+            </div>
+        </div>
+    <?php endif; ?>
 
     <?php if (!empty($this->params['breadcrumbs'])): ?>
     <nav class="container-fluid breadcumbList" aria-label="Breadcrumbmenü">
@@ -148,7 +205,7 @@ if (!empty($this->params['metaDescription'])) {
         <div class="row">
             <div class="col-md-5 col-xs-10">
                 <h5 class="footer__title">Über ELECTRICBASS</h5>
-                <p class="footer__text">ELECTRICBASS ist ein Blog und eine Website für E-Bassisten und Bassistinnen und bietet umfangreiche Informationen zum Thema Bass, Kontrabass und E-Bass, dem bässten Instrument der Welt!</p>
+                <p class="footer__text">ELECTRICBASS ist die Website für Bassistinnen und Bassisten – mit Blog, Ratgeber, Lernmaterial und allem rund um E-Bass, Kontrabass und den bässten Job in der Band.</p>
             </div>
             <nav class="col-md-3 offset-md-1 col-xs-6" aria-label="Fusszeilenmenü: Kontakt &amp; Info">
                 <h5 class="footer__title">Kontakt &amp; Info</h5>
@@ -164,8 +221,8 @@ if (!empty($this->params['metaDescription'])) {
                     ]]); ?>
             </nav>
             <div class="col-md-3 col-xs-6">
-                <form class="search" action="/suche" method="get">
-                    <input class="search__input navbar-dropdown__search" type="text" name="term" placeholder="Suchen nach...">
+                <form class="search" action="<?= Url::toRoute('/search/index') ?>" method="get" role="search">
+                    <input class="search__input" type="search" name="term" placeholder="Suchen nach..." aria-label="Suchbegriff">
                     <input class="search__submit" type="submit" value="Suchen">
                 </form>
             </div>
@@ -189,9 +246,8 @@ if (!empty($this->params['metaDescription'])) {
             <nav class="col-12 col-md-4" aria-label="Fusszeilenmenü: Kataloge &amp; mehr">
                 <h5 class="footer__title">Kataloge & mehr</h5>
                 <ul class="footer__list">
-                    <li><?= Html::a('Lehrbücher mit CDs für E-Bass', ['/catalog/index', 'category' => 'lehrbuecher']) ?></li>
-                    <li><?= Html::a('Lehrbücher mit DVDs für E-Bass', ['/catalog/index', 'category' => 'dvds']) ?></li>
-                    <li><?= Html::a('Bücher zum Thema Bass', ['/catalog/index', 'category' => 'buecher']) ?></li>
+                    <li><?= Html::a('Lehrbücher & Lernmedien für E-Bass', ['/catalog/index', 'category' => 'lehrbuecher']) ?></li>
+                    <li><?= Html::a('Bücher über Bass & Bassisten', ['/catalog/index', 'category' => 'buecher']) ?></li>
                     <li><?= Html::a('Musikalben von E-Bassisten', ['/catalog/index', 'category' => 'alben']) ?></li>
                     <li><?= Html::a('Videos von und für E-Bassisten', ['/video/index']) ?></li>
                     <li><?= Html::a('Linkverzeichnis zum Thema E-Bass', ['/lesson/index', 'path' => 'links']) ?></li>
@@ -203,7 +259,10 @@ if (!empty($this->params['metaDescription'])) {
                 <h5 class="footer__title">Weitere Infos</h5>
                 <ul class="footer__list">
                     <li><?= Html::a('Blog für E-Bass und Bassisten', ['/blog']) ?></li>
+                    <li><?= Html::a('Ratgeber für Einsteiger und Eltern', ['/lesson/index', 'path' => 'ratgeber']) ?></li>
                     <li><?= Html::a('Fingersätze für Tonleitern, Intervalle und Akkorde', ['/fingering/index']) ?></li>
+                    <li><?= Html::a('Interaktives Griffbrett für E-Bass', ['/fretboard/index']) ?></li>
+                    <li><?= Html::a('Online Stimmgerät für E-Bass', ['/tuner/index']) ?></li>
                     <li><?= Html::a('Einfaches Online Metronom', ['/metronome/index']) ?></li>
                     <li><?= Html::a('Notenpapier zum Herunterladen und Ausdrucken', ['/music-paper/index']) ?></li>
                     <li><?= Html::a('Kleinanzeigen für Bassisten', ['/advertisement/index']) ?></li>

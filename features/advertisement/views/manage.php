@@ -5,8 +5,9 @@
  * @var yii\web\View $this
  */
 
+use app\features\widgets\SpamProtection;
 use app\helpers\Html;
-use yii\captcha\Captcha;
+use app\helpers\Icon;
 
 $this->title = 'Inserate verwalten | Bassmarkt';
 $this->params['breadcrumbs'][] = ['label' => 'Bassmarkt', 'url' => ['advertisement/index']];
@@ -44,18 +45,15 @@ $this->registerMetaTag(['name' => 'robots', 'content' => 'noindex']);
                 </div>
 
                 <div class="col-sm-10 form__row">
-                    <?php $errorClass = $model->hasErrors('verifyCode') ? 'is-invalid' : ''; ?>
-                    <?= Html::label($model->getAttributeLabel('verifyCode'), 'verifyCode', ['class' => 'form__label is-required']); ?>
-                    <?= Captcha::widget(['captchaAction' => ['/advertisement/captcha'], 'name' => 'AdvertisementEmailForm[verifyCode]', 'options' => ['class' => 'form__textInput ' . $errorClass]]) ?>
-                    <?= Html::error($model, 'verifyCode', ['class' => 'invalid-feedback']); ?>
+                    <?php $errorClass = $model->hasErrors('altcha') ? 'is-invalid' : ''; ?>
+                    <?= Html::label($model->getAttributeLabel('altcha'), null, ['class' => 'form__label is-required']); ?>
+                    <?= SpamProtection::widget(['modelName' => 'AdvertisementEmailForm', 'challengeAction' => ['/advertisement/altcha-challenge']]) ?>
+                    <?= Html::error($model, 'altcha', ['class' => 'invalid-feedback']); ?>
                 </div>
 
-                <div class="col-sm-5 form__row form__row--buttons">
-                    <?= Html::submitButton('Absenden', ['class' => 'form__submit']) ?>
-                </div>
-
-                <div class="col-sm-5 form__row form__row--buttons">
-                <?php echo Html::a('Abbrechen', ['advertisement/index'], ['class' => 'form__cancel']) ?>
+                <div class="col-sm-10 form__row form__row--buttons d-flex flex-wrap" style="gap:0.5rem">
+                    <?= Html::submitButton(Icon::show('send') . ' Absenden', ['class' => 'button button--primary', 'encode' => false]) ?>
+                    <?= Html::a(Icon::show('x-lg') . ' Abbrechen', ['advertisement/index'], ['class' => 'button button--secondary', 'encode' => false]) ?>
                 </div>
 
         </div>

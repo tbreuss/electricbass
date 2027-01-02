@@ -108,11 +108,10 @@ final class Controller extends \yii\web\Controller
 
     private function migrate(): void
     {
-        $blogs = Blog::find()
-            ->where(['deleted' => null, 'categoryId' => 7])
-            ->andWhere(['like', 'text', '%[youtube%', false])
-            ->orderBy('id')
-            ->all();
+        $blogs = \Yii::$app->db->createCommand(
+            "SELECT * FROM blog WHERE deleted IS NULL AND categoryId = 7 AND text LIKE '%[youtube%' ORDER BY id"
+        )->queryAll();
+        $blogs = array_map(fn($row) => (object)$row, $blogs);
 
         foreach ($blogs as $blog) {
             $pattern = '/\[youtube(.+?)?\](?:(.+?)?\[\/youtube\])?/';
@@ -143,10 +142,6 @@ final class Controller extends \yii\web\Controller
                 'text' => trim(str_replace($matches[0], '', $blog->text)),
                 'tags' => $blog->tags,
                 //'canonical' => '/blog/' . $blog->urlSegment,
-                'comments' => $blog->comments,
-                'ratings' => $blog->ratings,
-                'ratingAvg' => $blog->ratingAvg,
-                'hits' => $blog->hits,
                 'created' => $blog->created,
                 'modified' => $blog->modified
             ];

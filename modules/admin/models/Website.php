@@ -17,10 +17,6 @@ use Yii;
  * @property string|null $content
  * @property string $website
  * @property string $tags
- * @property int $comments
- * @property int $ratings
- * @property float $ratingAvg
- * @property int $hits
  * @property int $status
  * @property string $latitude
  * @property string $longitude
@@ -47,8 +43,7 @@ class Website extends \yii\db\ActiveRecord
         return [
             [['created', 'modified'], 'required'],
             [['abstract', 'content', 'geocodingAddress'], 'string'],
-            [['comments', 'ratings', 'hits', 'status'], 'integer'],
-            [['ratingAvg'], 'number'],
+            [['status'], 'integer'],
             [['deleted', 'created', 'modified'], 'safe'],
             [['countryCode', 'language'], 'string', 'max' => 2],
             [['title', 'subtitle', 'website'], 'string', 'max' => 100],
@@ -75,10 +70,6 @@ class Website extends \yii\db\ActiveRecord
             'content' => 'Content',
             'website' => 'Website',
             'tags' => 'Tags',
-            'comments' => 'Comments',
-            'ratings' => 'Ratings',
-            'ratingAvg' => 'Rating Avg',
-            'hits' => 'Hits',
             'status' => 'Status',
             'latitude' => 'Latitude',
             'longitude' => 'Longitude',

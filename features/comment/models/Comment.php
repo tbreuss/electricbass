@@ -2,6 +2,7 @@
 
 namespace app\features\comment\models;
 
+use app\components\SpamProtectionValidator;
 use app\features\search\models\Search;
 use app\helpers\Div;
 use Yii;
@@ -43,7 +44,11 @@ final class Comment extends ActiveRecord
     /** @var bool */
     public $check;
     /** @var string */
-    public $verifyCode;
+    public $website_hp = '';
+    /** @var string */
+    public $formTime = '';
+    /** @var string */
+    public $altcha = '';
 
     public function init(): void
     {
@@ -78,28 +83,18 @@ final class Comment extends ActiveRecord
             ['name', 'filter', 'filter' => 'strip_tags'],
             ['name', 'string', 'max' => 50, 'encoding' => 'utf-8'],
             ['name', 'detectEmailsAndLinks'],
-            // email
-//            ['email', 'required'],
-//            ['email', 'filter', 'filter' => 'strip_tags'],
-//            ['email', 'string', 'max' => 100, 'encoding' => 'utf-8'],
-//            ['email', 'email'],
-//            ['email', 'detectEmailsAndLinks'],
-            // website
-//            ['website', 'filter', 'filter' => 'strip_tags'],
-//            ['website', 'filter', 'filter' => 'trim'],
-//            ['website', 'string', 'max' => 100, 'encoding' => 'utf-8'],
-//            ['website', 'url'],
             // text
             ['text', 'required'],
             ['text', 'filter', 'filter' => 'strip_tags'],
             ['text', 'filter', 'filter' => 'trim'],
             ['text', 'string', 'min' => 10, 'max' => 1000, 'encoding' => 'utf-8'],
             ['text', 'detectEmailsAndLinks'],
-            /*['verifyCode', 'captcha'],*/
             ['check', 'required', 'requiredValue' => 1, 'message' => 'Du musst dich mit den Kommentarregeln einverstanden erklären.'],
-            // nsmp
+            // nsmp / spam protection
             ['nspm', 'safe'],
-            ['ipAddress', 'safe']
+            ['ipAddress', 'safe'],
+            [['website_hp', 'formTime', 'altcha'], 'safe'],
+            ['altcha', SpamProtectionValidator::class, 'honeypotAttribute' => 'website_hp', 'timeAttribute' => 'formTime'],
         ];
     }
 
@@ -124,12 +119,13 @@ final class Comment extends ActiveRecord
             'email' => 'E-Mail',
             'website' => 'Website',
             'text' => 'Dein Kommentar',
-            'verifyCode' => ' Prüfcode',
+            'altcha' => 'Spam-Schutz',
             'nspm' => 'Zusatzinfo'
         ];
     }
 
     /**
+     * @param int $limit
      * @return Comment[]
      */
     public static function findLatestComments(int $limit): array
@@ -154,18 +150,16 @@ final class Comment extends ActiveRecord
 
     public static function synchronizeComments(): int
     {
-        // reset entries
         foreach (self::$ALLOWED as $table) {
-            Yii::$app->db->createCommand()->update($table, [
-                'comments' => 0
-            ])->execute();
+            Yii::$app->db->createCommand()->update('content_stat', [
+                'comment_count' => 0,
+            ], ['content_type' => $table])->execute();
         }
 
-        // load data
         $sql = <<<SQL
-            SELECT 
-                tableName, 
-                tableId, 
+            SELECT
+                tableName,
+                tableId,
                 COUNT(*) AS comments
             FROM comment
             WHERE deleted = 0
@@ -175,9 +169,8 @@ final class Comment extends ActiveRecord
         SQL;
         $comments = Yii::$app->db->createCommand($sql)->queryAll();
 
-        $count =  0;
+        $count = 0;
 
-        // update data
         foreach ($comments as $comment) {
             if (!in_array($comment['tableName'], self::$ALLOWED)) {
                 continue;
@@ -185,14 +178,11 @@ final class Comment extends ActiveRecord
             if ($comment['tableId'] == 0) {
                 continue;
             }
-            $count += Yii::$app->db->createCommand()->update(
-                $comment['tableName'],
-                [
-                    'comments' => $comment['comments'],
-                ],
-                [
-                    'id' => $comment['tableId']
-                ]
+            $count += Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, comment_count, updated_at)
+                 VALUES (:t, :id, :c, NOW())
+                 ON DUPLICATE KEY UPDATE comment_count = VALUES(comment_count), updated_at = NOW()',
+                [':t' => $comment['tableName'], ':id' => $comment['tableId'], ':c' => $comment['comments']]
             )->execute();
         }
 

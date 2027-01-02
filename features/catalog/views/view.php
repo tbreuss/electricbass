@@ -95,9 +95,8 @@ if (!empty($model->asin)) {
         <p><?= $model->subtitle ?></p>
     <?php endif; ?>
 
-    <?php if ($model->hasDefaultImage()): ?>
-        <p><?= Html::img($model->getDefaultImage('@web'), ["width" => 350, "class" => "img-fluid", "alt" => $model->title . ' ' . join(' · ', $model->getProductNumbers())]) ?></p>
-    <?php endif; ?>
+    <?php $cover = $model->hasDefaultImage() ? $model->getDefaultImage('@web') : (Yii::getAlias('@web') . '/media/katalog/placeholder.svg'); ?>
+    <p><?= Html::img($cover, ["width" => 350, "class" => "img-fluid", "alt" => $model->title . ' ' . join(' · ', $model->getProductNumbers())]) ?></p>
 
     <?php if ($buyUrl !== null): ?>
         <p class="catalogbuy"><a class="button button--warning" href="<?= $buyUrl ?>" target="_blank" rel="nofollow sponsored noopener">Bei Amazon kaufen<svg class="cataloglist__buyIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></a></p>

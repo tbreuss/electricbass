@@ -2,6 +2,7 @@
 
 namespace app\features\contact\models;
 
+use app\components\SpamProtectionValidator;
 use Yii;
 use yii\base\Model;
 
@@ -19,7 +20,11 @@ final class ContactForm extends Model
     /** @var string */
     public $body;
     /** @var string */
-    public $verifyCode;
+    public $website = '';
+    /** @var string */
+    public $formTime = '';
+    /** @var string */
+    public $altcha = '';
 
     /**
      * @phpstan-return array<int, array>
@@ -27,12 +32,10 @@ final class ContactForm extends Model
     public function rules(): array
     {
         return [
-            // name, email, subject and body are required
             [['name', 'email', 'subject', 'body'], 'required'],
-            // email has to be a valid email address
             ['email', 'email'],
-            // verifyCode needs to be entered correctly
-            ['verifyCode', 'captcha', 'captchaAction' => '/contact/captcha'],
+            [['website', 'formTime', 'altcha'], 'safe'],
+            ['altcha', SpamProtectionValidator::class, 'honeypotAttribute' => 'website', 'timeAttribute' => 'formTime'],
         ];
     }
 
@@ -46,7 +49,7 @@ final class ContactForm extends Model
             'email' => 'E-Mail',
             'subject' => 'Betreff',
             'body' => 'Nachricht',
-            'verifyCode' => ' Prüfcode',
+            'altcha' => 'Spam-Schutz',
         ];
     }
 
@@ -59,7 +62,8 @@ final class ContactForm extends Model
     {
         return Yii::$app->mailer->compose()
             ->setTo($email)
-            ->setFrom([$this->email => $this->name])
+            ->setFrom(Yii::$app->params['senderEmail'])
+            ->setReplyTo([$this->email => $this->name])
             ->setSubject($this->subject)
             ->setTextBody($this->body)
             ->send();

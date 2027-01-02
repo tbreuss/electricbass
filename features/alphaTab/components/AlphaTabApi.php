@@ -11,6 +11,8 @@ final class AlphaTabApi
     const INSTRUMENT_FOUR_STRING_BASS = 'FOUR_STRING_BASS';
     const OPTION_GROUP_NONE = 'NONE';
     const OPTION_GROUP_DEFAULT = 'DEFAULT';
+    const OPTION_GROUP_TAB_ONLY = 'TAB_ONLY';
+    const OPTION_GROUP_NOTES_ONLY = 'NOTES_ONLY';
 
     private string $uniqueId;
 
@@ -41,10 +43,19 @@ final class AlphaTabApi
     {
         [$tsNumerator, $tsDenominator] = $tab->timeSignature();
 
+        $options = $tab->options;
+        if (is_string($options)) {
+            $decoded = json_decode($options, true);
+            if (is_string($decoded)) {
+                $decoded = json_decode($decoded, true);
+            }
+            $options = is_array($decoded) ? $decoded : null;
+        }
+
         return new self(
             alphaTex: $tab->alpha_tex,
             optionsGroup: $tab->options_group,
-            options: $tab->options,
+            options: $options,
             instrument: $tab->instrument,
             title: $tab->title,
             subtitle: $tab->subtitle,
@@ -125,6 +136,18 @@ final class AlphaTabApi
 
         $notation = join('', $options) . ltrim($this->alphaTex);
 
+        $staffMode = match ($this->optionsGroup) {
+            self::OPTION_GROUP_TAB_ONLY => 'tabs',
+            self::OPTION_GROUP_NOTES_ONLY => 'score',
+            default => null,
+        };
+        if ($staffMode !== null && !str_contains($notation, '\staff')) {
+            $notation = (string)preg_replace('/(\\\\track\b[^\n]*\n)/', "$1\\staff{{$staffMode}}\n", $notation, 1, $count);
+            if (empty($count)) {
+                $notation = "\\staff{{$staffMode}}\n" . $notation;
+            }
+        }
+
         if ($this->drums) {
             $notation = $this->addDrumsNotation($notation, $this->drums);
         }
@@ -190,10 +213,11 @@ final class AlphaTabApi
                 'tex' => true,
                 'engine' => 'svg',
                 'scale' => 1.0,
+                'core' => ['enableLazyLoading' => false],
             ];
         }
 
-        if ($this->optionsGroup === self::OPTION_GROUP_DEFAULT) {
+        if ($this->optionsGroup === self::OPTION_GROUP_DEFAULT || $this->optionsGroup === self::OPTION_GROUP_TAB_ONLY || $this->optionsGroup === self::OPTION_GROUP_NOTES_ONLY) {
             $display = array_merge([
                 'justifyLastSystem' => true,
             ], $this->options['display'] ?? []);
@@ -203,7 +227,7 @@ final class AlphaTabApi
                 'playTripletFeel' => true,
             ], $this->options['player'] ?? []);
 
-            return array_merge([
+            $result = array_merge([
                 'tex' => true,
                 'engine' => 'svg',
                 'padding' => [0, 0, 0, 0],
@@ -213,6 +237,12 @@ final class AlphaTabApi
                 'player' => $player,
                 'scale' => 1.0,
             ], $this->options ?? []);
+
+            // alphaTab 1.10 draws rows lazily via IntersectionObserver; inside
+            // scroll/flex containers rows can stay empty. Render eagerly.
+            $result['core'] = array_merge(['enableLazyLoading' => false], $result['core'] ?? []);
+
+            return $result;
         }
 
         return [];

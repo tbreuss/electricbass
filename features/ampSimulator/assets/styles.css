@@ -1,0 +1,407 @@
+.amp {
+    position: relative;
+    background-color: #1e2227;
+    color: #e9e9e9;
+    font-family: Arial, sans-serif;
+    padding: 2.5rem 1rem 2rem;
+    border-radius: 4px;
+}
+
+.amp__title {
+    font-size: 2.4rem;
+    line-height: 1.2;
+    text-align: center;
+    margin: 0;
+    color: inherit;
+}
+
+.amp__subtitle {
+    font-size: 1rem;
+    color: #9aa0a6;
+    margin: 0.25rem 0 1.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.amp__panel {
+    background: #262b31;
+    border: 1px solid #3a3f46;
+    border-radius: 6px;
+    padding: 1rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.amp__panel--source { }
+
+.amp__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.25rem;
+    align-items: flex-end;
+}
+
+.amp__row--meta {
+    margin-top: 0.85rem;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+.amp__field { min-width: 0; }
+.amp__field--device { min-width: 220px; flex: 1 1 220px; }
+.amp__field--actions { }
+.amp__field--master { flex: 1 1 260px; min-width: 220px; }
+.amp__field--viz { margin-left: auto; }
+
+.amp__label {
+    display: block;
+    font-size: 0.8rem;
+    color: #9aa0a6;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.4rem;
+}
+
+.amp__toggle-group {
+    display: inline-flex;
+    border: 1px solid #555;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.amp__toggle {
+    background: #2f353d;
+    color: #d7dbe0;
+    border: 0;
+    border-right: 1px solid #555;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+.amp__toggle:last-child { border-right: 0; }
+.amp__toggle:hover { background: #3a414b; }
+.amp__toggle--active,
+.amp__toggle--active:hover {
+    background: #1a5c3a;
+    color: #fff;
+}
+
+.amp__select {
+    width: 100%;
+    background-color: #1a1e23;
+    color: #e9e9e9;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 0.6rem 2rem 0.6rem 0.7rem;
+    font-size: 0.95rem;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23c9ced3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 12px 8px;
+}
+
+.amp__button {
+    min-height: 42px;
+    padding: 0.65rem 1.4rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #fff;
+}
+.amp__button--start { background: #2e7d4f; }
+.amp__button--start:hover { background: #38945e; }
+.amp__button--active { background: #a84343; }
+.amp__button--active:hover { background: #bf4f4f; }
+
+.amp__status {
+    color: #c9ced3;
+    font-size: 0.92rem;
+}
+
+.amp__warning {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: #f0c36a;
+    line-height: 1.45;
+}
+.amp__warning strong { color: #ffd98a; }
+
+.amp__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    color: #d7dbe0;
+    cursor: pointer;
+}
+.amp__check input { width: 18px; height: 18px; }
+
+/* Presets */
+.amp__panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+}
+.amp__preset-desc {
+    color: #c9ced3;
+    font-size: 0.92rem;
+}
+
+/* Modules */
+.amp__modules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+@media (max-width: 1100px) {
+    .amp__modules { grid-template-columns: 1fr; }
+}
+
+.amp__module {
+    background: #262b31;
+    border: 1px solid #3a3f46;
+    border-radius: 6px;
+    padding: 1rem;
+    min-width: 0;
+}
+.amp__module-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #3a3f46;
+}
+.amp__module-title {
+    font-size: 1.15rem;
+    margin: 0;
+    color: #f0f2f4;
+    line-height: 1.2;
+}
+.amp__module-sub {
+    font-size: 0.8rem;
+    color: #9aa0a6;
+    margin-top: 0.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.amp__bypass {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: #d7dbe0;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.amp__bypass input { width: 16px; height: 16px; }
+
+/* Knobs / sliders */
+.amp__knobs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+.amp__knob {
+    text-align: center;
+    min-width: 0;
+    position: relative;
+}
+.amp__knob-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e6e8eb;
+    margin-bottom: 0.5rem;
+}
+.amp__knob-value {
+    font-size: 0.9rem;
+    color: #7fd6a3;
+    margin-top: 0.4rem;
+    font-variant-numeric: tabular-nums;
+    min-height: 1.2em;
+}
+.amp__knob-hint {
+    font-size: 0.75rem;
+    color: #8a9097;
+    margin-top: 0.15rem;
+}
+
+.amp__range {
+    width: 100%;
+    margin: 0;
+    accent-color: #3fb06f;
+    cursor: pointer;
+}
+.amp__range--master {
+    max-width: 420px;
+    vertical-align: middle;
+}
+
+/* Parametric EQ */
+.amp__peq-bands {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.amp__peq-band {
+    padding: 0.35rem 0;
+    border-bottom: 1px dashed #3a3f46;
+}
+.amp__peq-band:last-child { border-bottom: 0; padding-bottom: 0; }
+.amp__peq-band-name {
+    font-size: 0.72rem;
+    color: #9aa0a6;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+}
+
+/* Master / viz */
+.amp__row--master {
+    align-items: center;
+}
+.amp__viz {
+    display: block;
+    width: min(420px, 100%);
+    max-width: 100%;
+    height: 96px;
+    background: #14181d;
+    border: 1px solid #3a3f46;
+    border-radius: 4px;
+}
+
+@media (max-width: 640px) {
+    .amp { padding: 1.25rem 0.75rem; }
+    .amp__title { font-size: 1.9rem; }
+    .amp__knobs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+    .amp__field--viz { margin-left: 0; width: 100%; }
+    .amp__viz { width: 100%; }
+}
+
+/* Rotary knob (visual) */
+.amp__dial {
+    width: 64px;
+    height: 64px;
+    margin: 0.25rem auto 0;
+    border-radius: 50%;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+}
+.amp__dial:focus-visible {
+    box-shadow: 0 0 0 3px rgba(63, 176, 111, 0.35);
+}
+.amp__dial-face {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #5a616a, #2a2f36 60%, #1a1e23 100%);
+    border: 2px solid #6a727c;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.12);
+    position: relative;
+    transform: rotate(-135deg);
+    transition: box-shadow 0.1s ease;
+}
+.amp__dial:hover .amp__dial-face,
+.amp__dial--active .amp__dial-face {
+    border-color: #8fd3a8;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4), 0 0 0 2px rgba(63,176,111,0.15), inset 0 1px 2px rgba(255,255,255,0.12);
+}
+.amp__dial-mark {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 4px;
+    height: 16px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: #7fd6a3;
+    box-shadow: 0 0 6px rgba(127, 214, 163, 0.7);
+}
+.amp__range--hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* Parametric EQ knobs layout */
+.amp__peq-knobs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem 0.4rem;
+}
+.amp__knob--sm .amp__dial {
+    width: 40px;
+    height: 40px;
+    margin-top: 0.1rem;
+}
+.amp__knob--sm .amp__knob-label {
+    font-size: 0.72rem;
+    margin-bottom: 0.15rem;
+}
+.amp__knob--sm .amp__knob-value {
+    font-size: 0.72rem;
+    margin-top: 0.15rem;
+    min-height: 1em;
+    line-height: 1.2;
+}
+.amp__knob--sm .amp__dial-mark {
+    top: 4px;
+    height: 10px;
+    width: 3px;
+    margin-left: -1.5px;
+}
+
+/* Preset dropdown layout */
+.amp__panel-head--preset {
+    align-items: flex-start;
+}
+.amp__field--preset {
+    min-width: 260px;
+    flex: 0 1 320px;
+}
+.amp__select--preset {
+    width: 100%;
+}
+.amp__preset-desc-wrap {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+.amp__preset-desc-wrap .amp__preset-desc {
+    display: block;
+    padding: 0.7rem 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+/* Viz mode toggle */
+.amp__viz-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+}
+.amp__viz-head .amp__label {
+    margin-bottom: 0;
+}
+.amp__toggle-group--small .amp__toggle {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+}

@@ -327,7 +327,7 @@ function notes(Tuning $tuning, int $fretTo = FRET_TO): array
             }
             $specials = [['B', 'Cb', 1], ['C', 'B#', -1], ['E', 'Fb', 0], ['F', 'E#', 0]];
             foreach ($specials as [$sLetter, $sFix, $sOct]) {
-                if ($noteClass->letter === $sLetter) {
+                if ($noteClass->letter === $sLetter && $noteClass->alt === 0) {
                     $notes[$key][] = $sFix;
                     $notes[$key][] = $sFix . ($noteClass->oct + $sOct);
                 }

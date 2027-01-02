@@ -2,6 +2,7 @@
 
 namespace app\features\advertisement\models;
 
+use app\components\SpamProtectionValidator;
 use yii\base\Model;
 
 final class AdvertisementContactForm extends Model
@@ -17,7 +18,11 @@ final class AdvertisementContactForm extends Model
     /** @var string */
     public $nspm;
     /** @var string */
-    public $verifyCode;
+    public $website = '';
+    /** @var string */
+    public $formTime = '';
+    /** @var string */
+    public $altcha = '';
 
     /**
      * @return array<string, string>
@@ -30,7 +35,7 @@ final class AdvertisementContactForm extends Model
             'phone' => 'Deine Telefonnummer',
             'message' => 'Mitteilung an Anbieter',
             'nspm' => 'NSPM',
-            'verifyCode' => ' Prüfcode'
+            'altcha' => 'Spam-Schutz',
         ];
     }
 
@@ -40,22 +45,17 @@ final class AdvertisementContactForm extends Model
     public function rules(): array
     {
         return [
-            // name
             ['name', 'required'],
             ['name', 'filter', 'filter' => 'strip_tags'],
-            // email
             ['email', 'required'],
             ['email', 'filter', 'filter' => 'strip_tags'],
             ['email', 'email'],
-            // phone
             ['phone', 'filter', 'filter' => 'strip_tags'],
-            // message
             ['message', 'required'],
             ['message', 'filter', 'filter' => 'strip_tags'],
-            // nspm
             ['nspm', 'safe'],
-            // verifyCode
-            ['verifyCode', 'captcha', 'captchaAction' => '/advertisement/captcha'],
+            [['website', 'formTime', 'altcha'], 'safe'],
+            ['altcha', SpamProtectionValidator::class, 'honeypotAttribute' => 'website', 'timeAttribute' => 'formTime'],
         ];
     }
 }

@@ -26,19 +26,23 @@ final class Controller extends \yii\web\Controller
     public function actions(): array
     {
         return [
-            'captcha' => [
-                'class' => 'yii\captcha\CaptchaAction',
-                'offset' => 0,
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
+            'altcha-challenge' => [
+                'class' => \app\components\AltchaChallengeAction::class,
             ],
         ];
     }
 
-    public function actionIndex(int $page = 0): string
+    public function actionIndex(int $page = 0, int $category = 0): string
     {
-        $models = Advertisement::findAllForAdvertisementIndexController();
+        if (($category > 0) && !isset(Advertisement::$categories[$category])) {
+            $category = 0;
+        }
+        $models = Advertisement::findAllForAdvertisementIndexController($category);
+        $categoryCounts = Advertisement::countActiveByCategory();
         return $this->render('@app/features/advertisement/views/index', [
             'models' => $models,
+            'categoryCounts' => $categoryCounts,
+            'category' => $category,
             'page' => $page
         ]);
     }
@@ -274,10 +278,11 @@ final class Controller extends \yii\web\Controller
             'model' => $model
         ]);
 
-        $message->setFrom([$model->email => $model->name]);
+        $message->setFrom(Yii::$app->params['senderEmail']);
+        $message->setReplyTo([$model->email => $model->name]);
         $message->setTo($advertisement->email);
         // todo: set return path
-        //$message->setReturnPath(Yii::app()->params['senderEmail']);
+        //$message->setReturnPath(Yii::$app->params['senderEmail']);
         $message->setSubject($advertisement->title . ' | electricbass.ch');
         return $message->send();
     }

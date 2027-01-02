@@ -1,24 +1,28 @@
 .websites {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 .websites__cell {
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
 }
 
 .websites__cover {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.65rem;
+  border-radius: 4px;
+  display: block;
 }
 
 .websites__link {
-  color: #222;
+  color: #2f2d2a;
+  display: block;
 }
 
 .websites__link:hover {
-  color: #222;
+  color: #e04a33;
 }
 
 .websites__title {
-  font-size: 0.8rem;
-  line-height: 1.4;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  font-weight: 600;
 }

@@ -41,13 +41,9 @@ use yii\widgets\ActiveForm;
 
     <?php // echo $form->field($model, 'tags') ?>
 
-    <?php // echo $form->field($model, 'comments') ?>
 
-    <?php // echo $form->field($model, 'ratings') ?>
 
-    <?php // echo $form->field($model, 'ratingAvg') ?>
 
-    <?php // echo $form->field($model, 'hits') ?>
 
     <?php // echo $form->field($model, 'status') ?>
 

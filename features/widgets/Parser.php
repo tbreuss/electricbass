@@ -77,7 +77,55 @@ final class Parser extends Widget
         }
 
         $converter = new MarkdownConverter($environment);
-        return $converter->convert($parsed)->getContent();
+        $html = $converter->convert($parsed)->getContent();
+        return $this->wrapTables($this->postProcessAdmonitions($html));
+    }
+
+    /**
+     * Breite Tabellen scrollen in ihrem Container statt die ganze Seite.
+     */
+    private function wrapTables(string $html): string
+    {
+        return (string)preg_replace(
+            ['/<table\b[^>]*>/i', '/<\/table>/i'],
+            ['<div class="table-scroll">$0', '$0</div>'],
+            $html
+        );
+    }
+
+    private function postProcessAdmonitions(string $html): string
+    {
+        $map = [
+            'TIP' => 'Tipp',
+            'NOTE' => 'Hinweis',
+            'INFO' => 'Info',
+            'WARNING' => 'Warnung',
+            'IMPORTANT' => 'Wichtig',
+            'CAUTION' => 'Achtung',
+        ];
+
+        return (string)preg_replace_callback(
+            '/<blockquote>\s*<p>\[!(TIP|NOTE|INFO|WARNING|IMPORTANT|CAUTION)\]\s*(?:<br\s*\/?>)?\s*(.*?)<\/p>(.*?)<\/blockquote>/si',
+            function (array $m) use ($map): string {
+                $type = strtoupper($m[1]);
+                $title = $map[$type] ?? $type;
+                $first = trim($m[2]);
+                $rest = trim($m[3]);
+                $body = '';
+                if ($first !== '') {
+                    $body .= '<p>' . $first . '</p>';
+                }
+                if ($rest !== '') {
+                    $body .= $rest;
+                }
+                $class = strtolower($type);
+                return '<div class="admonition admonition--' . $class . '">'
+                    . '<p class="admonition__title">' . $title . '</p>'
+                    . '<div class="admonition__body">' . $body . '</div>'
+                    . '</div>';
+            },
+            $html
+        );
     }
 
     /**
@@ -95,6 +143,56 @@ final class Parser extends Widget
             'uid' => $options['uid'],
             'content' => $content
         ]);
+    }
+
+    /**
+     * @phpstan-param array<string, mixed> $options
+     */
+    public static function fingering(array|string $options, string $content): string
+    {
+        $options = array_merge([
+            'id' => 0,
+            'notes' => '',
+            'frets' => '0-12',
+            'showDots' => '0',
+            'showFretNumbers' => '0',
+            'showStringNames' => '0',
+            'caption' => '',
+        ], is_string($options) ? [] : $options);
+
+        $notes = trim((string)$options['notes']);
+        $caption = trim((string)$options['caption']);
+        if ($notes === '' && (int)$options['id'] > 0) {
+            $model = \app\features\fingering\models\Fingering::findOne((int)$options['id']);
+            $notes = $model !== null ? trim((string)$model->fingering) : '';
+            if ($caption === '' && $model !== null) {
+                $caption = trim((string)$model->title);
+            }
+        }
+        if ($notes === '') {
+            return '';
+        }
+
+        $frets = range(0, 12);
+        if (is_string($options['frets']) && str_contains($options['frets'], '-')) {
+            [$from, $to] = array_map('intval', explode('-', $options['frets'], 2));
+            if ($to >= $from) {
+                $frets = range($from, $to);
+            }
+        }
+
+        return '<div class="shortcode shortcode--fingering" style="max-width:520px;margin:0 0 1.5rem">'
+            . \app\features\fingering\Widget::widget([
+                'showDots' => (bool)$options['showDots'],
+                'showFretNumbers' => (bool)$options['showFretNumbers'],
+                'showStringNames' => (bool)$options['showStringNames'],
+                'colors' => 'default',
+                'strings' => ['G', 'D', 'A', 'E'],
+                'frets' => $frets,
+                'notes' => preg_split('/\s+/', $notes) ?: [],
+            ])
+            . ($caption !== '' ? '<p class="shortcode--fingering-caption" style="margin:0.5rem 0 0">' . htmlspecialchars($caption, ENT_QUOTES) . '</p>' : '')
+            . '</div>';
     }
 
     public static function amazon(): string
@@ -284,19 +382,23 @@ final class Parser extends Widget
     }
 
     /**
-     * @phpstan-param array{"type": string} $options
+     * Suche und Tag-Filter gibt es nur mit [lessonnav type="children" filter="1"].
+     *
+     * @phpstan-param array{"type"?: string, "filter"?: string} $options
      */
     public static function lessonnav($options): string
     {
         $options = array_merge([
             'type' => '',
+            'filter' => '0',
         ], $options);
 
         if (Yii::$app->controller->id == 'lesson') {
             $pathInfo = '/' . Yii::$app->request->getPathInfo();
-            $models = Lesson::findAllChildren($pathInfo);
+            $models = Lesson::findAllChildren($pathInfo, Lesson::isPreview());
             return self::renderPartial('lessonnav', [
-                'models' => $models
+                'models' => $models,
+                'filterable' => $options['filter'] === '1' && count($models) > 1,
             ]);
         }
         return '';

@@ -46,3 +46,9 @@ phpunit.phar
 /web/media
 /web/cache
 /.env
+
+# local content exports
+/content
+
+# codeception generated actions
+/tests/_support/_generated/

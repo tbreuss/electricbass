@@ -2,6 +2,7 @@
 
 namespace app\features\advertisement\models;
 
+use app\components\SpamProtectionValidator;
 use yii\base\Model;
 
 final class AdvertisementEmailForm extends Model
@@ -18,10 +19,12 @@ final class AdvertisementEmailForm extends Model
      */
     public $email;
 
-    /**
-     * @var string
-     */
-    public $verifyCode;
+    /** @var string */
+    public $website = '';
+    /** @var string */
+    public $formTime = '';
+    /** @var string */
+    public $altcha = '';
 
     /**
      * @return array<string, string>
@@ -31,7 +34,7 @@ final class AdvertisementEmailForm extends Model
         return [
             'name' => 'Dein Name',
             'email' => 'Deine E-Mail',
-            'verifyCode' => ' Prüfcode'
+            'altcha' => 'Spam-Schutz',
         ];
     }
 
@@ -41,14 +44,12 @@ final class AdvertisementEmailForm extends Model
     public function rules(): array
     {
         return [
-            // name
             ['name', 'safe'],
-            // email
             ['email', 'required'],
             ['email', 'string', 'max' => 100, 'encoding' => 'utf-8'],
             ['email', 'email'],
-            // verifyCode
-            ['verifyCode', 'captcha', 'captchaAction' => '/advertisement/captcha'],
+            [['website', 'formTime', 'altcha'], 'safe'],
+            ['altcha', SpamProtectionValidator::class, 'honeypotAttribute' => 'website', 'timeAttribute' => 'formTime'],
         ];
     }
 }

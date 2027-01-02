@@ -3,8 +3,7 @@
 /**
  * @var yii\web\View $this
  * @var app\features\glossary\models\Glossar $glossar
- * @var app\features\glossary\models\Glossar $next
- * @var app\features\glossary\models\Glossar $previous
+ * @var app\features\glossary\models\Glossar[] $related
  * @var string $selectedCategory
  */
 
@@ -16,16 +15,30 @@ use app\helpers\Html;
 $this->title = $glossar->title . ' | ' . $glossar->category . ' | Glossar';
 $this->params['breadcrumbs'][] = ['label' => 'Glossar', 'url' => ['/glossary/index']];
 $this->params['breadcrumbs'][] = ['label' => $glossar->category, 'url' => ['/glossary/index', 'category' => $selectedCategory]];
-;
 $this->params['breadcrumbs'][] = $glossar->title;
+
+$abstract = trim((string)$glossar->abstract);
+if ($abstract !== '') {
+    $this->params['metaDescription'] = $abstract;
+}
+
+$showLead = $abstract !== '';
+if ($showLead) {
+    $contentNorm = preg_replace('/\s+/u', ' ', trim(strip_tags((string)$glossar->content)));
+    $abstractNorm = preg_replace('/\s+/u', ' ', trim(strip_tags($abstract)));
+    $showLead = ($contentNorm === '' || mb_stripos($contentNorm, $abstractNorm, 0, 'UTF-8') !== 0);
+}
 ?>
 
 <div class="content">
 
-    <h1><?php echo $glossar->title ?></h1>
-    <?php #$this->metaDescription = strip_tags(Markdown::process($glossar->abstract)) ?>
+    <h1><?php echo Html::encode($glossar->title) ?></h1>
 
     <p>In <?php echo Html::a('Glossar', ['/glossary/index']) ?> / <?php echo Html::a($glossar->category, ['/glossary/index', 'category' => $selectedCategory]) ?></p>
+
+    <?php if ($showLead): ?>
+        <p class="glossary-lead"><?= Html::encode($abstract) ?></p>
+    <?php endif; ?>
 
     <?php if ($glossar->hasDefaultImage()): ?>
         <p><?= Html::img($glossar->getDefaultImage('@web'), ["width" => 350, "class" => "img-fluid", "alt" => $glossar->title]) ?></p>
@@ -33,20 +46,16 @@ $this->params['breadcrumbs'][] = $glossar->title;
 
     <?= Parser::widget(["model" => $glossar, "attribute" => "content"]) ?>
 
-    <ul class="pager">
-        <?php if ($next != null): ?>
-            <li class="next">
-                <?php echo Html::a($next->title, $next->url, ['class' => 'button button--small']) ?>
-            </li>
-        <?php endif; ?>
-        <?php if ($previous !== null): ?>
-            <li class="previous">
-                <?php echo Html::a($previous->title, $previous->url, ['class' => 'button button--small']) ?>
-            </li>
-        <?php endif; ?>
-    </ul>
-
-    <?php echo $this->render('_sidebar', ['glossar' => $glossar, 'selectedCategory' => $selectedCategory]) ?>
+    <?php if (!empty($related)): ?>
+        <div class="glossary-related">
+            <h3>Weitere Begriffe aus dieser Kategorie</h3>
+            <ul class="glossary-related__list">
+                <?php foreach ($related as $item): ?>
+                    <li><?= Html::a($item->title, $item->url) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
 </div>
 
 <?= RatingShare::widget(["tableName" => "glossar", "tableId" => $glossar->id]) ?>
@@ -56,12 +65,8 @@ $this->params['breadcrumbs'][] = $glossar->title;
 <?= app\features\comment\Widget::widget(["tableName" => "glossar", "tableId" => $glossar->id]) ?>
 
 <style>
-    .pager .next {
-        float:right;
-    }
-    .pager {
-        list-style-type:none;
-        margin:0;
-        padding:0;
-    }
+    .glossary-lead { font-size: 1.05em; line-height: 1.6; margin: 0 0 1rem; }
+    .glossary-related { margin-top: 2rem; }
+    .glossary-related__list { columns: 2 16rem; column-gap: 2rem; margin: .5rem 0 0; padding-left: 1.2rem; }
+    .glossary-related__list li { break-inside: avoid; margin: 0 0 .25rem; }
 </style>

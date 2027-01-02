@@ -9,14 +9,81 @@ use app\features\rating\RatingShare;
 use app\features\widgets\GoogleMaps;
 use app\features\widgets\Hits;
 use app\helpers\Html;
+use app\helpers\Icon;
 use yii\helpers\Markdown;
+use yii\helpers\Url;
 
-#$this->metaDescription = mb_strimwidth(str_replace("\n", ' ' , strip_tags(Markdown::process($model->longtext))), 0, 240, '...', 'UTF-8');
+$description = trim(preg_replace('/\s+/', ' ', strip_tags(Markdown::process($model->longtext))));
+if ($description !== '') {
+    $this->params['metaDescription'] = mb_strimwidth($description, 0, 160, '...', 'UTF-8');
+}
 
 $this->params['breadcrumbs'][] = ['label' => 'Bassmarkt', 'url' => ['advertisement/index']];
 $this->params['breadcrumbs'][] = $model->title;
 $this->title = $model->getPageTitle();
+
+$canonicalUrl = $model->createDetailUrl(true);
+$this->registerLinkTag(['rel' => 'canonical', 'href' => $canonicalUrl]);
+
+$isPublic = empty($model->expired) && empty($model->deleted) && empty($model->hidden);
+$photo = $model->getPhoto();
+$photoUrl = $photo !== '' ? Url::to('@web/' . $photo, true) : null;
+
+if ($isPublic) {
+    $price = !empty($model->sell_price) ? $model->sell_price : $model->new_price;
+    $currencyMap = ['CHF' => 'CHF', 'EURO' => 'EUR'];
+    $schemaCurrency = (!empty($model->currency) && isset($currencyMap[$model->currency])) ? $currencyMap[$model->currency] : $model->currency;
+
+    $this->registerMetaTag(['property' => 'og:type', 'content' => 'product']);
+    $this->registerMetaTag(['property' => 'og:title', 'content' => $model->title]);
+    $this->registerMetaTag(['property' => 'og:url', 'content' => $canonicalUrl]);
+    if (!empty($this->params['metaDescription'])) {
+        $this->registerMetaTag(['property' => 'og:description', 'content' => $this->params['metaDescription']]);
+    }
+    if ($photoUrl !== null) {
+        $this->registerMetaTag(['property' => 'og:image', 'content' => $photoUrl]);
+        $this->registerMetaTag(['name' => 'twitter:card', 'content' => 'summary_large_image']);
+        $this->registerMetaTag(['name' => 'twitter:image', 'content' => $photoUrl]);
+    } else {
+        $this->registerMetaTag(['name' => 'twitter:card', 'content' => 'summary']);
+    }
+    $this->registerMetaTag(['name' => 'twitter:title', 'content' => $model->title]);
+    if (!empty($this->params['metaDescription'])) {
+        $this->registerMetaTag(['name' => 'twitter:description', 'content' => $this->params['metaDescription']]);
+    }
+    if (!empty($price) && !empty($schemaCurrency)) {
+        $this->registerMetaTag(['property' => 'product:price:amount', 'content' => (string)$price]);
+        $this->registerMetaTag(['property' => 'product:price:currency', 'content' => $schemaCurrency]);
+    }
+
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $model->title,
+        'description' => $this->params['metaDescription'] ?? $description,
+        'url' => $canonicalUrl,
+        'category' => $model->getCategory(),
+    ];
+    if ($photoUrl !== null) {
+        $schema['image'] = [$photoUrl];
+    }
+    if (!empty($price) && !empty($schemaCurrency)) {
+        $schema['offers'] = [
+            '@type' => 'Offer',
+            'price' => (string)$price,
+            'priceCurrency' => $schemaCurrency,
+            'availability' => 'https://schema.org/InStock',
+            'url' => $canonicalUrl,
+        ];
+    }
+    $schemaJsonLd = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+} else {
+    $schemaJsonLd = null;
+}
 ?>
+<?php if (!empty($schemaJsonLd)): ?>
+<script type="application/ld+json"><?= $schemaJsonLd ?></script>
+<?php endif; ?>
 
 <?php if ($model->expired || $model->deleted || $model->hidden): ?>
     <div class="content">
@@ -46,7 +113,7 @@ $this->title = $model->getPageTitle();
             </div>
         <?php endif ?>
 
-        <?php if (($photo = $model->getPhoto()) != ''): ?>
+        <?php if ($photo !== ''): ?>
             <div class="image mb-4">
                 <?= Html::img('@web/' . $photo, ["width" => 450, "alt" => $model->title, "class" => "img-fluid"]) ?>
             </div>
@@ -55,7 +122,7 @@ $this->title = $model->getPageTitle();
         <div class="markdown"><?= strip_tags(Markdown::process($model->longtext), '<p><strong><b><ul><li><br>') ?></div>
 
         <?php if (!empty($model->email) && !empty($model->approved)): ?>
-            <p class="text-center"><?= Html::a('Anbieter kontaktieren', ['advertisement/contact', 'id' => $model->id], ['class' => 'button button--danger button--big']); ?></p>
+            <p class="my-4"><?= Html::a(Icon::show('envelope') . ' Anbieter kontaktieren', ['advertisement/contact', 'id' => $model->id], ['class' => 'button button--primary', 'encode' => false]); ?></p>
         <?php endif; ?>
 
         <h2>Infos</h2>

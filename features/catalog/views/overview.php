@@ -17,22 +17,15 @@ $this->params['breadcrumbs'][] = 'Katalog';
     <div class="widget widget-listview">
         <div class="row">
             <div class="col-sm-12">
-                <h3 class="title"><?= Html::a('Lehrbücher für E-Bass', ['catalog/index', 'category' => 'lehrbuecher']) ?></h3>
-                <p>Du möchtest E-Bass lernen und benötigst Material und Ideen zum Üben? Dann wirst du hier auf jeden Fall fündig. Wir haben rund 450 Lehrbücher in unserem Katalog.</p>
+                <h3 class="title"><?= Html::a('Lehrbücher & Lernmedien für E-Bass', ['catalog/index', 'category' => 'lehrbuecher']) ?></h3>
+                <p>Du möchtest E-Bass lernen und suchst Material zum Üben? Hier findest du Bass-Schulen, Lehrbücher und Lernmedien – als Buch, mit CD/DVD oder Download. Mit Noten, TABs und Playalongs für Einsteiger und Fortgeschrittene.</p>
             </div>
         </div>
         <hr>
         <div class="row">
             <div class="col-sm-12">
-                <h3 class="title"><?= Html::a('Lehrbücher mit DVDs für E-Bass', ['catalog/index', 'category' => 'dvds']) ?></h3>
-                <p>Bücher sind dir zu trocken, Du lernst eher visuell und am besten, wenn dir jemand etwas zeigt? In dieser Rubrik führen wir Lern-DVDs, die dir beim Lernen des E-Bass helfen könnten.</p>
-            </div>
-        </div>
-        <hr>
-        <div class="row">
-            <div class="col-sm-12">
-                <h3 class="title"><?= Html::a('Allgemeine Bücher für Bassisten', ['catalog/index', 'category' => 'buecher']) ?></h3>
-                <p>In dieser Rubrik führen wir allgemeine Bücher rund um das Thema E-Bass, Kontrabass und die Welt der tiefen Töne. Dabei geht es um Bässe, um bekannte Marken, Gitarrenbau, Instrumentenkunde oder einfach nur um den Bass.</p>
+                <h3 class="title"><?= Html::a('Bücher über Bass & Bassisten', ['catalog/index', 'category' => 'buecher']) ?></h3>
+                <p>Biografien, Geschichte, Instrumentenkunde und Hintergrundwissen rund um E-Bass, Kontrabass und die Welt der tiefen Töne.</p>
             </div>
         </div>
         <hr>

@@ -17,7 +17,33 @@ services:
       - '8000:80'
     environment:
       - PHP_ENABLE_XDEBUG=1
+      - XDEBUG_CONFIG=log_level=0
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: electricbass
+      MARIADB_USER: electricbass
+      MARIADB_PASSWORD: electricbass
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "33060:3306"
+    networks:
+      - local-dev
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - local-dev
 
 networks:
   local-dev:
     external: true
+
+volumes:
+  db-data:

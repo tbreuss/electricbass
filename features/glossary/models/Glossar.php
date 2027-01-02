@@ -3,6 +3,7 @@
 namespace app\features\glossary\models;
 
 use app\components\ActiveRecord;
+use app\components\traits\WithContentStat;
 use Yii;
 
 /**
@@ -16,6 +17,8 @@ use Yii;
  */
 final class Glossar extends ActiveRecord
 {
+    use WithContentStat;
+
     /**
      * @return array<string, string>
      */
@@ -55,7 +58,11 @@ final class Glossar extends ActiveRecord
             ->orderBy('autosort');
 
         if (!empty($category)) {
-            $query->andWhere(['like', 'url', '/glossar/' . $category]);
+            $resolvedCategory = self::categoryFromSlug($category);
+            if ($resolvedCategory === null) {
+                return [];
+            }
+            $query->andWhere(['category' => $resolvedCategory]);
         }
 
         return $query->all();
@@ -66,11 +73,11 @@ final class Glossar extends ActiveRecord
      */
     public static function findOneOrNull($id): ?Glossar
     {
-        $glossar = Glossar::find()->where(['deleted' => 0, 'url' => $id])->one();
+        $glossar = Glossar::find()->where(['deleted' => 0, 'hidden' => 0, 'url' => $id])->one();
         if ($glossar) {
             return $glossar;
         }
-        $glossar = Glossar::find()->where(['deleted' => 0, 'id' => $id])->one();
+        $glossar = Glossar::find()->where(['deleted' => 0, 'hidden' => 0, 'id' => $id])->one();
         if ($glossar) {
             return $glossar;
         }
@@ -99,11 +106,33 @@ final class Glossar extends ActiveRecord
     {
         $command = Yii::$app->db->createCommand('SELECT DISTINCT category FROM glossar WHERE deleted=0 AND hidden=0 ORDER BY category');
         $categories = $command->queryAll();
-        array_walk($categories, function (&$item) {
-            $category = strtolower($item['category']);
-            $item['urlSegment'] = str_replace(['ä', 'ö', 'ü'], ['ae', 'oe', 'ue'], $category); // yes, this is hacky
-        });
+        foreach ($categories as &$item) {
+            $item['urlSegment'] = self::categoryToSlug((string)$item['category']);
+        }
+        unset($item);
         return $categories;
+    }
+
+    public static function categoryToSlug(string $category): string
+    {
+        $slug = mb_strtolower(trim($category), 'UTF-8');
+        return strtr($slug, [
+            'ä' => 'ae',
+            'ö' => 'oe',
+            'ü' => 'ue',
+            'ß' => 'ss',
+        ]);
+    }
+
+    public static function categoryFromSlug(string $slug): ?string
+    {
+        $normalizedSlug = self::categoryToSlug($slug);
+        foreach (self::queryAllCategories() as $item) {
+            if ($item['urlSegment'] === $normalizedSlug) {
+                return (string)$item['category'];
+            }
+        }
+        return null;
     }
 
     public function getDefaultImage(string $alias = ''): string
@@ -118,10 +147,19 @@ final class Glossar extends ActiveRecord
 
     public function increaseHits(): void
     {
+        if (YII_ENV_DEV) {
+            return;
+        }
+
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_GLOSSAR_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'glossar', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_GLOSSAR_IDS', $ids);
         }

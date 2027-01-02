@@ -48,8 +48,8 @@ function highlightWords(string $text, string $words): string
 
     <h1>Suche</h1>
 
-    <form class="search search--big" action="<?= Url::toRoute('/search/index') ?>" method="get">
-        <input class="search__input" value="<?= Html::encode($term) ?>" type="text" name="term" placeholder="Suchen nach..." autofocus>
+    <form class="search search--big" action="<?= Url::toRoute('/search/index') ?>" method="get" role="search">
+        <input class="search__input" value="<?= Html::encode($term) ?>" type="search" name="term" placeholder="Suchen nach..." aria-label="Suchbegriff" autofocus>
         <input class="search__submit" type="submit" value="Suchen">
     </form>
 
@@ -82,18 +82,21 @@ function highlightWords(string $text, string $words): string
 
         <?= ListSummary::widget(['pagination' => $dataProvider->getPagination(), 'sort' => $dataProvider->getSort()]) ?>
 
-        <div class="search-results row">
+        <div class="widget widget-listview">
             <?php foreach ($models as $i => $model): ?>
-                <?php $isFirst = ($i === 0) ? 'isFirst' : ''; ?>
-                <?php $isLast = (count($models) - 1 === $i) ? 'isLast' : ''; ?>
-                <div class="search-results__item <?= $isFirst ?> <?= $isLast ?> col-sm-12">
-                    <div class="search-results__title"><?= empty($model->url) ? highlightWords($model->title, $term) : Html::a(highlightWords($model->title, $term), $model->url) ?></div>
-                    <?php echo RatingReadOnly::widget(["tableName" => $model->tableName, "tableId" => $model->tableId]) ?>
-                    <div class="search-results__text">
-                        <span class="text-muted"><?= highlightWords($model->contextText, $term) ?></span>
-                        <?php if (!empty($model->abstract)): ?>
-                            - <?= highlightWords(strip_tags(Markdown::process($model->abstract)), $term) ?>
-                        <?php endif; ?>
+                <?php if ($i > 0) {
+                    echo "<hr>";
+                } ?>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <h3 class="title"><?= empty($model->url) ? highlightWords($model->title, $term) : Html::a(highlightWords($model->title, $term), $model->url) ?></h3>
+                        <?php echo RatingReadOnly::widget(["tableName" => $model->tableName, "tableId" => $model->tableId]) ?>
+                        <p>
+                            <span class="text-muted"><?= highlightWords($model->contextText, $term) ?></span>
+                            <?php if (!empty($model->abstract)): ?>
+                                - <?= highlightWords(strip_tags(Markdown::process($model->abstract)), $term) ?>
+                            <?php endif; ?>
+                        </p>
                     </div>
                 </div>
             <?php endforeach; ?>

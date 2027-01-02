@@ -2,12 +2,14 @@
 
 namespace app\features\advertisement\models;
 
+use app\components\SpamProtectionValidator;
 use app\helpers\Div;
 use app\helpers\Html;
 use Imagine\Gd\Imagine;
 use Imagine\Image\Box;
 use Imagine\Image\ImageInterface;
 use Yii;
+use app\components\traits\WithContentStat;
 use yii\db\ActiveRecord;
 use yii\db\Expression;
 use yii\helpers\Url;
@@ -41,6 +43,8 @@ use yii\web\UploadedFile;
  */
 final class Advertisement extends ActiveRecord
 {
+    use WithContentStat;
+
     /** @var string[] */
     public static array $categories = [
         1 => 'Effektgeräte',
@@ -58,6 +62,12 @@ final class Advertisement extends ActiveRecord
 
     /** @var string */
     public $nspm;
+    /** @var string */
+    public $website = '';
+    /** @var string */
+    public $formTime = '';
+    /** @var string */
+    public $altcha = '';
 
     /** @var boolean */
     public $expired;
@@ -95,7 +105,8 @@ final class Advertisement extends ActiveRecord
             'email' => 'E-Mail',
             'homepage' => 'Website',
             'nspm' => 'NSPM',
-            'geocodingAddress' => 'Standort'
+            'geocodingAddress' => 'Standort',
+            'altcha' => 'Spam-Schutz'
         ];
     }
 
@@ -154,6 +165,11 @@ final class Advertisement extends ActiveRecord
             ['geocodingAddress', 'filter', 'filter' => 'strip_tags'],
             // nspm
             ['nspm', 'safe'],
+            // spam protection (only on add)
+            [['website', 'formTime', 'altcha'], 'safe'],
+            ['altcha', SpamProtectionValidator::class, 'honeypotAttribute' => 'website', 'timeAttribute' => 'formTime', 'when' => function ($model) {
+                return $model->isNewRecord;
+            }],
             // upload
             [['upload'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, gif, jpeg', 'maxSize' => 1024 * 1024 * 1],
         ];
@@ -350,7 +366,7 @@ final class Advertisement extends ActiveRecord
     {
         return self::find()
             ->select(['*, UNIX_TIMESTAMP(date) AS date, (DATEDIFF(NOW(), date)>90) AS expired'])
-            ->where('hidden=0 AND deleted=0 AND reminded IS NULL AND DATEDIFF(NOW(), date) BETWEEN 90 AND 97')
+            ->where('hidden=0 AND deleted=0 AND reminded IS NULL AND date <= NOW() - INTERVAL 90 DAY AND date > NOW() - INTERVAL 98 DAY')
             ->orderBy('date DESC')
             ->all();
     }
@@ -358,13 +374,33 @@ final class Advertisement extends ActiveRecord
     /**
      * @return Advertisement[]
      */
-    public static function findAllForAdvertisementIndexController(): array
+    public static function findAllForAdvertisementIndexController(int $categoryId = 0): array
     {
-        return self::find()
+        $query = self::find()
             ->select(['*', 'UNIX_TIMESTAMP(date) AS date', '(DATEDIFF(NOW(), date)>90) AS expired'])
-            ->where('hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90')
-            ->orderBy('date DESC')
+            ->where('hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY');
+        if ($categoryId > 0) {
+            $query->andWhere(['category_id' => $categoryId]);
+        }
+        return $query->orderBy('date DESC')->all();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public static function countActiveByCategory(): array
+    {
+        $rows = self::find()
+            ->select(['category_id', 'COUNT(*) AS cnt'])
+            ->where('hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY')
+            ->groupBy('category_id')
+            ->asArray()
             ->all();
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(int)$row['category_id']] = (int)$row['cnt'];
+        }
+        return $counts;
     }
 
     /**
@@ -374,7 +410,7 @@ final class Advertisement extends ActiveRecord
     {
         return self::find()
             ->select(['*', 'UNIX_TIMESTAMP(date) AS date', '(DATEDIFF(NOW(), date)>90) AS expired'])
-            ->where('hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90')
+            ->where('hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY')
             ->orderBy('date DESC')
             ->all();
     }
@@ -401,7 +437,7 @@ final class Advertisement extends ActiveRecord
         if (count($coords) == 2) {
             $criteria = [
                 'select' => '*, UNIX_TIMESTAMP(date) AS date, (DATEDIFF(NOW(), date)>90) AS expired',
-                'condition' => 'latitude LIKE :latitude AND longitude LIKE :longitude AND hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90',
+                'condition' => 'latitude LIKE :latitude AND longitude LIKE :longitude AND hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY',
                 'params' => [':latitude' => $coords[0] . '%', ':longitude' => $coords[1] . '%']
             ];
             #return self::model()->findAll($criteria);
@@ -415,7 +451,7 @@ final class Advertisement extends ActiveRecord
     public static function findById($id, bool $strict): ?Advertisement
     {
         $condition = is_numeric($id) ? 'id=:id' : 'url=:id';
-        $condition .= empty($strict) ? '' : ' AND hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90';
+        $condition .= empty($strict) ? '' : ' AND hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY';
 
         $advertisement = self::find()
             ->select(['*', 'UNIX_TIMESTAMP(date) AS date', '(DATEDIFF(NOW(), date)>90) AS expired'])
@@ -511,10 +547,19 @@ final class Advertisement extends ActiveRecord
 
     public function increaseHits(): void
     {
+        if (YII_ENV_DEV) {
+            return;
+        }
+
         // IDs in Session speichern
         $ids = Yii::$app->session->get('HITS_ADVERTISEMENT_IDS', []);
         if (!in_array($this->id, $ids)) {
-            $this->updateCounters(['hits' => 1]);
+            Yii::$app->db->createCommand(
+                'INSERT INTO content_stat (content_type, content_id, hits, updated_at)
+                 VALUES (:t, :id, 1, NOW())
+                 ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
+                [':t' => 'advertisement', ':id' => $this->id]
+            )->execute();
             $ids[] = $this->id;
             Yii::$app->session->set('HITS_ADVERTISEMENT_IDS', $ids);
         }
@@ -529,7 +574,7 @@ final class Advertisement extends ActiveRecord
         $sql = "
             SELECT id,title,date,url,country,region
             FROM advertisement
-            WHERE hidden=0 AND deleted=0 AND DATEDIFF(NOW(), date) < 90
+            WHERE hidden=0 AND deleted=0 AND date > NOW() - INTERVAL 90 DAY
             ORDER BY date DESC
             LIMIT {$limit}
         ";
